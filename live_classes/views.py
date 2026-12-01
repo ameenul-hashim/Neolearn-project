@@ -18,6 +18,12 @@ from django.core.paginator import Paginator
 from .forms import LiveClassBookingForm
 from .models import (CancellationRequest,CancellationStatus,LiveClass,LiveClassStatus,)
 from .services import (create_live_class,reschedule_live_class,cancel_live_class,request_live_class_cancellation,review_live_class_cancellation,)
+from live_classroom.services import (
+    start_or_get_live_classroom,
+    ClassroomPermissionError,
+    ClassroomStateError,
+    ClassroomValidationError,
+)
 
 # ============================================================
 # SHARED TIMETABLE CONFIGURATION
@@ -798,7 +804,13 @@ def teacher_live_now_view(request):
             start_at__lte=now + timedelta(minutes=5),
             end_at__gt=now,
         )
-    ).select_related("batch", "subject", "chapter", "teacher")
+    ).select_related(
+        "batch",
+        "subject",
+        "chapter",
+        "teacher",
+        "classroom_session",
+    )
 
     if selected_batch:
         classes = classes.filter(batch_id=int(selected_batch))
@@ -817,6 +829,10 @@ def teacher_live_now_view(request):
     live_now_classes = list(page_obj.object_list)
 
     for item in live_now_classes:
+        # A class may not have a classroom session until Start Class is used.
+        # Keep the reverse OneToOne lookup safe when no session exists.
+        item.classroom_session_obj = getattr(item, "classroom_session", None)
+
         item.local_start = timezone.localtime(item.start_at)
         item.local_end = timezone.localtime(item.end_at)
         item.time_range = f"{_format_time(item.start_at)} – {_format_time(item.end_at)}"
@@ -1896,61 +1912,92 @@ def admin_live_now_view(request):
 @require_POST
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def admin_start_live_class_view(request, class_id):
-    """Start a confirmed class during its five-minute early-start window."""
-    now = timezone.now()
-    with transaction.atomic():
-        live_class = (
-            LiveClass.objects.select_for_update()
-            .filter(pk=class_id)
-            .first()
+    """
+    Start the scheduled classroom as an authorized Admin.
+
+    The shared classroom service creates the ClassroomSession on the first
+    successful start and returns that same session for subsequent authorized
+    host requests. Scheduling and booking rules remain unchanged.
+    """
+    live_class = (
+        LiveClass.objects
+        .filter(pk=class_id)
+        .first()
+    )
+
+    if live_class is None:
+        messages.error(request, "The requested live class was not found.")
+        return redirect("live_classes:admin_live_now")
+
+    try:
+        session = start_or_get_live_classroom(
+            user=request.user,
+            live_class=live_class,
         )
-        if live_class is None:
-            messages.error(request, "The requested live class was not found.")
-            return redirect("live_classes:admin_live_now")
-        if live_class.status != LiveClassStatus.CONFIRMED:
-            messages.error(request, "Only confirmed classes can be started.")
-        elif live_class.actual_start_at is not None or live_class.actual_end_at is not None:
-            messages.error(request, "This class session has already been started or ended.")
-        elif now < live_class.start_at - timedelta(minutes=5):
-            messages.error(request, "This class can only be started within five minutes of its scheduled start.")
-        elif now >= live_class.end_at:
-            messages.error(request, "The scheduled class time has ended. Reschedule it before starting.")
-        else:
-            live_class.actual_start_at = now
-            live_class.save(update_fields=["actual_start_at", "updated_at"])
-            messages.success(request, "Class started. It is now marked Live Now.")
+    except ClassroomPermissionError as exc:
+        messages.error(request, str(exc))
+    except (ClassroomStateError, ClassroomValidationError) as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            "Classroom session is active. The existing session is ready "
+            "for authorized hosts.",
+        )
+
+    # Keep the existing destination until the Admin Monitoring interface
+    # is implemented. No frontend route or button change is required here.
     return redirect("live_classes:admin_live_now")
+
+
 
 
 @login_required(login_url="teacher_login")
 @require_POST
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def teacher_start_live_class_view(request, class_id):
-    """Allow only the assigned active teacher to start their confirmed class."""
+    """
+    Start the scheduled classroom as its assigned active Teacher.
+
+    The shared classroom service validates the assignment and start window,
+    creates the session only once, and lets the other authorized host reuse
+    the same session UUID.
+    """
     teacher = getattr(request.user, "teacher_profile", None)
+
     if teacher is None or not request.user.is_active or teacher.is_blocked:
         messages.error(request, "You are not permitted to start this class.")
         return redirect("live_classes:teacher_upcoming_classes")
 
-    now = timezone.now()
-    with transaction.atomic():
-        live_class = (
-            LiveClass.objects.select_for_update()
-            .filter(pk=class_id, teacher=teacher)
-            .first()
+    live_class = (
+        LiveClass.objects
+        .filter(pk=class_id, teacher=teacher)
+        .first()
+    )
+
+    if live_class is None:
+        messages.error(
+            request,
+            "This class is not assigned to your teacher account.",
         )
-        if live_class is None:
-            messages.error(request, "This class is not assigned to your teacher account.")
-        elif live_class.status != LiveClassStatus.CONFIRMED:
-            messages.error(request, "Only confirmed classes can be started.")
-        elif live_class.actual_start_at is not None or live_class.actual_end_at is not None:
-            messages.error(request, "This class session has already been started or ended.")
-        elif now < live_class.start_at - timedelta(minutes=5):
-            messages.error(request, "You can start this class within five minutes of its scheduled start.")
-        elif now >= live_class.end_at:
-            messages.error(request, "The scheduled class time has ended. Contact Admin to reschedule.")
-        else:
-            live_class.actual_start_at = now
-            live_class.save(update_fields=["actual_start_at", "updated_at"])
-            messages.success(request, "Your class has started successfully.")
+        return redirect("live_classes:teacher_upcoming_classes")
+
+    try:
+        session = start_or_get_live_classroom(
+            user=request.user,
+            live_class=live_class,
+        )
+    except ClassroomPermissionError as exc:
+        messages.error(request, str(exc))
+    except (ClassroomStateError, ClassroomValidationError) as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            "Your classroom session is active. The same session can be "
+            "accessed by the authorized Admin.",
+        )
+
+    # Keep the existing destination until Teacher Studio is connected.
+    # The existing Start Class button and POST URL remain unchanged.
     return redirect("live_classes:teacher_upcoming_classes")

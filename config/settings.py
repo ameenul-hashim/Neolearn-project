@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'courses',
     'orders',
     'live_classes',
+    'live_classroom',
     # REAL-TIME DISCUSSIONS
     'channels',
     'discussions',

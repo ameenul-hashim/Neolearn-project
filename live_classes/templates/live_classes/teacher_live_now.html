@@ -305,9 +305,13 @@
                         </div>
 
                         <div class="mt-auto space-y-2 pt-3">
-                            {% if item.is_live_now %}
+                            {% if item.is_live_now and item.classroom_session_obj %}
                                 <p class="live-note text-emerald-700">Session started {{ item.actual_start_at|date:"g:i A" }}</p>
-                                <a href="#" class="live-action live-join" aria-disabled="true" onclick="return false"><i class="ri-login-box-line"></i> Join Class</a>
+                                <a href="{% url 'live_classroom:teacher_studio' item.classroom_session_obj.pk %}" class="live-action live-join">
+                                    <i class="ri-login-box-line"></i> Join Class
+                                </a>
+                            {% elif item.is_live_now %}
+                                <p class="live-note text-amber-600">Classroom session is not available yet.</p>
                             {% elif item.can_start_now %}
                                 <form method="post" action="{% url 'live_classes:teacher_start_live_class' item.pk %}">
                                     {% csrf_token %}

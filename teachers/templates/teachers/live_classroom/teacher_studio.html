@@ -1,0 +1,483 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Live Studio | NeoLearner</title>
+<style>
+:root{
+  --page:#f7f6fc;--surface:#fff;--surface-soft:#f4f1fb;--surface-violet:#eee8fb;
+  --line:#e4def0;--line-strong:#d3c6eb;--ink:#211a35;--muted:#756d86;
+  --violet:#7046c8;--violet-dark:#5530a8;--violet-soft:#eee7fb;
+  --green:#249b75;--green-soft:#edf8f3;--red:#d83c58;--red-soft:#fff0f2;
+  --shadow:0 8px 28px rgba(54,35,91,.08);--radius:16px;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--page);color:var(--ink)}
+button,input{font:inherit}button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offset:2px}
+.studio{height:100dvh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--page)}
+.topbar{height:66px;flex:0 0 66px;display:flex;align-items:center;gap:16px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;min-width:max-content}
+.brand-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7251d5,#4b2da4);display:grid;place-items:center;color:#fff;font-weight:900;font-size:21px}
+.brand-name{font-size:17px;font-weight:850;letter-spacing:-.5px}.brand-sub{font-size:8px;letter-spacing:1.1px;color:var(--muted);margin-top:1px}
+.brand-divider{height:32px;width:1px;background:var(--line-strong);margin:0 4px}
+.studio-name{font-size:14px;font-weight:750;white-space:nowrap}.live-mark{color:var(--green);font-size:18px;margin-right:7px}
+.class-chip{margin:auto;max-width:440px;min-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 15px;border:1px solid var(--line);border-radius:30px;background:#faf9fd;color:#514765;font-size:11px}
+.header-right{display:flex;align-items:center;gap:7px}.pill{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:10px;white-space:nowrap;color:#554c68}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.icon-btn{width:35px;height:35px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#514765;font-size:16px}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px}
+.main.camera-mode{grid-template-columns:minmax(0,1fr) 300px}
+.stage-col,.right-col{min-width:0;min-height:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.stage-col{display:flex;flex-direction:column;padding:6px;gap:6px}
+
+/* Desktop: give the teaching workspace the maximum practical area. */
+@media (min-width:761px){
+  .main{padding:8px;gap:8px;grid-template-columns:minmax(0,1fr) 292px}
+  .main.camera-mode{grid-template-columns:minmax(0,1fr) 292px}
+  .stage-col{padding:6px;gap:5px}
+  .stage-head{height:34px;flex-basis:34px}
+  .workspace{border-radius:10px;min-width:0;min-height:0}
+  .present-view,.present-content{min-width:0;min-height:0}
+  .present-view.screen-workspace .present-content{padding:0!important}
+  .present-view.screen-workspace .present-content video{
+    width:100%!important;height:100%!important;max-width:none;max-height:none;
+    object-fit:contain!important;object-position:center center;
+  }
+  .teacher-mini{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+  .teacher-mini.is-dragging{cursor:grabbing;box-shadow:0 8px 28px rgba(54,35,91,.28)}
+}
+
+.stage-head{height:38px;flex:0 0 38px;display:flex;align-items:center;gap:8px;min-width:0;position:relative}
+.workspace-tabs{display:flex;align-items:center;gap:5px;min-width:0;max-width:78%;height:36px;overflow-x:auto;scrollbar-width:thin}
+.workspace-tab{height:32px;max-width:210px;min-width:90px;display:flex;align-items:center;gap:8px;padding:0 9px;border:1px solid var(--line);border-radius:9px 9px 5px 5px;background:#fff;color:#5c526e;font-size:10px;white-space:nowrap}
+.workspace-tab.active{background:var(--violet-soft);border-color:var(--line-strong);border-bottom:2px solid var(--violet);color:var(--violet-dark);font-weight:750}
+.workspace-tab span{overflow:hidden;text-overflow:ellipsis}
+.workspace-tab .tab-close{border:0;background:transparent;color:#857a96;padding:0 1px;font-size:15px}
+.add-workspace{width:32px;height:32px;flex:0 0 32px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;color:var(--violet);font-size:21px;line-height:1}
+.add-workspace-menu{position:absolute;top:39px;left:0;z-index:20;width:205px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:none}
+.add-workspace-menu.open{display:block}
+.add-workspace-menu button{display:flex;width:100%;gap:9px;align-items:center;padding:10px;border:0;border-radius:8px;background:#fff;text-align:left;color:#493d60;font-size:11px}
+.add-workspace-menu button:hover{background:var(--violet-soft)}
+@media(max-width:760px){.workspace-tabs{max-width:calc(100% - 45px)}.workspace-tab{max-width:145px;min-width:75px}.stage-head{flex-basis:38px}}
+.material-tab{height:34px;max-width:min(60%,380px);display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid var(--line-strong);border-bottom:2px solid var(--violet);border-radius:9px 9px 5px 5px;background:var(--violet-soft);font-size:11px;color:#493477;white-space:nowrap;overflow:hidden}
+.material-tab span{overflow:hidden;text-overflow:ellipsis}.material-tab button{border:0;background:transparent;color:#695b80;font-size:16px;padding:0 2px}
+.stage-hint{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
+.workspace{position:relative;flex:1;min-height:0;border:1px solid var(--line);border-radius:13px;background:#f0edf6;overflow:hidden;display:grid;place-items:center}
+.camera-first{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#f3effb 70%,#ebe5f7 100%);overflow:hidden}
+.camera-first video{object-fit:cover;object-position:center center}
+.camera-first video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;background:#f3effb;display:block}
+.camera-first .video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:#4f4563}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#8c6bd7,#5a39ad);color:#fff;font-size:29px;font-weight:800;box-shadow:0 8px 24px #6948b533}
+.welcome-title{font-size:clamp(20px,2.3vw,30px);font-weight:850;letter-spacing:-.7px}.welcome-sub{max-width:440px;color:var(--muted);font-size:13px;line-height:1.55}
+.video-caption{position:absolute;left:14px;bottom:13px;padding:8px 11px;border-radius:9px;background:#251b39d9;color:#fff;font-size:11px;z-index:3}
+.video-status{position:absolute;right:13px;top:13px;padding:7px 10px;border-radius:8px;background:#fff;color:var(--violet-dark);border:1px solid var(--line);font-size:10px;z-index:3}
+.present-view{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}.present-view.active{display:flex}
+.present-toolbar{height:auto;min-height:43px;max-height:92px;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 9px;border-bottom:1px solid var(--line);background:#fbfaff;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.present-toolbar button{height:29px;min-width:31px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#594a73;font-size:12px;white-space:nowrap}
+.present-toolbar button.selected{background:var(--violet);border-color:var(--violet);color:#fff}
+.page-label{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30%}
+.present-content{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:#f4f2f8;overflow:hidden}
+.present-content iframe,.present-content img,.present-content video{width:100%;height:100%;border:0;object-fit:contain;background:#fff}
+.present-content audio{width:90%;align-self:center}
+.present-content canvas{width:100%;height:100%;touch-action:none;background:#fff;cursor:crosshair}
+.present-content .empty-present{color:var(--muted);text-align:center;font-size:13px}
+
+/* Screen-share workspace: use the full available stage with no internal scrolling. */
+.present-view.screen-workspace .present-toolbar{display:none!important}
+.present-view.screen-workspace .slide-strip{display:none!important}
+.present-view.screen-workspace .present-content{
+ display:flex!important;align-items:center;justify-content:center;
+ width:100%;height:100%;min-height:0;overflow:hidden!important;
+ background:#111;
+}
+.present-view.screen-workspace .present-content video{
+ display:block;width:100%!important;height:100%!important;
+ max-width:100%;max-height:100%;object-fit:contain!important;
+ border:0;background:#111;
+}
+.present-view.screen-workspace{overflow:hidden!important}
+.present-view.screen-workspace .teacher-mini{z-index:4}
+.workspace:has(.screen-workspace){overflow:hidden!important}
+
+.teacher-mini{position:absolute;right:14px;top:58px;width:clamp(120px,17%,210px);height:auto;aspect-ratio:16/10;min-width:110px;min-height:70px;max-width:42%;max-height:45%;border:1px solid rgba(112,70,200,.28);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.12);box-shadow:0 4px 16px rgba(54,35,91,.12);z-index:4;resize:both;touch-action:none;cursor:move}
+.teacher-mini video{display:block;width:100%;height:100%;object-fit:cover;background:transparent;pointer-events:none}.teacher-mini span{display:none}
+.slide-strip{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:8px;padding:6px 9px;background:#fbfaff;border-top:1px solid var(--line);overflow-x:auto}
+.slide-thumb{height:48px;min-width:70px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#5b506e;display:grid;place-items:center;font-size:10px}
+.slide-thumb.active{outline:2px solid var(--violet)}
+.right-col{display:flex;flex-direction:column}
+.side-tabs{height:44px;flex:0 0 44px;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.side-tab{border:0;background:#fff;color:var(--muted);font-size:12px;font-weight:750}
+.side-tab.active{color:var(--violet-dark);border-bottom:3px solid var(--violet);background:#faf8ff}
+.side-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;overflow:hidden}
+.people-summary{display:flex;align-items:center;gap:10px;padding:5px 0 12px}
+.people-icon{width:42px;height:42px;border-radius:12px;background:var(--violet-soft);display:grid;place-items:center;color:var(--violet);font-size:20px}
+.people-total{font-size:21px;font-weight:850}.people-sub{font-size:10px;color:var(--muted)}
+.search{height:36px;width:100%;padding:0 10px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;color:var(--ink);font-size:11px;margin-bottom:8px}
+.participant-list{flex:1;min-height:0;overflow:auto}
+.participant{min-height:43px;display:flex;align-items:center;gap:9px;border-bottom:1px solid #f0edf5}
+.participant-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#8a6bd7,#5635ad);color:#fff;font-size:10px;font-weight:800}
+.participant-name{flex:1;min-width:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.participant-menu{width:28px;height:28px;border:0;border-radius:8px;background:#f1edf8;color:#5a438b;font-size:17px}
+.participant-menu-wrap{position:relative}.participant-menu-pop{position:absolute;right:0;top:32px;z-index:8;min-width:170px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:none}
+.participant-menu-pop.open{display:block}.participant-menu-pop button{width:100%;padding:9px;border:0;border-radius:7px;background:#fff;text-align:left;color:var(--red);font-size:11px}.participant-menu-pop button:hover{background:var(--red-soft)}
+.activity{border-top:1px solid var(--line);padding-top:10px;margin-top:8px}.activity-title{font-size:11px;font-weight:800;margin-bottom:6px}.activity-row{padding:6px 0;color:var(--muted);font-size:10px;border-bottom:1px solid #f2eff7}
+.chat-panel{display:none;flex:1;min-height:0;flex-direction:column}.chat-panel.active{display:flex}
+.chat-log{flex:1;overflow:auto;font-size:11px;color:#5d536e}.chat-placeholder{padding:12px;border-radius:9px;background:#f5f1fb;line-height:1.5}
+.chat-compose{display:flex;gap:6px;margin-top:9px}.chat-compose input{min-width:0;flex:1;height:36px;padding:0 9px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;font-size:11px}.chat-compose button{width:38px;border:0;border-radius:9px;background:var(--violet);color:#fff}
+.bottom{height:76px;flex:0 0 76px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#fff;border-top:1px solid var(--line)}
+.bottom-class{min-width:155px;display:flex;align-items:center;gap:9px}.book-icon{width:38px;height:38px;border-radius:11px;background:var(--violet-soft);color:var(--violet);display:grid;place-items:center;font-size:19px}
+.bottom-class strong{display:block;font-size:11px}.bottom-class small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.controls{display:flex;align-items:center;justify-content:center;gap:7px;flex:1}
+.bottom{position:relative;transition:height .2s ease,flex-basis .2s ease}
+.bottom-toggle{position:absolute;left:50%;top:-15px;transform:translateX(-50%);z-index:8;width:34px;height:22px;border:1px solid var(--line-strong);border-radius:9px 9px 0 0;background:#fff;color:var(--violet);font-size:13px;line-height:1}
+.bottom.collapsed{height:30px;flex-basis:30px;min-height:30px;padding:0 12px}
+.bottom.collapsed .bottom-class,.bottom.collapsed .controls{display:none}
+.bottom.collapsed .bottom-toggle{top:4px;border-radius:9px;height:22px}
+.main.chat-hidden{grid-template-columns:minmax(0,1fr) 0}
+.main.chat-hidden .right-col{display:none}
+.control.chat-toggle.active{background:var(--violet-soft);border-color:var(--line-strong);color:var(--violet-dark)}
+.background-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.background-options button{padding:10px;border:1px solid var(--line);border-radius:9px;background:#faf9fd;color:#514765;font-size:11px}
+.background-options button:hover{border-color:var(--violet);background:var(--violet-soft)}
+.background-note{font-size:10px;color:var(--muted);line-height:1.5;margin-top:10px}
+@media(max-width:760px){.main.chat-hidden .right-col{display:none}.bottom-toggle{top:-14px}.bottom.collapsed{height:30px;flex-basis:30px}}
+.control{min-width:76px;height:54px;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:#faf9fd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#514765}
+.control .ico{font-size:17px}.control.on{background:rgba(229,247,239,.62);border-color:rgba(188,232,211,.72);color:#16805b}.control.off{background:var(--red-soft);border-color:#f1c6ce;color:var(--red)}
+.control.primary{background:var(--violet);border-color:var(--violet);color:#fff}.control.screen-share{background:#f7f3ff;border-color:#cfc0ed;color:var(--violet-dark)}.control.end{min-width:145px;background:var(--red);border-color:var(--red);color:#fff;font-weight:800;font-size:11px}.control.leave{min-width:68px}
+.more-wrap{position:relative}.more-menu{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);z-index:12;width:210px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 35px #38265c26;display:none}
+.more-menu.open{display:block}.more-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:8px;background:#fff;text-align:left;color:#493d60;font-size:11px}
+.more-menu button:hover{background:#f4effc;color:var(--violet-dark)}.more-menu .menu-icon{width:20px;text-align:center;color:var(--violet);font-size:15px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:30;padding:10px 15px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;color:var(--ink);font-size:11px;box-shadow:var(--shadow);transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;z-index:25;background:#21163266;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.open{display:flex}.modal{width:min(440px,100%);padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 20px 70px #21163233}
+.modal h3{margin:0 0 8px;font-size:16px}.modal p{color:var(--muted);font-size:11px;line-height:1.55}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.modal-actions button{padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:#faf9fd;font-size:11px}.modal-actions .confirm{background:var(--violet);border-color:var(--violet);color:#fff}
+.hidden{display:none!important}
+@media(max-width:1100px){.topbar{gap:9px;padding:0 12px}.brand-divider{display:none}.class-chip{max-width:310px}.main{grid-template-columns:minmax(0,1fr) 265px}.bottom-class{min-width:115px}.control{min-width:66px}.control.end{min-width:125px}}
+@media(max-width:760px){
+ html,body{height:auto;min-height:100%;overflow:auto}.studio{height:auto;min-height:100dvh;overflow:visible}
+ .topbar{height:auto;min-height:60px;flex-wrap:wrap;padding:8px 10px;gap:7px}.brand{flex:1}.brand-name{font-size:15px}.studio-name{font-size:12px}.class-chip{order:3;width:100%;max-width:none;margin:0;text-align:center}.header-right{gap:4px}.pill{padding:7px;font-size:9px}.icon-btn{width:32px;height:32px}
+ .main,.main.camera-mode{display:flex;flex-direction:column;padding:8px;overflow:visible}.stage-col{order:1;min-height: min(72vh,650px)}.right-col{order:2;min-height:390px}.workspace{min-height:380px}.stage-hint{display:none}
+ .bottom{height:auto;min-height:76px;flex-wrap:wrap;padding:8px}.bottom-class{display:none}.controls{flex-wrap:wrap;gap:6px}.control{flex:1;min-width:64px;height:49px}.control.end{flex:1.5;min-width:125px}.control.leave{min-width:62px}
+ .teacher-mini{width:115px}.present-toolbar{gap:4px}.present-toolbar button{min-width:29px}
+}
+@media(max-width:430px){
+ .brand-sub{display:none}.studio-name{font-size:11px}.header-right .pill:first-child{display:none}
+ .stage-col{padding:7px;min-height:560px}.stage-head{height:34px;flex-basis:34px}.material-tab{max-width:78%;font-size:10px}
+ .workspace{min-height:430px}.video-caption{left:8px;bottom:8px}.teacher-mini{width:94px;top:50px}
+ .bottom{position:sticky;bottom:0;z-index:10}.control{font-size:9px;padding:3px 5px}.control .ico{font-size:15px}
+}
+
+.pdf-thumbs{display:flex;gap:8px;align-items:center;width:100%;overflow:auto}
+.pdf-thumb.active{border-color:var(--violet);background:var(--violet-soft);outline:2px solid var(--violet)}
+.annotation-layer{cursor:crosshair}
+#presentToolbar input[type=color]{width:30px;height:28px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff}
+#presentToolbar input[type=range]{accent-color:var(--violet);min-width:48px}
+@media(max-width:760px){.present-toolbar{height:auto;min-height:43px;flex-wrap:nowrap}.present-toolbar button{flex:0 0 auto}.pdf-thumbs{min-height:54px}}
+
+/* Tight, scroll-free stage layout on desktop. */
+@media (min-width:761px){
+  .studio{min-height:520px}
+  .main{overflow:hidden}
+  .stage-col{overflow:hidden}
+  .workspace{overflow:hidden}
+  .present-view.screen-workspace{inset:0;overflow:hidden}
+  .present-view.screen-workspace .present-content{
+    flex:1 1 auto!important;overflow:hidden!important;
+    display:flex!important;align-items:center;justify-content:center;
+  }
+  .present-view.screen-workspace .present-content video{
+    flex:0 0 auto;display:block;background:#080808;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="studio" id="teacherStudio"
+ data-live-class-id="{{ live_class.pk|default:'' }}"
+ data-session-id="{{ classroom_session.pk|default:'' }}"
+ data-session-uuid="{{ classroom_session.session_uuid|default:'' }}"
+ data-session-status="{{ classroom_session.status|default:'created' }}">
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-logo">N</div>
+  <div><div class="brand-name">NeoLearner</div><div class="brand-sub">LEARN · TEACH · GROW</div></div>
+  <div class="brand-divider"></div><div class="studio-name"><span class="live-mark">◉</span>Live Studio – Teacher</div>
+ </div>
+ <div class="class-chip" id="classChip" data-batch="{{ live_class.batch|default:'Live Classroom'|escape }}" data-subject="{{ live_class.subject|default:''|escape }}" data-chapter="{{ live_class.chapter|default:''|escape }}">Class: {{ live_class.batch|default:"Live Classroom" }}{% if live_class.subject %} · {{ live_class.subject }}{% endif %}{% if live_class.chapter %} · {{ live_class.chapter }}{% endif %}</div>
+ <div class="header-right">
+  <div class="pill"><span class="dot" id="connectionDot"></span><strong id="connectionLabel">Camera preview</strong></div>
+  <div class="pill" id="sessionTimer">00:00:00</div>
+  <div class="pill">♟ <strong id="participantCount">1</strong></div>
+  <button class="icon-btn" id="fullscreenButton" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  <button class="icon-btn" id="settingsButton" title="Settings" aria-label="Settings">⚙</button>
+ </div>
+</header>
+<main class="main camera-mode" id="mainLayout">
+ <section class="stage-col">
+  <div class="stage-head">
+    <div class="workspace-tabs" id="workspaceTabs" aria-label="Teaching workspace tabs"></div>
+    <button class="add-workspace" id="addWorkspaceButton" type="button" title="Open a teaching workspace" aria-label="Add workspace">+</button>
+    <div class="add-workspace-menu" id="addWorkspaceMenu">
+      <button type="button" data-workspace-action="whiteboard">✎ <span>New Whiteboard</span></button>
+      <button type="button" data-workspace-action="upload">⇧ <span>Upload / Open File</span></button>
+      <button type="button" data-workspace-action="screen">▣ <span>Start Screen Share</span></button>
+    </div>
+    <div class="stage-hint" id="stageHint">Your camera and microphone preview</div>
+   </div>
+  <div class="workspace" id="workspace">
+   <section class="camera-first" id="cameraFirst">
+    <video id="cameraFirstVideo" autoplay playsinline muted class="hidden"></video>
+    <div class="video-placeholder" id="welcomePlaceholder">
+     <div class="avatar">T</div><div class="welcome-title">Your classroom is ready</div>
+     <div class="welcome-sub">Your camera is the main view. Open More Options when you are ready to present a material, use the whiteboard or share your screen.</div>
+    </div>
+    <div class="video-caption">🎙 You · Teacher</div><div class="video-status" id="cameraStatus">CAMERA OFF</div>
+   </section>
+   <section class="present-view" id="presentView">
+    <div class="present-toolbar" id="presentToolbar">
+     <span class="page-label" id="presentTitle">Teaching material</span><span style="flex:1"></span>
+     <button id="selectTool" class="selected" title="Pointer">↖</button>
+     <button id="penTool" title="Freehand pen">✎</button>
+     <button id="highlightTool" title="Highlighter">▰</button>
+     <button id="eraserTool" title="Eraser">⌫</button>
+     <button id="undoTool" title="Undo">↶</button>
+     <button id="clearBoard" title="Clear whiteboard">Clear</button>
+     <button id="backToCamera" title="Back to teacher camera">← Camera</button>
+    </div>
+    <div class="present-content" id="presentContent"><div class="empty-present">Choose a material to present.</div></div>
+    <div class="slide-strip hidden" id="slideStrip"><div class="slide-thumb active">PDF document</div></div>
+    <div class="teacher-mini" id="teacherMini" title="Drag to move · Resize from the bottom-right corner"><video id="miniTeacherVideo" autoplay playsinline muted></video></div>
+   </section>
+  </div>
+ </section>
+ <aside class="right-col">
+  <div class="side-tabs"><button class="side-tab active" data-tab="participants">Participants (<span id="peopleTabCount">1</span>)</button><button class="side-tab" data-tab="chat">Chat</button></div>
+  <section class="side-body" id="participantsPanel">
+   <div class="people-summary"><div class="people-icon">♟</div><div><div class="people-total" id="peopleTotal">1</div><div class="people-sub">Connected to this room</div></div><span style="margin-left:auto;color:var(--green);font-size:10px">● Live</span></div>
+   <input class="search" id="participantSearch" placeholder="Search participants..." autocomplete="off">
+   <div class="participant-list" id="participantList">
+    <div class="participant"><div class="participant-avatar">T</div><div class="participant-name">You (Teacher)</div><span class="dot"></span></div>
+   </div>
+   <div class="activity"><div class="activity-title">Recent Activity</div><div class="activity-row">Teacher entered the classroom</div><div class="activity-row" id="cameraActivity">Waiting for camera permission</div></div>
+  </section>
+  <section class="side-body chat-panel" id="chatPanel">
+   <div class="chat-log" id="chatLog"><div class="chat-placeholder">Class chat will appear here after the classroom messaging service is connected.</div></div>
+   <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="2000" placeholder="Type a message..." disabled><button type="submit" disabled>➤</button></form>
+  </section>
+ </aside>
+</main>
+<footer class="bottom" id="bottomBar">
+  <button class="bottom-toggle" id="bottomToggle" type="button" title="Hide controls" aria-label="Hide bottom controls" aria-expanded="true">⌄</button>
+ <div class="bottom-class"><div class="book-icon">▣</div><div><strong>{{ live_class.batch|default:"Live Class" }}</strong><small>{{ live_class.subject|default:"Classroom" }}{% if live_class.chapter %} · {{ live_class.chapter }}{% endif %}</small></div></div>
+ <div class="controls">
+  <button class="control on" id="micButton"><span class="ico">🎙</span><span id="micLabel">Mic On</span></button>
+  <button class="control on" id="cameraButton"><span class="ico">▣</span><span id="cameraLabel">Camera On</span></button>
+  <button class="control chat-toggle" id="chatToggleButton" type="button" aria-pressed="false"><span class="ico">▤</span><span>Chat</span></button>
+  <button class="control screen-share" id="screenShareButton"><span class="ico">▣</span><span>Screen Share</span></button>
+  <div class="more-wrap">
+   <button class="control" id="moreButton" aria-expanded="false"><span class="ico">•••</span><span>More Options</span></button>
+   <div class="more-menu" id="moreMenu">
+    <button type="button" data-action="upload"><span class="menu-icon">⇧</span>Upload File</button>
+    <button type="button" data-action="whiteboard"><span class="menu-icon">✎</span>Digital Whiteboard</button>
+    <button type="button" data-action="background"><span class="menu-icon">◐</span>Camera background</button>
+   </div>
+  </div>
+  <button class="control end" id="endButton"><span class="ico">◉</span><span>End Live Session</span></button>
+  <button class="control leave" id="leaveButton"><span class="ico">⇥</span><span>Leave</span></button>
+ </div>
+</footer>
+</div>
+<input type="file" id="fileInput" class="hidden" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mp3,.wav,.ogg">
+<input type="file" id="backgroundImageInput" class="hidden" accept="image/png,image/jpeg,image/webp">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h3 id="modalTitle">Classroom</h3><p id="modalText"></p><div class="modal-actions"><button id="modalCancel">Cancel</button><button class="confirm" id="modalConfirm">Continue</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const toast=message=>{const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800)};
+let localStream=null,displayStream=null,timer=null,elapsed=0,modalAction=null,activeObjectUrl=null;
+let pdfDoc=null,pdfFile=null,pdfPage=1,pdfScale=1,pdfAnnotations={},pdfHistory=[],pdfRedo=[];
+let boardPages=[[]],boardIndex=0,boardZoom=1,tool='pen',ink='#7046c8',width=3,opacity=1,drawing=false,startPoint=null,currentObject=null,undoStack=[],redoStack=[],laserTimer=null;
+let workspaceTabs=[],activeWorkspaceId=null,workspaceSequence=0;
+function currentWorkspace(){return workspaceTabs.find(t=>t.id===activeWorkspaceId)||null}
+function saveWorkspaceState(){const t=currentWorkspace();if(!t)return;if(t.type==='pdf'){t.pdfState={pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo,objectUrl:activeObjectUrl}}else if(t.type==='whiteboard'){t.boardState={boardPages,boardIndex,boardZoom,gridEnabled}}else if(t.type==='screen'){t.node=$('presentContent').firstElementChild||t.node;t.stream=displayStream}else{t.node=$('presentContent').firstElementChild||t.node}}
+function renderWorkspaceTabs(){const host=$('workspaceTabs');host.replaceChildren();workspaceTabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='workspace-tab'+(t.id===activeWorkspaceId?' active':'');b.title=t.title;const label=document.createElement('span');label.textContent=(t.type==='whiteboard'?'✎ ':t.type==='pdf'?'▤ ':t.type==='screen'?'▣ ':'▧ ')+t.title;const close=document.createElement('span');close.className='tab-close';close.textContent='×';close.setAttribute('role','button');close.setAttribute('aria-label','Close '+t.title);close.onclick=e=>{e.stopPropagation();closeWorkspace(t.id)};b.append(label,close);b.onclick=()=>activateWorkspace(t.id);host.append(b)})}
+function createWorkspace(title,type){clearDynamicToolbar();const t={id:'workspace-'+(++workspaceSequence),title,type,node:null};workspaceTabs.push(t);activeWorkspaceId=t.id;renderWorkspaceTabs();$('cameraFirst').classList.add('hidden');$('presentView').classList.add('active');$('presentView').classList.toggle('screen-workspace',type==='screen');$('stageHint').textContent='Presenting in local preview';$('presentTitle').textContent=title;return t}
+function activateWorkspace(id){if(id===activeWorkspaceId)return;saveWorkspaceState();const t=workspaceTabs.find(x=>x.id===id);if(!t)return;activeWorkspaceId=id;$('cameraFirst').classList.add('hidden');$('presentView').classList.add('active');$('presentView').classList.toggle('screen-workspace',t.type==='screen');$('stageHint').textContent='Presenting in local preview';$('presentTitle').textContent=t.title;renderWorkspaceTabs();if(t.type==='pdf'&&t.pdfState){({pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo}=t.pdfState);activeObjectUrl=t.pdfState.objectUrl;addPdfControls();addPdfAnnotationTools();$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div class="pdf-thumbs" style="display:flex;gap:8px;overflow:auto;width:100%"></div>';renderPdfPage(pdfPage).then(buildPdfThumbs)}else if(t.type==='whiteboard'&&t.boardState){({boardPages,boardIndex,boardZoom,gridEnabled}=t.boardState);buildBoardTools();$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div id="boardPages" style="display:flex;gap:7px;align-items:center"></div>';renderBoard()}else{clearDynamicToolbar();if(t.type==='screen'&&t.stream&&t.stream.active){const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=t.stream;$('presentContent').replaceChildren(v)}else if(t.node){$('presentContent').replaceChildren(t.node)}else $('presentContent').innerHTML='<div class="empty-present">This workspace is ready.</div>';$('slideStrip').classList.add('hidden')}}
+function clearDynamicToolbar(){const bar=$('presentToolbar');bar.querySelectorAll('[data-pdf-control],[data-board-control]').forEach(x=>x.remove())}
+function closeWorkspace(id){const index=workspaceTabs.findIndex(t=>t.id===id);if(index<0)return;const t=workspaceTabs[index];if(t.type==='screen'&&t.stream&&t.stream.active)t.stream.getTracks().forEach(x=>x.stop());if(t.type==='pdf'&&t.pdfState?.objectUrl)URL.revokeObjectURL(t.pdfState.objectUrl);workspaceTabs.splice(index,1);if(activeWorkspaceId===id){activeWorkspaceId=null;if(workspaceTabs.length)activateWorkspace(workspaceTabs[Math.max(0,index-1)].id);else backToCamera()}renderWorkspaceTabs()}
+const classChip=$('classChip');
+if(classChip){const batch=(classChip.dataset.batch||'Live Classroom').trim();let subject=(classChip.dataset.subject||'').trim();const chapter=(classChip.dataset.chapter||'').trim();const esc=batch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(subject&&new RegExp('^'+esc+'\\s*[-–—:|·]+\\s*','i').test(subject))subject=subject.replace(new RegExp('^'+esc+'\\s*[-–—:|·]+\\s*','i'),'').trim();classChip.textContent='Class: '+[...new Set([batch,subject,chapter].filter(Boolean))].join(' · ')}
+const fmt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
+const startTimer=()=>{if(timer)return;timer=setInterval(()=>{$('sessionTimer').textContent=fmt(++elapsed)},1000)};
+function modal(title,message,confirm='OK,',fn=()=>{}){$('modalTitle').textContent=title;$('modalText').textContent=message;$('modalConfirm').textContent=confirm;$('modalBackdrop').classList.add('open');modalAction=fn}
+$('modalCancel').onclick=()=>$('modalBackdrop').classList.remove('open');
+$('modalConfirm').onclick=()=>{const f=modalAction;$('modalBackdrop').classList.remove('open');modalAction=null;f?.()};
+async function startCamera(){if(localStream)return;try{localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});['cameraFirstVideo','miniTeacherVideo'].forEach(id=>{const v=$(id);if(v)v.srcObject=localStream});$('cameraFirstVideo').classList.remove('hidden');$('welcomePlaceholder').classList.add('hidden');$('cameraStatus').textContent='CAMERA PREVIEW ON';$('cameraActivity').textContent='Camera and microphone permission granted';$('connectionLabel').textContent='Local preview';startTimer();toast('Camera preview started.')}catch(e){toast('Camera permission unavailable: '+e.message)}}
+function toggleTrack(kind){if(!localStream){enableTeacherMiniDrag();
+startCamera();return}const tracks=kind==='audio'?localStream.getAudioTracks():localStream.getVideoTracks();if(!tracks.length)return;const on=!tracks[0].enabled;tracks.forEach(t=>t.enabled=on);const b=$(kind==='audio'?'micButton':'cameraButton'),l=$(kind==='audio'?'micLabel':'cameraLabel');b.classList.toggle('on',on);b.classList.toggle('off',!on);l.textContent=(kind==='audio'?'Mic ':'Camera ')+(on?'On':'Off');if(kind==='video')$('cameraStatus').textContent=on?'CAMERA PREVIEW ON':'CAMERA OFF'}
+function openPresentation(title,type='file'){const t=createWorkspace(title,type);if(type==='pdf')t.pdfState={pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo,objectUrl:activeObjectUrl};if(type==='whiteboard')t.boardState={boardPages,boardIndex,boardZoom,gridEnabled};return t}
+function backToCamera(){saveWorkspaceState();if(displayStream){displayStream.getTracks().forEach(t=>t.stop());displayStream=null}const t=currentWorkspace();if(t&&t.type==='screen')t.stream=null;activeWorkspaceId=null;$('presentView').classList.remove('active','screen-workspace');$('cameraFirst').classList.remove('hidden');$('presentContent').replaceChildren();$('slideStrip').classList.add('hidden');clearDynamicToolbar();$('stageHint').textContent='Your camera and microphone preview';renderWorkspaceTabs()}
+$('backToCamera').onclick=backToCamera;
+function releaseUrl(){if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null}}
+function addPdfControls(){
+ const bar=$('presentToolbar');bar.querySelectorAll('[data-pdf-control]').forEach(x=>x.remove());
+ const controls=[['‹','pdfPrev','Previous page'],['›','pdfNext','Next page'],['−','pdfZoomOut','Zoom out'],['+','pdfZoomIn','Zoom in'],['Fit','pdfFit','Fit page'],['Rotate','pdfRotate','Rotate page'],['Thumbnails','pdfThumbs','Toggle thumbnails'],['Search','pdfSearch','Search text'],['Export','pdfExport','Export annotated page']];
+ controls.forEach(([label,id,title])=>{const b=document.createElement('button');b.textContent=label;b.id=id;b.title=title;b.dataset.pdfControl='1';bar.insertBefore(b,$('backToCamera'))});
+ const info=document.createElement('span');info.id='pdfPageInfo';info.className='page-label';info.dataset.pdfControl='1';bar.insertBefore(info,$('backToCamera'));
+ $('pdfPrev').onclick=()=>renderPdfPage(Math.max(1,pdfPage-1));$('pdfNext').onclick=()=>renderPdfPage(Math.min(pdfDoc.numPages,pdfPage+1));$('pdfZoomOut').onclick=()=>{pdfScale=Math.max(.5,pdfScale-.15);renderPdfPage(pdfPage)};$('pdfZoomIn').onclick=()=>{pdfScale=Math.min(3,pdfScale+.15);renderPdfPage(pdfPage)};$('pdfFit').onclick=()=>{pdfScale=1;renderPdfPage(pdfPage)};$('pdfRotate').onclick=()=>{pdfRotation=(pdfRotation+90)%360;renderPdfPage(pdfPage)};$('pdfThumbs').onclick=()=>document.querySelector('.pdf-thumbs')?.classList.toggle('hidden');$('pdfSearch').onclick=searchPdf;$('pdfExport').onclick=exportPdfPage;
+}
+let pdfRotation=0;
+async function openPdf(file){if(!window.pdfjsLib){toast('PDF viewer library did not load. Check internet access and refresh.');return}saveWorkspaceState();activeObjectUrl=URL.createObjectURL(file);pdfFile=file;pdfPage=1;pdfScale=1;pdfRotation=0;pdfAnnotations={};pdfHistory=[];pdfRedo=[];try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdfDoc=await pdfjsLib.getDocument(activeObjectUrl).promise;openPresentation(file.name,'pdf');addPdfControls();addPdfAnnotationTools();$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div class="pdf-thumbs" style="display:flex;gap:8px;overflow:auto;width:100%"></div>';await renderPdfPage(1);await buildPdfThumbs();saveWorkspaceState();toast('PDF opened. Page navigation and annotation tools are ready.')}catch(e){console.error(e);toast('Could not open this PDF: '+e.message)}}
+async function renderPdfPage(n){if(!pdfDoc)return;pdfPage=n;const page=await pdfDoc.getPage(n),vp=page.getViewport({scale:pdfScale,rotation:pdfRotation});const wrap=$('presentContent');wrap.replaceChildren();wrap.style.display='block';wrap.style.position='relative';const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain;background:white';const ctx=c.getContext('2d');await page.render({canvasContext:ctx,viewport:vp}).promise;const layer=document.createElement('canvas');layer.className='annotation-layer';layer.width=vp.width;layer.height=vp.height;layer.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;pointer-events:auto;touch-action:none';wrap.append(c,layer);drawBoardObjectsTo(layer,pdfAnnotations[pdfPage]||[]);bindDrawing(layer,()=>pdfAnnotations[pdfPage]||(pdfAnnotations[pdfPage]=[]),arr=>{pdfAnnotations[pdfPage]=arr;savePdfState()});$('pdfPageInfo').textContent=`${n} / ${pdfDoc.numPages}`;document.querySelectorAll('.pdf-thumb').forEach(x=>x.classList.toggle('active',Number(x.dataset.page)===n));}
+async function buildPdfThumbs(){const host=document.querySelector('.pdf-thumbs');host.replaceChildren();for(let n=1;n<=pdfDoc.numPages;n++){const b=document.createElement('button');b.className='slide-thumb pdf-thumb';b.dataset.page=n;b.textContent='Page '+n;b.onclick=()=>renderPdfPage(n);host.append(b)}}
+function savePdfState(){try{localStorage.setItem('neolearner_pdf_'+($('teacherStudio').dataset.sessionId||'local')+'_'+(pdfFile?.name||'doc'),JSON.stringify(pdfAnnotations))}catch(e){}}
+async function searchPdf(){if(!pdfDoc)return;const q=prompt('Search text in this PDF:');if(!q)return;let found=[];for(let n=1;n<=pdfDoc.numPages;n++){const p=await pdfDoc.getPage(n),t=await p.getTextContent();if(t.items.some(x=>x.str.toLowerCase().includes(q.toLowerCase())))found.push(n)}if(found.length){renderPdfPage(found[0]);toast('Found on page(s): '+found.join(', '))}else toast('No matching text found.')}
+function exportPdfPage(){const c=$('presentContent').querySelector('canvas.annotation-layer');if(!c){toast('No annotation layer available.');return}const base=$('presentContent').querySelector('canvas:not(.annotation-layer)');const out=document.createElement('canvas');out.width=base.width;out.height=base.height;const x=out.getContext('2d');x.drawImage(base,0,0);x.drawImage(c,0,0);const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download=`annotated-page-${pdfPage}.png`;a.click();toast('Annotated page exported as PNG.')}
+function createBoard(){saveWorkspaceState();const storageKey='neolearner_board_'+($('teacherStudio').dataset.sessionId||'local');try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');boardPages=Array.isArray(saved)&&saved.length?saved:[[]]}catch(e){boardPages=[[]]}boardIndex=0;boardZoom=1;openPresentation('Digital Whiteboard','whiteboard');$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div id="boardPages" style="display:flex;gap:7px;align-items:center"></div>';buildBoardTools();renderBoard();toast('Interactive whiteboard ready.')}
+function buildBoardTools(){const bar=$('presentToolbar');bar.querySelectorAll('[data-board-control]').forEach(x=>x.remove());const tools=[['Select','select'],['Pen','pen'],['Pencil','pencil'],['Highlight','highlighter'],['Eraser','eraser'],['Laser','laser'],['Text','text'],['Sticky','sticky'],['Line','line'],['Arrow','arrow'],['Rect','rect'],['Circle','circle'],['Triangle','triangle'],['Grid','grid'],['Undo','undo'],['Redo','redo'],['−','zoomout'],['+','zoomin'],['Add page','addpage'],['Delete page','delpage'],['Duplicate','duplicate'],['Grid','grid'],['Clear page','clearpage'],['Fit','fit'],['Save','save'],['PNG','png'],['PDF','boardpdf']];tools.forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;b.dataset.boardControl=act;b.onclick=()=>boardAction(act);bar.insertBefore(b,$('backToCamera'))});const color=document.createElement('input');color.type='color';color.value=ink;color.title='Ink colour';color.dataset.boardControl='color';color.oninput=()=>ink=color.value;bar.insertBefore(color,$('backToCamera'));const size=document.createElement('input');size.type='range';size.min=1;size.max=24;size.value=width;size.title='Stroke thickness';size.style.width='75px';size.dataset.boardControl='size';size.oninput=()=>width=Number(size.value);bar.insertBefore(size,$('backToCamera'));const opacityInput=document.createElement('input');opacityInput.type='range';opacityInput.min=.1;opacityInput.max=1;opacityInput.step=.1;opacityInput.value=opacity;opacityInput.title='Opacity';opacityInput.style.width='55px';opacityInput.dataset.boardControl='opacity';opacityInput.oninput=()=>opacity=Number(opacityInput.value);bar.insertBefore(opacityInput,$('backToCamera'))}
+function renderBoard(){const wrap=$('presentContent');wrap.replaceChildren();wrap.style.display='grid';wrap.style.placeItems='center';const c=document.createElement('canvas');c.width=1600;c.height=900;c.style.cssText=`width:${100*boardZoom}%;height:${100*boardZoom}%;max-width:none;max-height:none;background:white;touch-action:none;box-shadow:0 2px 14px #20143a18`;wrap.style.overflow='auto';wrap.append(c);drawBoardObjects(c);bindDrawing(c,()=>boardPages[boardIndex],arr=>{boardPages[boardIndex]=arr;persistBoard()});const pages=$('boardPages');pages.replaceChildren();boardPages.forEach((_,i)=>{const b=document.createElement('button');b.className='slide-thumb'+(i===boardIndex?' active':'');b.textContent='Board '+(i+1);b.onclick=()=>{boardIndex=i;renderBoard()};pages.append(b)})}
+function drawBoardObjects(c){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(gridEnabled){x.strokeStyle='#ece8f4';x.lineWidth=1;for(let i=0;i<c.width;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,c.height);x.stroke()}for(let i=0;i<c.height;i+=50){x.beginPath();x.moveTo(0,i);x.lineTo(c.width,i);x.stroke()}}boardPages[boardIndex].forEach(o=>paintObject(x,o))}
+let gridEnabled=false;
+function paintObject(x,o){x.save();x.globalAlpha=o.opacity??1;x.strokeStyle=o.color||ink;x.fillStyle=o.fill||'transparent';x.lineWidth=o.width||3;x.lineCap='round';x.lineJoin='round';if(o.type==='path'){x.beginPath();o.points.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));if(o.tool==='highlighter'){x.globalAlpha=.25;x.lineWidth=(o.width||3)*5}x.stroke()}else if(o.type==='line'||o.type==='arrow'){x.beginPath();x.moveTo(o.x,o.y);x.lineTo(o.x2,o.y2);x.stroke();if(o.type==='arrow'){const a=Math.atan2(o.y2-o.y,o.x2-o.x);x.beginPath();x.moveTo(o.x2,o.y2);x.lineTo(o.x2-18*Math.cos(a-.45),o.y2-18*Math.sin(a-.45));x.moveTo(o.x2,o.y2);x.lineTo(o.x2-18*Math.cos(a+.45),o.y2-18*Math.sin(a+.45));x.stroke()}}else if(o.type==='rect'){x.strokeRect(o.x,o.y,o.x2-o.x,o.y2-o.y)}else if(o.type==='circle'){x.beginPath();x.ellipse((o.x+o.x2)/2,(o.y+o.y2)/2,Math.abs(o.x2-o.x)/2,Math.abs(o.y2-o.y)/2,0,0,Math.PI*2);x.stroke()}else if(o.type==='triangle'){x.beginPath();x.moveTo((o.x+o.x2)/2,o.y);x.lineTo(o.x2,o.y2);x.lineTo(o.x,o.y2);x.closePath();x.stroke()}else if(o.type==='text'||o.type==='sticky'){x.font='28px Arial';if(o.type==='sticky'){x.fillStyle='#fff4b8';x.fillRect(o.x,o.y,230,130)}x.fillStyle=o.color||'#211a35';(o.text||'Text').split('\n').forEach((line,i)=>x.fillText(line,o.x+8,o.y+32+i*32))}x.restore()}
+function bindDrawing(c,getItems,setItems,onSave= persistBoard){const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};c.onpointerdown=e=>{if(tool==='select')return;if(tool==='text'||tool==='sticky'){const p=point(e),t=prompt(tool==='sticky'?'Sticky note text':'Text to add:');if(t){getItems().push({type:tool,x:p.x,y:p.y,text:t,color:ink,opacity,width});setItems(getItems());redraw()}return}drawing=true;startPoint=point(e);currentObject={type:['pen','pencil','highlighter','eraser','laser'].includes(tool)?'path':tool,x:startPoint.x,y:startPoint.y,x2:startPoint.x,y2:startPoint.y,points:[startPoint],tool,color:tool==='eraser'?'#ffffff':ink,width:tool==='pencil'?Math.max(1,width*.55):width,opacity:tool==='highlighter'?.25:opacity};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drawing)return;const p=point(e);if(currentObject.type==='path')currentObject.points.push(p);else{currentObject.x2=p.x;currentObject.y2=p.y}redraw(true)};const finish=()=>{if(!drawing)return;drawing=false;if(currentObject){getItems().push(currentObject);setItems(getItems());if(tool==='laser'){const item=currentObject;setTimeout(()=>{const a=getItems(),i=a.indexOf(item);if(i>=0){a.splice(i,1);setItems(a);redraw()}},1200)}else onSave()}currentObject=null;redraw()};c.onpointerup=finish;c.onpointercancel=finish;function redraw(preview=false){if(c.isConnected){drawBoardObjects(c);if(preview&&currentObject)paintObject(c.getContext('2d'),currentObject)}}}
+function persistBoard(){try{localStorage.setItem('neolearner_board_'+($('teacherStudio').dataset.sessionId||'local'),JSON.stringify(boardPages))}catch(e){toast('Board is too large for local browser storage.')}}
+function boardAction(a){const items=boardPages[boardIndex];if(a==='clearpage'){if(confirm('Clear all content on this board page?')){boardPages[boardIndex]=[];redoStack=[];persistBoard();renderBoard()}}else if(a==='fit'){boardZoom=1;renderBoard()}else if(a==='undo'){const v=items.pop();if(v)redoStack.push(v);renderBoard()}else if(a==='redo'){const v=redoStack.pop();if(v)items.push(v);renderBoard()}else if(a==='addpage'){boardPages.splice(++boardIndex,0,[]);renderBoard()}else if(a==='delpage'){if(boardPages.length>1){boardPages.splice(boardIndex,1);boardIndex=Math.max(0,boardIndex-1);renderBoard()}}else if(a==='duplicate'){boardPages.splice(boardIndex+1,0,JSON.parse(JSON.stringify(items)));boardIndex++;renderBoard()}else if(a==='zoomout'){boardZoom=Math.max(.5,boardZoom-.1);renderBoard()}else if(a==='zoomin'){boardZoom=Math.min(2,boardZoom+.1);renderBoard()}else if(a==='save'){persistBoard();toast('Board saved in this browser on this device.')}else if(a==='png'){const c=$('presentContent').querySelector('canvas');const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=`neolearner-board-${boardIndex+1}.png`;l.click()}else if(a==='boardpdf'){const c=$('presentContent').querySelector('canvas');if(!window.jspdf){toast('PDF export library unavailable.');return}const {jsPDF}=window.jspdf;const doc=new jsPDF('landscape','px',[1600,900]);boardPages.forEach((page,i)=>{if(i)doc.addPage([1600,900],'landscape');const temp=document.createElement('canvas');temp.width=1600;temp.height=900;drawBoardObjectsTo(temp,page);doc.addImage(temp.toDataURL('image/png'),'PNG',0,0,1600,900)});doc.save('neolearner-whiteboard.pdf')}else if(a==='grid'){gridEnabled=!gridEnabled;renderBoard()}else if(['select','pen','pencil','highlighter','eraser','laser','text','sticky','line','arrow','rect','circle','triangle'].includes(a)){tool=a;toast('Tool selected: '+a)}}
+function drawBoardObjectsTo(c,arr){const x=c.getContext('2d');arr.forEach(o=>paintObject(x,o))}
+function addPdfAnnotationTools(){const bar=$('presentToolbar');bar.querySelectorAll('[data-board-control]').forEach(x=>x.remove());const t=[['Select','select'],['Pen','pen'],['Pencil','pencil'],['Highlight','highlighter'],['Eraser','eraser'],['Text','text'],['Arrow','arrow'],['Line','line'],['Rect','rect'],['Circle','circle'],['Undo','undo'],['Redo','redo'],['Clear page','clearpdf']];t.forEach(([l,a])=>{const b=document.createElement('button');b.textContent=l;b.dataset.boardControl=a;b.onclick=()=>{if(a==='clearpdf'){pdfAnnotations[pdfPage]=[];renderPdfPage(pdfPage)}else if(a==='undo'){pdfRedo.push(pdfAnnotations[pdfPage]?.pop());renderPdfPage(pdfPage)}else if(a==='redo'){const v=pdfRedo.pop();if(v)(pdfAnnotations[pdfPage]||(pdfAnnotations[pdfPage]=[])).push(v);renderPdfPage(pdfPage)}else tool=a};bar.insertBefore(b,$('backToCamera'))})}
+function openFile(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(ext==='pdf'){openPdf(file);return}if(['ppt','pptx'].includes(ext)){saveWorkspaceState();const t=openPresentation(file.name,'ppt');const note=document.createElement('div');note.className='empty-present';note.style.cssText='max-width:560px;padding:28px;line-height:1.7';note.innerHTML='<strong>PowerPoint presentation selected</strong><br>Its own workspace tab is open. Slide-by-slide preview requires the NeoLearner server-side PPT/PPTX-to-PDF conversion service, which is not connected yet. PowerPoint animations, transitions and embedded media are not supported by static PDF conversion.';$('presentContent').replaceChildren(note);$('slideStrip').classList.add('hidden');t.node=note;toast('PowerPoint tab opened. Slide rendering still needs the conversion service.');return}saveWorkspaceState();activeObjectUrl=URL.createObjectURL(file);let node;if(['png','jpg','jpeg','gif','webp'].includes(ext)){node=document.createElement('img');node.src=activeObjectUrl;node.style.cssText='max-width:100%;max-height:100%;object-fit:contain'}else if(['mp4','webm'].includes(ext)){node=document.createElement('video');node.src=activeObjectUrl;node.controls=true;node.autoplay=true;node.style.cssText='max-width:100%;max-height:100%'}else if(['mp3','wav','ogg'].includes(ext)){node=document.createElement('audio');node.src=activeObjectUrl;node.controls=true}else{toast('This file type needs a compatible viewer or screen share.');return}openPresentation(file.name);$('presentContent').replaceChildren(node);$('slideStrip').classList.add('hidden');toast(file.name+' opened.')}
+async function screenShare(){try{saveWorkspaceState();displayStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=displayStream;v.style.cssText='width:100%;height:100%;object-fit:contain;background:#080808;';openPresentation('Screen Share','screen');$('slideStrip').classList.add('hidden');$('presentContent').style.overflow='hidden';$('presentContent').replaceChildren(v);const st=currentWorkspace();if(st){st.node=v;st.stream=displayStream}displayStream.getVideoTracks()[0].onended=()=>{if(st)st.stream=null;toast('Screen sharing stopped.');if(activeWorkspaceId===st?.id)backToCamera()};toast('Screen share preview started.')}catch(e){if(e.name!=='NotAllowedError')toast(e.message)}}
+
+/* Floating teacher camera: drag anywhere inside the workspace.
+   The resize corner remains available for native resizing. */
+function enableTeacherMiniDrag(){
+ const mini=$('teacherMini'),host=$('workspace');
+ if(!mini||!host)return;
+ let dragging=false,startX=0,startY=0,startLeft=0,startTop=0,pointerId=null;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ mini.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  const r=mini.getBoundingClientRect();
+  const nearResizeCorner=(e.clientX>r.right-22&&e.clientY>r.bottom-22);
+  if(nearResizeCorner)return;
+  const hr=host.getBoundingClientRect();
+  const mr=mini.getBoundingClientRect();
+  dragging=true;pointerId=e.pointerId;
+  startX=e.clientX;startY=e.clientY;
+  startLeft=mr.left-hr.left;startTop=mr.top-hr.top;
+  mini.style.left=startLeft+'px';mini.style.top=startTop+'px';
+  mini.style.right='auto';mini.classList.add('is-dragging');
+  mini.setPointerCapture(pointerId);
+  e.preventDefault();
+ });
+ mini.addEventListener('pointermove',e=>{
+  if(!dragging||e.pointerId!==pointerId)return;
+  const hr=host.getBoundingClientRect();
+  const maxLeft=Math.max(0,hr.width-mini.offsetWidth);
+  const maxTop=Math.max(0,hr.height-mini.offsetHeight);
+  const left=clamp(startLeft+(e.clientX-startX),0,maxLeft);
+  const top=clamp(startTop+(e.clientY-startY),0,maxTop);
+  mini.style.left=left+'px';mini.style.top=top+'px';
+ });
+ const stop=e=>{
+  if(!dragging||e.pointerId!==pointerId)return;
+  dragging=false;mini.classList.remove('is-dragging');
+  try{mini.releasePointerCapture(pointerId)}catch(_){}
+  pointerId=null;
+ };
+ mini.addEventListener('pointerup',stop);
+ mini.addEventListener('pointercancel',stop);
+ window.addEventListener('resize',()=>{
+  if(!mini.isConnected)return;
+  const hr=host.getBoundingClientRect(),mr=mini.getBoundingClientRect();
+  const left=clamp(mr.left-hr.left,0,Math.max(0,hr.width-mini.offsetWidth));
+  const top=clamp(mr.top-hr.top,0,Math.max(0,hr.height-mini.offsetHeight));
+  mini.style.left=left+'px';mini.style.top=top+'px';mini.style.right='auto';
+ });
+}
+
+function closeMenu(){$('moreMenu').classList.remove('open');$('moreButton').setAttribute('aria-expanded','false')}
+$('addWorkspaceButton').onclick=()=>{$('addWorkspaceMenu').classList.toggle('open')};document.addEventListener('click',e=>{if(!e.target.closest('#addWorkspaceButton')&&!e.target.closest('#addWorkspaceMenu'))$('addWorkspaceMenu').classList.remove('open')});document.querySelectorAll('[data-workspace-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.workspaceAction;$('addWorkspaceMenu').classList.remove('open');if(a==='whiteboard')createBoard();else if(a==='upload')$('fileInput').click();else if(a==='screen')screenShare()});
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{closeMenu();if(b.dataset.action==='upload')$('fileInput').click();if(b.dataset.action==='whiteboard')createBoard();if(b.dataset.action==='screen')screenShare();if(b.dataset.action==='background')backgroundOptions()});
+function backgroundOptions(){
+ $('modalTitle').textContent='Camera background';
+ $('modalText').textContent='Choose a background effect for your teaching camera.';
+ const actions=$('modalBackdrop').querySelector('.modal-actions');
+ actions.innerHTML='<button id="backgroundClose">Close</button>';
+ const previous=$('backgroundChoices');if(previous)previous.remove();
+ const choices=document.createElement('div');choices.id='backgroundChoices';choices.className='background-options';
+ choices.innerHTML='<button type="button" data-bg-choice="blur">Background blur</button><button type="button" data-bg-choice="image">Custom background image</button><button type="button" data-bg-choice="none">Remove effect</button>';
+ const note=document.createElement('div');note.className='background-note';note.textContent='Real person-aware blur and image replacement require a video segmentation processor. This processor will be connected to the camera and LiveKit publishing in a later integration step.';
+ $('modalText').after(choices,note);
+ $('modalBackdrop').classList.add('open');
+ $('backgroundClose').onclick=()=>{$('modalBackdrop').classList.remove('open');choices.remove();note.remove()};
+ choices.querySelectorAll('[data-bg-choice]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.bgChoice==='image'){$('backgroundImageInput').click();toast('Choose a background image.')}
+  else if(b.dataset.bgChoice==='blur')toast('Background blur selected; video segmentation integration is still required.')
+  else toast('Background effect selection cleared.')
+ });
+}
+$('backgroundImageInput').onchange=e=>{
+ const file=e.target.files?.[0];if(file)toast('Selected background image: '+file.name+'. Actual replacement will be enabled with the video processor.');
+ e.target.value='';
+};
+$('moreButton').onclick=()=>{const o=$('moreMenu').classList.toggle('open');$('moreButton').setAttribute('aria-expanded',String(o))};document.addEventListener('click',e=>{if(!e.target.closest('.more-wrap'))closeMenu()});
+$('fileInput').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+
+let chatDrawerOpen=false;
+function setChatDrawer(open){
+ chatDrawerOpen=!!open;
+ const main=$('mainLayout'),right=main.querySelector('.right-col');
+ main.classList.toggle('chat-hidden',!chatDrawerOpen);
+ right.classList.toggle('hidden',!chatDrawerOpen);
+ $('chatToggleButton').classList.toggle('active',chatDrawerOpen);
+ $('chatToggleButton').setAttribute('aria-pressed',String(chatDrawerOpen));
+ if(chatDrawerOpen){
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='chat'));
+  $('participantsPanel').classList.add('hidden');
+  $('chatPanel').classList.add('active');
+ }else{
+  $('participantsPanel').classList.remove('hidden');
+  $('chatPanel').classList.remove('active');
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='participants'));
+ }
+}
+$('chatToggleButton').onclick=()=>setChatDrawer(!chatDrawerOpen);
+$('bottomToggle').onclick=()=>{
+ const collapsed=$('bottomBar').classList.toggle('collapsed');
+ $('bottomToggle').textContent=collapsed?'⌃':'⌄';
+ $('bottomToggle').title=collapsed?'Show controls':'Hide controls';
+ $('bottomToggle').setAttribute('aria-label',collapsed?'Show bottom controls':'Hide bottom controls');
+ $('bottomToggle').setAttribute('aria-expanded',String(!collapsed));
+};
+
+$('screenShareButton').onclick=screenShare;$('micButton').onclick=()=>toggleTrack('audio');$('cameraButton').onclick=()=>toggleTrack('video');
+$('fullscreenButton').onclick=()=>document.fullscreenElement?document.exitFullscreen?.():$('workspace').requestFullscreen?.();
+$('settingsButton').onclick=()=>modal('Studio settings','Camera and microphone permissions are controlled by your browser. LiveKit publishing and recording are not connected in this preview.','Close');
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+ $('participantsPanel').classList.toggle('hidden',b.dataset.tab!=='participants');
+ $('chatPanel').classList.toggle('active',b.dataset.tab==='chat');
+ if(b.dataset.tab==='chat'){chatDrawerOpen=true;$('mainLayout').classList.remove('chat-hidden');$('mainLayout').querySelector('.right-col').classList.remove('hidden');$('chatToggleButton').classList.add('active');$('chatToggleButton').setAttribute('aria-pressed','true')}
+ else{$('chatToggleButton').classList.remove('active');$('chatToggleButton').setAttribute('aria-pressed','false')}
+});
+$('participantSearch').oninput=e=>document.querySelectorAll('#participantList .participant').forEach(p=>p.classList.toggle('hidden',!p.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
+$('chatForm').onsubmit=e=>{e.preventDefault();toast('Chat messaging service is not connected yet.')};
+$('leaveButton').onclick=()=>modal('Leave classroom?','This closes the local preview only. The session leave API is not connected.','Leave',()=>{localStream?.getTracks().forEach(t=>t.stop());displayStream?.getTracks().forEach(t=>t.stop());clearInterval(timer)});
+$('endButton').onclick=()=>modal('End live session?','The backend end-session action is not connected in this UI preview. No session status will be changed.','Close');
+window.addEventListener('beforeunload',()=>{localStream?.getTracks().forEach(t=>t.stop());displayStream?.getTracks().forEach(t=>t.stop());releaseUrl()});
+startCamera();
+})();
+</script>
+</body>
+</html>
