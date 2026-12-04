@@ -1,0 +1,529 @@
+{% extends "admins/admin_base.html" %}
+
+{% block title %}Batch Timeline{% endblock %}
+
+{% block admin_content %}
+<style>
+    /* Batch Timeline — keeps the existing NeoLearn dark admin theme */
+    #batchTimelinePage {
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        color: #e5edf7;
+    }
+    #batchTimelinePage * { box-sizing: border-box; }
+    #batchTimelinePage .bt-muted { color: #8291a7; }
+    #batchTimelinePage .bt-crumb {
+        color: #f1f5f9;
+        font-size: 11px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: color .18s ease, text-shadow .18s ease;
+    }
+    #batchTimelinePage .bt-crumb:hover,
+    #batchTimelinePage .bt-crumb:focus-visible {
+        color: #38d5e8;
+        text-shadow: 0 0 12px rgba(34,211,238,.28);
+        outline: none;
+    }
+    #batchTimelinePage .bt-separator { color: #64748b; }
+    #batchTimelinePage .bt-current-crumb { color: #f1f5f9; font-size: 11px; font-weight: 800; }
+    #batchTimelinePage .bt-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 15px 0 17px;
+        border-bottom: 1px solid rgba(148,163,184,.16);
+    }
+    #batchTimelinePage .bt-batch-info {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 13px;
+    }
+    #batchTimelinePage .bt-thumbnail {
+        display: block;
+        width: 112px;
+        aspect-ratio: 16 / 9;
+        height: auto;
+        flex: 0 0 112px;
+        overflow: hidden;
+        border: 1px solid rgba(56,189,210,.35);
+        border-radius: 9px;
+        background: #111c2d;
+        object-fit: contain;
+        object-position: center;
+    }
+    #batchTimelinePage .bt-thumbnail-fallback {
+        display: grid;
+        width: 112px;
+        aspect-ratio: 16 / 9;
+        height: auto;
+        flex: 0 0 112px;
+        place-items: center;
+        border: 1px solid rgba(56,189,210,.3);
+        border-radius: 9px;
+        background: #111c2d;
+        color: #55cfe0;
+        font-size: 18px;
+        font-weight: 800;
+    }
+    #batchTimelinePage .bt-batch-name {
+        color: #f3f6fb;
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.35;
+        letter-spacing: -.02em;
+        overflow-wrap: anywhere;
+    }
+    #batchTimelinePage .bt-subtitle {
+        margin-top: 4px;
+        color: #8998ad;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+    #batchTimelinePage .bt-header-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 16px;
+    }
+    #batchTimelinePage .bt-total {
+        min-width: 76px;
+        text-align: right;
+    }
+    #batchTimelinePage .bt-total-label {
+        color: #8291a7;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    #batchTimelinePage .bt-total-value {
+        margin-top: 2px;
+        color: #f3f6fb;
+        font-size: 22px;
+        font-weight: 850;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+    }
+    #batchTimelinePage .bt-edit-link {
+        display: inline-flex;
+        min-height: 36px;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 1px solid #16b8c8;
+        border-radius: 8px;
+        padding: 0 14px;
+        color: #041923;
+        background: linear-gradient(135deg, #42d6e5 0%, #16b8c8 100%);
+        box-shadow: 0 3px 12px rgba(22,184,200,.16);
+        font-size: 10px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    #batchTimelinePage .bt-edit-link:hover {
+        transform: translateY(-1px);
+        border-color: #67e8f3;
+        color: #03151d;
+        background: linear-gradient(135deg, #67e8f3 0%, #22c5d5 100%);
+        box-shadow: 0 5px 16px rgba(22,184,200,.25);
+    }
+    #batchTimelinePage .bt-edit-link:focus-visible {
+        outline: 2px solid #67e8f3;
+        outline-offset: 3px;
+    }
+    #batchTimelinePage .bt-timeline-heading {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 19px 0 13px;
+    }
+    #batchTimelinePage .bt-timeline-heading h2 {
+        color: #edf2f9;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: -.015em;
+    }
+    #batchTimelinePage .bt-timeline-heading p {
+        color: #8291a7;
+        font-size: 10px;
+    }
+    #batchTimelinePage .bt-events { display: grid; gap: 11px; }
+    #batchTimelinePage .bt-event {
+        position: relative;
+        min-width: 0;
+        padding-left: 35px;
+    }
+    #batchTimelinePage .bt-event:not(:last-child)::before {
+        position: absolute;
+        top: 27px;
+        bottom: -14px;
+        left: 10px;
+        width: 1px;
+        background: rgba(148,163,184,.3);
+        content: "";
+    }
+    #batchTimelinePage .bt-marker {
+        position: absolute;
+        z-index: 1;
+        top: 10px;
+        left: 0;
+        display: grid;
+        width: 23px;
+        height: 23px;
+        place-items: center;
+        border: 1px solid rgba(34,211,238,.48);
+        border-radius: 50%;
+        background: #0b2938;
+        color: #54d7e8;
+        box-shadow: 0 0 0 3px rgba(34,211,238,.07);
+    }
+    #batchTimelinePage .bt-marker.is-created {
+        border-color: rgba(74,222,128,.55);
+        background: #103323;
+        color: #65e59a;
+        box-shadow: 0 0 0 3px rgba(74,222,128,.07);
+    }
+    #batchTimelinePage .bt-marker svg { width: 12px; height: 12px; }
+    #batchTimelinePage .bt-card {
+        overflow: hidden;
+        border: 1px solid rgba(148,163,184,.18);
+        border-radius: 11px;
+        background: rgba(11,19,34,.82);
+        transition: border-color .15s ease, background .15s ease;
+    }
+    #batchTimelinePage .bt-card[open] {
+        border-color: rgba(148,163,184,.34);
+        background: rgba(13,23,40,.96);
+    }
+    #batchTimelinePage .bt-summary {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 15px;
+        cursor: pointer;
+        list-style: none;
+    }
+    #batchTimelinePage .bt-summary::-webkit-details-marker { display: none; }
+    #batchTimelinePage .bt-summary::marker { content: ""; }
+    #batchTimelinePage .bt-event-title {
+        color: #edf2f9;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.4;
+    }
+    #batchTimelinePage .bt-event-type {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 7px;
+        border: 1px solid rgba(34,211,238,.22);
+        border-radius: 999px;
+        padding: 2px 7px;
+        color: #55d5e6;
+        background: rgba(8,145,178,.12);
+        font-size: 8px;
+        font-weight: 800;
+        vertical-align: 1px;
+    }
+    #batchTimelinePage .bt-event-type.is-created {
+        border-color: rgba(74,222,128,.25);
+        color: #6ee7a0;
+        background: rgba(22,163,74,.13);
+    }
+    #batchTimelinePage .bt-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 13px;
+        margin-top: 5px;
+        color: #8998ad;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+    #batchTimelinePage .bt-count {
+        flex: 0 0 auto;
+        color: #aab7c9;
+        font-size: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    #batchTimelinePage .bt-chevron {
+        flex: 0 0 auto;
+        color: #8998ad;
+        transition: transform .15s ease;
+    }
+    #batchTimelinePage details[open] .bt-chevron { transform: rotate(180deg); }
+    #batchTimelinePage .bt-details {
+        border-top: 1px solid rgba(148,163,184,.15);
+        padding: 13px 15px 14px;
+    }
+    #batchTimelinePage .bt-details-heading {
+        margin-bottom: 9px;
+        color: #dce5f1;
+        font-size: 10px;
+        font-weight: 800;
+    }
+    #batchTimelinePage .bt-field-table {
+        width: 100%;
+        border: 1px solid rgba(148,163,184,.17);
+        border-radius: 8px;
+        border-spacing: 0;
+        border-collapse: separate;
+        overflow: hidden;
+    }
+    #batchTimelinePage .bt-field-table th {
+        padding: 9px 10px;
+        background: rgba(30,41,59,.72);
+        color: #aab7c9;
+        text-align: left;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+    #batchTimelinePage .bt-field-table td {
+        padding: 9px 10px;
+        border-top: 1px solid rgba(148,163,184,.12);
+        color: #cbd5e1;
+        font-size: 10px;
+        line-height: 1.5;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+    #batchTimelinePage .bt-value { display: inline-block; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+    #batchTimelinePage .bt-old-value { color: #f0a0a8; }
+    #batchTimelinePage .bt-new-value { color: #70dfaa; }
+    #batchTimelinePage .bt-created-value { color: #66d7e8; }
+    #batchTimelinePage .bt-mobile-changes { display: none; }
+    #batchTimelinePage .bt-created-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+    #batchTimelinePage .bt-created-item {
+        min-width: 0;
+        border: 1px solid rgba(148,163,184,.16);
+        border-radius: 8px;
+        padding: 9px;
+        background: rgba(15,23,42,.48);
+    }
+    #batchTimelinePage .bt-created-label {
+        margin-bottom: 5px;
+        color: #9eacc0;
+        font-size: 9px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+    #batchTimelinePage .bt-created-value { color: #e0e7f0; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+    #batchTimelinePage .bt-mobile-card {
+        border: 1px solid rgba(148,163,184,.16);
+        border-radius: 8px;
+        padding: 10px;
+    }
+    #batchTimelinePage .bt-mobile-label { margin-bottom: 7px; color: #e0e7f0; font-size: 10px; font-weight: 800; }
+    #batchTimelinePage .bt-mobile-caption { margin-bottom: 3px; color: #8998ad; font-size: 8px; font-weight: 800; text-transform: uppercase; }
+    #batchTimelinePage .bt-mobile-value { color: #cbd5e1; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+    #batchTimelinePage .bt-empty {
+        border: 1px solid rgba(148,163,184,.17);
+        border-radius: 10px;
+        padding: 30px 15px;
+        color: #aab7c9;
+        text-align: center;
+        background: rgba(11,19,34,.72);
+        font-size: 11px;
+    }
+    #batchTimelinePage .bt-pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 17px; }
+    #batchTimelinePage .bt-pagination a,
+    #batchTimelinePage .bt-pagination span {
+        display: inline-flex;
+        min-width: 31px;
+        height: 31px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(148,163,184,.2);
+        border-radius: 7px;
+        padding: 0 9px;
+        color: #cbd5e1;
+        background: rgba(11,19,34,.75);
+        font-size: 9px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    #batchTimelinePage .bt-pagination .current { border-color: rgba(203,213,225,.45); background: rgba(51,65,85,.65); color: #fff; }
+    @media (max-width: 760px) {
+        #batchTimelinePage .bt-header { align-items: flex-start; }
+        #batchTimelinePage .bt-created-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 600px) {
+        #batchTimelinePage { padding-top: 0; }
+        #batchTimelinePage .bt-header { flex-wrap: wrap; gap: 12px; padding: 12px 0 14px; }
+        #batchTimelinePage .bt-thumbnail,
+        #batchTimelinePage .bt-thumbnail-fallback { width: 80px; flex-basis: 80px; }
+        #batchTimelinePage .bt-batch-name { font-size: 14px; }
+        #batchTimelinePage .bt-header-actions { width: 100%; justify-content: space-between; padding-left: 61px; }
+        #batchTimelinePage .bt-timeline-heading { display: block; margin-top: 15px; }
+        #batchTimelinePage .bt-timeline-heading p { margin-top: 3px; }
+        #batchTimelinePage .bt-event { padding-left: 27px; }
+        #batchTimelinePage .bt-event:not(:last-child)::before { left: 8px; top: 24px; bottom: -13px; }
+        #batchTimelinePage .bt-marker { left: 3px; top: 12px; width: 12px; height: 12px; }
+        #batchTimelinePage .bt-summary { padding: 11px 10px; gap: 8px; }
+        #batchTimelinePage .bt-event-title { font-size: 11px; }
+        #batchTimelinePage .bt-meta { font-size: 9px; gap: 4px 9px; }
+        #batchTimelinePage .bt-count { display: none; }
+        #batchTimelinePage .bt-details { padding: 11px 10px; }
+        #batchTimelinePage .bt-table-wrap { display: none; }
+        #batchTimelinePage .bt-mobile-changes { display: grid; gap: 8px; }
+        #batchTimelinePage .bt-created-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div id="batchTimelinePage" class="w-full px-3 pb-4 pt-0 sm:px-5 lg:px-6" style="margin-top:-12px;">
+    <!-- Compact breadcrumb: no extra top spacer or back button -->
+    <nav class="flex min-h-8 flex-wrap items-center gap-2" aria-label="Breadcrumb">
+        <a href="{% url 'admin_batches' %}" class="bt-crumb">Batches</a>
+        <span class="bt-separator" aria-hidden="true">›</span>
+        <a href="{% url 'admin_batches' %}" class="bt-crumb max-w-[190px] truncate">{{ batch.batch_name }}</a>
+        <span class="bt-separator" aria-hidden="true">›</span>
+        <span class="bt-current-crumb">Batch Timeline</span>
+    </nav>
+
+    <!-- Batch identity and event count share one compact header -->
+    <header class="bt-header">
+        <div class="bt-batch-info">
+            {% if batch.batch_thumbnail %}
+                <img src="{{ batch.batch_thumbnail.url }}" alt="{{ batch.batch_name }} thumbnail" class="bt-thumbnail">
+            {% else %}
+                <div class="bt-thumbnail-fallback" aria-hidden="true">{{ batch.batch_name|first|upper }}</div>
+            {% endif %}
+            <div class="min-w-0">
+                <h1 class="bt-batch-name">{{ batch.batch_name }}</h1>
+                <p class="bt-subtitle">Batch creation and editing history{% if batch.is_published %} <span class="mx-1 text-slate-600">·</span> Published{% endif %}</p>
+            </div>
+        </div>
+        <div class="bt-header-actions">
+            <div class="bt-total">
+                <p class="bt-total-label">Total events</p>
+                <p class="bt-total-value">{{ total_events }}</p>
+            </div>
+            <a href="{% url 'edit_batch' batch.id %}" class="bt-edit-link">
+                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg>
+                Edit Batch
+            </a>
+        </div>
+    </header>
+
+    <div class="bt-timeline-heading">
+        <h2>Batch Timeline</h2>
+        <p>Track when this batch was created and how its saved details changed.</p>
+    </div>
+
+    <!-- Events are supplied newest first by the existing Django view -->
+    <section class="bt-events" aria-label="Batch activity history">
+        {% for event in events %}
+            {% with action=event.action|lower %}
+            <div class="bt-event">
+                <span class="bt-marker {% if action == 'created' %}is-created{% endif %}" aria-hidden="true">
+                    {% if action == 'created' %}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    {% else %}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg>
+                    {% endif %}
+                </span>
+                <details class="bt-card" {% if forloop.first %}open{% endif %}>
+                    <summary class="bt-summary">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="bt-event-title">
+                                {% if action == 'created' %}Batch Created{% else %}Batch Updated{% endif %}
+                                <span class="bt-event-type {% if action == 'created' %}is-created{% endif %}">{% if action == 'created' %}Created{% else %}Updated{% endif %}</span>
+                            </h3>
+                            <div class="bt-meta">
+                                <span>{{ event.changed_at|date:"d M Y, h:i A" }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{% if event.changed_by %}{% with full_name=event.changed_by.get_full_name %}{% if full_name %}{{ full_name }}{% else %}{{ event.changed_by.username }}{% endif %}{% endwith %}{% else %}System / Unknown user{% endif %}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-shrink-0 items-center gap-3">
+                            <span class="bt-count">{% if action == 'created' %}{{ event.fields|length }} saved fields{% else %}{{ event.fields|length }} changes{% endif %}</span>
+                            <svg viewBox="0 0 24 24" class="bt-chevron h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                        </div>
+                    </summary>
+
+                    <div class="bt-details">
+                        {% if event.fields %}
+                            {% if action == 'created' %}
+                                <h4 class="bt-details-heading">Initial batch configuration</h4>
+                                <div class="bt-created-grid">
+                                    {% for field in event.fields %}
+                                        <div class="bt-created-item">
+                                            <p class="bt-created-label">{{ field.display_field_name }}</p>
+                                            <div class="bt-created-value">{% if field.new_value != '' %}{{ field.new_value|linebreaksbr }}{% else %}—{% endif %}</div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="bt-table-wrap overflow-x-auto">
+                                    <table class="bt-field-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="w-[25%]">Field</th>
+                                                <th class="w-[35%]">Previous value</th>
+                                                <th class="w-[35%]">New value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for field in event.fields %}
+                                                <tr>
+                                                    <td class="font-bold">{{ field.display_field_name }}</td>
+                                                    <td><span class="bt-value bt-old-value">{% if field.old_value != '' %}{{ field.old_value|linebreaksbr }}{% else %}—{% endif %}</span></td>
+                                                    <td><span class="bt-value bt-new-value">{% if field.new_value != '' %}{{ field.new_value|linebreaksbr }}{% else %}—{% endif %}</span></td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="bt-mobile-changes">
+                                    {% for field in event.fields %}
+                                        <div class="bt-mobile-card">
+                                            <h4 class="bt-mobile-label">{{ field.display_field_name }}</h4>
+                                            <div class="grid grid-cols-1 gap-2">
+                                                <div>
+                                                    <p class="bt-mobile-caption">Previous value</p>
+                                                    <div class="bt-mobile-value bt-old-value">{% if field.old_value != '' %}{{ field.old_value|linebreaksbr }}{% else %}—{% endif %}</div>
+                                                </div>
+                                                <div>
+                                                    <p class="bt-mobile-caption">New value</p>
+                                                    <div class="bt-mobile-value bt-new-value">{% if field.new_value != '' %}{{ field.new_value|linebreaksbr }}{% else %}—{% endif %}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-[10px] text-slate-400">No field-level details were saved for this event.</p>
+                        {% endif %}
+                        <div class="mt-3 border-t border-slate-700/50 pt-2 text-[9px] text-slate-500">
+                            {% if action == 'created' %}Initial configuration recorded{% else %}Batch changes recorded{% endif %}
+                        </div>
+                    </div>
+                </details>
+            </div>
+            {% endwith %}
+        {% empty %}
+            <div class="bt-empty">
+                <p class="font-bold text-slate-200">No Activity Yet</p>
+                <p class="mt-1">Batch creation and successful edits will appear here.</p>
+            </div>
+        {% endfor %}
+    </section>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="bt-pagination" aria-label="Timeline pagination">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+            <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

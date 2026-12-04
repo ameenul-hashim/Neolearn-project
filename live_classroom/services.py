@@ -1192,3 +1192,245 @@ def set_student_chat_enabled(user, session, enabled):
     )
 
     return session
+
+# ============================================================
+# LIVEKIT ROOM AND PARTICIPANT ADMISSION
+# ============================================================
+
+@transaction.atomic
+def admit_student_to_classroom(user, session):
+    """
+    Admit an eligible student to a scheduled, currently-live classroom.
+
+    Access is tied to the exact batch attached to the scheduled LiveClass.
+    Standalone development classrooms do not admit students through this
+    function; they require a separate explicit authorization workflow.
+
+    The function creates or reuses the unique (session, user) participant
+    record. It does not create the provider room or issue a LiveKit token.
+    """
+
+    _validate_user(user)
+
+    if is_authorized_admin(user) or is_authorized_teacher(user):
+        raise ClassroomPermissionError(
+            "This admission flow is reserved for student accounts."
+        )
+
+    from orders.models import StudentBatchPurchase
+
+    locked_session = (
+        ClassroomSession.objects
+        .select_for_update()
+        .select_related("live_class", "live_class__batch")
+        .get(pk=session.pk)
+    )
+
+    if locked_session.status != ClassroomSession.Status.LIVE:
+        raise ClassroomStateError(
+            "This classroom is not currently live."
+        )
+
+    if locked_session.live_class_id is None:
+        raise ClassroomPermissionError(
+            "Students cannot join standalone development classrooms."
+        )
+
+    live_class = locked_session.live_class
+
+    if live_class.actual_end_at is not None:
+        raise ClassroomStateError(
+            "This scheduled class has already ended."
+        )
+
+    if live_class.status != LiveClassStatus.CONFIRMED:
+        raise ClassroomStateError(
+            "This scheduled class is no longer available to join."
+        )
+
+    has_active_purchase = StudentBatchPurchase.objects.filter(
+        student=user,
+        batch_id=live_class.batch_id,
+        status=StudentBatchPurchase.Status.ACTIVE,
+    ).exists()
+
+    if not has_active_purchase:
+        raise ClassroomPermissionError(
+            "You need an active purchase for this batch to join the class."
+        )
+
+    now = timezone.now()
+
+    participant, created = ClassroomParticipant.objects.get_or_create(
+        session=locked_session,
+        user=user,
+        defaults={
+            "role": ClassroomParticipant.Role.STUDENT,
+            "status": ClassroomParticipant.Status.JOINED,
+            "connection_state": (
+                ClassroomParticipant.ConnectionState.CONNECTED
+            ),
+            "first_joined_at": now,
+            "last_joined_at": now,
+            "last_seen_at": now,
+        },
+    )
+
+    if not created:
+        if participant.role != ClassroomParticipant.Role.STUDENT:
+            raise ClassroomPermissionError(
+                "This account has an incompatible classroom participant role."
+            )
+
+        if (
+            participant.is_blocked
+            or participant.status in (
+                ClassroomParticipant.Status.BLOCKED,
+                ClassroomParticipant.Status.REMOVED,
+            )
+        ):
+            raise ClassroomPermissionError(
+                "You are blocked or removed from this classroom."
+            )
+
+        participant.status = ClassroomParticipant.Status.JOINED
+        participant.connection_state = (
+            ClassroomParticipant.ConnectionState.CONNECTED
+        )
+        if participant.first_joined_at is None:
+            participant.first_joined_at = now
+        participant.last_joined_at = now
+        participant.last_seen_at = now
+        participant.save(
+            update_fields=[
+                "status",
+                "connection_state",
+                "first_joined_at",
+                "last_joined_at",
+                "last_seen_at",
+                "updated_at",
+            ]
+        )
+
+    return participant
+
+
+def ensure_classroom_livekit_room(session):
+    """
+    Ensure that the provider room exists for an already-activated session.
+
+    This is deliberately outside a database transaction because it performs
+    a network operation against the LiveKit server.
+    """
+
+    session = (
+        ClassroomSession.objects
+        .select_related("live_class")
+        .get(pk=session.pk)
+    )
+
+    if session.status != ClassroomSession.Status.LIVE:
+        raise ClassroomStateError(
+            "A LiveKit room can only be prepared for a live classroom."
+        )
+
+    if not session.provider_room_name:
+        raise ClassroomValidationError(
+            "This classroom does not have a LiveKit room name."
+        )
+
+    if session.provider != ClassroomSession.Provider.LIVEKIT:
+        raise ClassroomStateError(
+            "This classroom is not configured to use LiveKit."
+        )
+
+    try:
+        from asgiref.sync import async_to_sync
+        from .livekit_service import ensure_livekit_room
+
+        async_to_sync(ensure_livekit_room)(session)
+    except Exception as error:
+        raise ClassroomStateError(
+            "The classroom is active, but its LiveKit room could not be "
+            f"prepared: {error}"
+        ) from error
+
+    return session
+
+
+def create_livekit_participant_token(user, session, participant=None):
+    """
+    Prepare the LiveKit room and issue a token for an already-authorized
+    classroom participant.
+
+    Student admission must first pass through admit_student_to_classroom().
+    Hosts must already have been registered by the existing host-start flow.
+    Token permissions are determined by livekit_service.py from the stored
+    participant role; students must remain subscribe-only.
+    """
+
+    _validate_user(user)
+
+    session = (
+        ClassroomSession.objects
+        .select_related("live_class")
+        .get(pk=session.pk)
+    )
+
+    if session.status != ClassroomSession.Status.LIVE:
+        raise ClassroomStateError(
+            "This classroom is not currently live."
+        )
+
+    if participant is None:
+        participant = (
+            ClassroomParticipant.objects
+            .filter(session=session, user=user)
+            .first()
+        )
+
+    if participant is None or participant.user_id != user.pk:
+        raise ClassroomPermissionError(
+            "You are not registered as a participant in this classroom."
+        )
+
+    if participant.session_id != session.pk:
+        raise ClassroomPermissionError(
+            "The participant record does not belong to this classroom."
+        )
+
+    if participant.is_blocked or participant.status in (
+        ClassroomParticipant.Status.BLOCKED,
+        ClassroomParticipant.Status.REMOVED,
+    ):
+        raise ClassroomPermissionError(
+            "You are not allowed to enter this classroom."
+        )
+
+    if participant.status != ClassroomParticipant.Status.JOINED:
+        raise ClassroomStateError(
+            "Join or rejoin the classroom before requesting a LiveKit token."
+        )
+
+    ensure_classroom_livekit_room(session)
+
+    try:
+        from .livekit_service import generate_participant_token
+
+        token = generate_participant_token(session, participant)
+    except Exception as error:
+        raise ClassroomStateError(
+            f"Could not generate the LiveKit participant token: {error}"
+        ) from error
+
+    from django.conf import settings
+
+    return {
+        "token": token,
+        "server_url": settings.LIVEKIT_WS_URL,
+        "room_name": session.provider_room_name,
+        "session_uuid": str(session.session_uuid),
+        "participant_id": participant.pk,
+        "role": participant.role,
+        "student_chat_enabled": session.student_chat_enabled,
+    }

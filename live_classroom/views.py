@@ -1,11 +1,10 @@
-
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import ClassroomSession
+from .models import ClassroomSession, ClassroomParticipant
 from .permissions import (
     get_active_teacher,
     is_authorized_admin,
@@ -15,20 +14,20 @@ from .services import (
     activate_classroom,
     leave_classroom,
     end_classroom,
+    admit_student_to_classroom,
+    create_livekit_participant_token,
     ClassroomPermissionError,
     ClassroomStateError,
     ClassroomValidationError,
 )
 
 
+# ============================================================
+# SESSION ACCESS HELPERS
+# ============================================================
+
 def _session_payload(session):
-    """
-    Convert a classroom session into JSON-safe data.
-
-    Keep the existing response fields stable so the current
-    frontend/API consumers continue to work.
-    """
-
+    """Convert a classroom session into JSON-safe data."""
     return {
         "id": session.id,
         "session_uuid": str(session.session_uuid),
@@ -50,26 +49,23 @@ def _session_payload(session):
     }
 
 
-def _accessible_sessions_for_user(user):
+def _is_host_account(user):
+    return (
+        is_authorized_admin(user)
+        or get_active_teacher(user) is not None
+    )
+
+
+def _host_accessible_sessions_for_user(user):
     """
-    Return only sessions the current user is allowed to inspect.
-
-    Admins:
-        Can inspect all classroom sessions.
-
-    Active teachers:
-        Can inspect standalone sessions they created and
-        scheduled-class sessions assigned to their teacher profile.
-
-    Students:
-        Are not granted access here yet.
+    Admins can inspect all sessions.
+    Active teachers can inspect standalone sessions they created and
+    scheduled sessions assigned to their teacher profile.
     """
-
     if is_authorized_admin(user):
         return ClassroomSession.objects.all()
 
     teacher = get_active_teacher(user)
-
     if teacher is None:
         return ClassroomSession.objects.none()
 
@@ -79,11 +75,27 @@ def _accessible_sessions_for_user(user):
     )
 
 
-def _get_accessible_session(user, session_id):
+def _accessible_sessions_for_user(user):
     """
-    Fetch a session only when the user has classroom-level access.
-    """
+    Return sessions visible to this user.
 
+    Hosts use their host-level access rules. Other users can see only
+    sessions for which they already have a participant record.
+    """
+    if _is_host_account(user):
+        return _host_accessible_sessions_for_user(user)
+
+    participant_session_ids = ClassroomParticipant.objects.filter(
+        user=user
+    ).values_list("session_id", flat=True)
+
+    return ClassroomSession.objects.filter(
+        pk__in=participant_session_ids
+    )
+
+
+def _get_accessible_session(user, session_id):
+    """Fetch a session only when the user has access to inspect it."""
     queryset = _accessible_sessions_for_user(user)
 
     return get_object_or_404(
@@ -91,22 +103,62 @@ def _get_accessible_session(user, session_id):
             "created_by",
             "live_class",
             "live_class__teacher",
+            "live_class__batch",
         ),
         pk=session_id,
     )
 
 
+def _get_host_accessible_session(user, session_id):
+    """Fetch a session using host permissions only."""
+    return get_object_or_404(
+        _host_accessible_sessions_for_user(user).select_related(
+            "created_by",
+            "live_class",
+            "live_class__teacher",
+            "live_class__batch",
+        ),
+        pk=session_id,
+    )
+
+
+def _service_error_response(error):
+    """Translate known service exceptions into consistent JSON responses."""
+    if isinstance(error, ClassroomPermissionError):
+        return JsonResponse(
+            {"success": False, "error": str(error)},
+            status=403,
+        )
+
+    if isinstance(error, ClassroomStateError):
+        return JsonResponse(
+            {"success": False, "error": str(error)},
+            status=409,
+        )
+
+    if isinstance(error, ClassroomValidationError):
+        return JsonResponse(
+            {"success": False, "error": str(error)},
+            status=400,
+        )
+
+    raise error
+
+
+# ============================================================
+# TEACHER STUDIO
+# ============================================================
+
 @login_required
 @require_GET
 def teacher_studio_view(request, session_id):
     """
-    Render the existing Teacher Studio for the assigned teacher
-    of an active scheduled live class.
+    Render the existing Teacher Studio for the assigned teacher.
 
-    This page does not create or activate a classroom.
-    The existing Start Class workflow remains responsible for that.
+    The scheduled Start Class workflow remains responsible for creating
+    and activating the session. The browser obtains its LiveKit token
+    through classroom_join_view after this page loads.
     """
-
     teacher = get_active_teacher(request.user)
 
     if teacher is None:
@@ -139,62 +191,26 @@ def teacher_studio_view(request, session_id):
     )
 
 
-def _service_error_response(error):
-    """
-    Translate known service-layer exceptions into consistent
-    JSON HTTP responses.
-    """
-
-    if isinstance(error, ClassroomPermissionError):
-        return JsonResponse(
-            {
-                "success": False,
-                "error": str(error),
-            },
-            status=403,
-        )
-
-    if isinstance(error, ClassroomStateError):
-        return JsonResponse(
-            {
-                "success": False,
-                "error": str(error),
-            },
-            status=409,
-        )
-
-    if isinstance(error, ClassroomValidationError):
-        return JsonResponse(
-            {
-                "success": False,
-                "error": str(error),
-            },
-            status=400,
-        )
-
-    raise error
-
+# ============================================================
+# CLASSROOM LIST / CREATE / DETAIL
+# ============================================================
 
 @login_required
 @require_GET
 def classroom_list_view(request):
-    """
-    List classroom sessions accessible to the current user.
-    """
-
+    """List classroom sessions accessible to the current user."""
     sessions = _accessible_sessions_for_user(request.user)
 
-    if not sessions.exists():
-        if not (
-            is_authorized_admin(request.user)
-            or get_active_teacher(request.user) is not None
-        ):
+    if not sessions.exists() and not _is_host_account(request.user):
+        has_participant_record = ClassroomParticipant.objects.filter(
+            user=request.user
+        ).exists()
+
+        if not has_participant_record:
             return JsonResponse(
                 {
                     "success": False,
-                    "error": (
-                        "You are not authorized to access classrooms."
-                    ),
+                    "error": "You are not authorized to access classrooms.",
                 },
                 status=403,
             )
@@ -203,6 +219,7 @@ def classroom_list_view(request):
         "created_by",
         "live_class",
         "live_class__teacher",
+        "live_class__batch",
     ).order_by("-created_at")
 
     return JsonResponse(
@@ -222,10 +239,9 @@ def classroom_create_view(request):
     """
     Create a standalone development classroom.
 
-    Scheduled classes must use the existing scheduled-class
+    Scheduled classes must continue to use the existing scheduled-class
     Start Class workflow.
     """
-
     try:
         session = create_classroom(
             user=request.user,
@@ -252,14 +268,8 @@ def classroom_create_view(request):
 @login_required
 @require_GET
 def classroom_detail_view(request, session_id):
-    """
-    Return one classroom session if the current user can access it.
-    """
-
-    session = _get_accessible_session(
-        request.user,
-        session_id,
-    )
+    """Return a session only if the current user has access to it."""
+    session = _get_accessible_session(request.user, session_id)
 
     return JsonResponse(
         {
@@ -269,14 +279,15 @@ def classroom_detail_view(request, session_id):
     )
 
 
+# ============================================================
+# ACTIVATE CLASSROOM
+# ============================================================
+
 @login_required
 @require_POST
 def classroom_activate_view(request, session_id):
-    """
-    Activate a classroom through the existing service layer.
-    """
-
-    session = _get_accessible_session(
+    """Activate a standalone classroom through the service layer."""
+    session = _get_host_accessible_session(
         request.user,
         session_id,
     )
@@ -302,15 +313,102 @@ def classroom_activate_view(request, session_id):
     )
 
 
+# ============================================================
+# JOIN CLASSROOM AND OBTAIN LIVEKIT TOKEN
+# ============================================================
+
+@login_required
+@require_POST
+def classroom_join_view(request, session_id):
+    """
+    Register the current user as a participant and return LiveKit details.
+
+    Students must pass the exact-batch active-purchase check in
+    admit_student_to_classroom(). Admins and teachers must already have
+    been registered as hosts by the authorized classroom start/activation
+    flow. No user receives a token merely by knowing a session ID.
+    """
+    session = get_object_or_404(
+        ClassroomSession.objects.select_related(
+            "live_class",
+            "live_class__teacher",
+            "live_class__batch",
+        ),
+        pk=session_id,
+    )
+
+    try:
+        if _is_host_account(request.user):
+            # Verify this host is authorized for this particular session.
+            session = _get_host_accessible_session(
+                request.user,
+                session_id,
+            )
+
+            participant = get_object_or_404(
+                ClassroomParticipant,
+                session=session,
+                user=request.user,
+            )
+
+            # A host's participant role must match their account authority.
+            if is_authorized_admin(request.user):
+                expected_role = ClassroomParticipant.Role.ADMIN
+            else:
+                expected_role = ClassroomParticipant.Role.TEACHER
+
+            if participant.role != expected_role:
+                raise ClassroomPermissionError(
+                    "Your classroom participant role is not authorized."
+                )
+        else:
+            # This performs the active purchase check for the exact batch.
+            participant = admit_student_to_classroom(
+                user=request.user,
+                session=session,
+            )
+
+        livekit_details = create_livekit_participant_token(
+            user=request.user,
+            session=session,
+            participant=participant,
+        )
+
+    except (
+        ClassroomPermissionError,
+        ClassroomStateError,
+        ClassroomValidationError,
+    ) as error:
+        return _service_error_response(error)
+
+    return JsonResponse(
+        {
+            "success": True,
+            "message": "You are authorized to join this classroom.",
+            "classroom": _session_payload(session),
+            "participant": {
+                "id": participant.pk,
+                "role": participant.role,
+                "status": participant.status,
+            },
+            "livekit": livekit_details,
+        }
+    )
+
+
+# ============================================================
+# LEAVE CLASSROOM
+# ============================================================
+
 @login_required
 @require_POST
 def classroom_leave_view(request, session_id):
     """
     Record that the current user has left the classroom.
 
-    Leaving does not end the classroom session.
+    Leaving does not end the classroom session. Students can leave their
+    own participant session; hosts must have host-level access.
     """
-
     session = _get_accessible_session(
         request.user,
         session_id,
@@ -339,17 +437,19 @@ def classroom_leave_view(request, session_id):
     )
 
 
+# ============================================================
+# END CLASSROOM
+# ============================================================
+
 @login_required
 @require_POST
 def classroom_end_view(request, session_id):
     """
     End the entire classroom session.
 
-    Existing service-layer permissions remain responsible
-    for authorizing this operation.
+    The service layer remains responsible for checking who can end it.
     """
-
-    session = _get_accessible_session(
+    session = _get_host_accessible_session(
         request.user,
         session_id,
     )

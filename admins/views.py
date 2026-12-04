@@ -75,7 +75,7 @@ from .helpers import (
 
 from django.shortcuts import get_object_or_404
 from django.core.mail import send_mail
-from admins.models import (Batch,Subject,Coupon,FAQVideo)
+from admins.models import (Batch,Subject,Coupon,FAQVideo,BatchChangeLog,)
 from django.db import models,transaction
 from teachers.models import (Teacher,TeacherBatch,TeacherSubject,)
 from decimal import Decimal
@@ -1093,7 +1093,7 @@ def create_batch_view(request):
 
         try:
             cleaned_data = validate_create_batch(request)
-            create_batch(cleaned_data)
+            create_batch(cleaned_data,changed_by=request.user)
 
             messages.success(request, "Batch created successfully.")
 
@@ -1232,6 +1232,7 @@ def edit_batch_view(request, batch_id):
             update_batch(
                 batch=batch,
                 cleaned_data=cleaned_data,
+                changed_by=request.user,
             )
 
             messages.success(request, "Batch updated successfully.")
@@ -1295,6 +1296,138 @@ def edit_batch_view(request, batch_id):
     return render(
         request,
         "admins/batches/edit_batch.html",
+        context,
+    )
+
+# ==========================================================
+# BATCH TIMELINE
+# ==========================================================
+
+
+# ==========================================================
+# BATCH TIMELINE
+# ==========================================================
+
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+@admin_required
+def batch_timeline_view(request, batch_id):
+
+    batch = get_object_or_404(
+        Batch,
+        pk=batch_id,
+    )
+
+    logs_queryset = (
+        BatchChangeLog.objects
+        .filter(batch=batch)
+        .select_related("changed_by")
+        .order_by("-changed_at", "-pk")
+    )
+
+    # ------------------------------------------------------
+    # GROUP FIELD LOGS INTO TIMELINE EVENTS
+    # One event_id represents one create/edit save operation.
+    # ------------------------------------------------------
+
+    grouped_events = {}
+
+    for log in logs_queryset:
+
+        # Older or manually created records without an event_id
+        # must remain separate events.
+        event_key = (
+            log.event_id
+            if log.event_id is not None
+            else f"legacy-{log.pk}"
+        )
+
+        if event_key not in grouped_events:
+            grouped_events[event_key] = {
+                "event_id": log.event_id,
+                "action": log.action,
+                "changed_at": log.changed_at,
+                "changed_by": log.changed_by,
+                "fields": [],
+            }
+
+        event = grouped_events[event_key]
+
+        # Keep the latest timestamp for the grouped event.
+        if log.changed_at > event["changed_at"]:
+            event["changed_at"] = log.changed_at
+
+        # --------------------------------------------------
+        # READABLE FIELD LABELS AND CHOICE VALUES
+        # --------------------------------------------------
+
+        try:
+            model_field = Batch._meta.get_field(
+                log.field_name
+            )
+
+            log.display_field_name = (
+                model_field.verbose_name.title()
+            )
+
+            if model_field.choices:
+                choices = dict(model_field.flatchoices)
+
+                log.old_value = choices.get(
+                    log.old_value,
+                    log.old_value,
+                )
+
+                log.new_value = choices.get(
+                    log.new_value,
+                    log.new_value,
+                )
+
+        except Exception:
+            log.display_field_name = (
+                log.field_name.replace("_", " ").title()
+            )
+
+        event["fields"].append(log)
+
+    # ------------------------------------------------------
+    # SORT EVENTS: NEWEST FIRST
+    # ------------------------------------------------------
+
+    events = sorted(
+        grouped_events.values(),
+        key=lambda event: event["changed_at"],
+        reverse=True,
+    )
+
+    # ------------------------------------------------------
+    # PAGINATION
+    # 30 complete events per page, not individual fields.
+    # ------------------------------------------------------
+
+    paginator = Paginator(events, 30)
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
+
+    # ------------------------------------------------------
+    # TEMPLATE CONTEXT
+    # ------------------------------------------------------
+
+    context = {
+        "batch": batch,
+        "page_obj": page_obj,
+        "events": page_obj.object_list,
+        "total_events": paginator.count,
+    }
+
+    return render(
+        request,
+        "admins/batches/batch_timeline.html",
         context,
     )
 

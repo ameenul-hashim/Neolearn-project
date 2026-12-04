@@ -868,6 +868,102 @@ class Batch(models.Model):
         super().save(*args, **kwargs)
 
 
+class BatchStudentAccess(models.Model):
+    """
+    Current student access restriction for one particular batch.
+    Blocking a student in one batch does not affect another batch.
+    """
+
+    batch = models.ForeignKey(
+        Batch,
+        on_delete=models.CASCADE,
+        related_name="student_access_records",
+    )
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="batch_access_records",
+    )
+
+    is_blocked = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["batch", "student"],
+                name="unique_batch_student_access",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["batch", "is_blocked"]),
+            models.Index(fields=["student", "is_blocked"]),
+        ]
+
+    def __str__(self):
+        status = "Blocked" if self.is_blocked else "Allowed"
+        return f"{self.student} - {self.batch} - {status}"
+
+
+
+class BatchChangeLog(models.Model):
+    """
+    Field-level history grouped by one creation or editing event.
+    All fields changed in one save operation share the same event_id.
+    """
+
+    class Action(models.TextChoices):
+        CREATED = "created", "Created"
+        UPDATED = "updated", "Updated"
+
+    batch = models.ForeignKey(
+        Batch,
+        on_delete=models.CASCADE,
+        related_name="change_logs",
+    )
+
+    # Groups all field changes belonging to one save operation.
+    event_id = models.UUIDField(
+        default=uuid.uuid4,
+        editable=False,
+        db_index=True,
+        null=True,
+        blank=True,
+    )
+
+    action = models.CharField(
+        max_length=20,
+        choices=Action.choices,
+    )
+
+    field_name = models.CharField(max_length=100)
+
+    old_value = models.TextField(blank=True, default="")
+    new_value = models.TextField(blank=True, default="")
+
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="batch_change_logs",
+    )
+
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-changed_at", "-id"]
+        indexes = [
+            models.Index(fields=["batch", "-changed_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.batch} - {self.field_name} - {self.action}"
+
+
 
 
 

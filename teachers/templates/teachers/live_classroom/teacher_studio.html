@@ -196,6 +196,852 @@ button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offse
   }
 }
 
+
+/* NeoLearner emerald + white visual refinement */
+:root{
+ --page:#f5fbf9;--surface:#ffffff;--surface-soft:#f1faf7;--surface-violet:#e5f7f0;
+ --line:#dcebe5;--line-strong:#b9ded0;--ink:#142b25;--muted:#667d75;
+ --violet:#07966f;--violet-dark:#087653;--violet-soft:#e7f7f0;
+ --green:#07966f;--green-soft:#e7f7f0;--red:#dc354f;--red-soft:#fff0f2;
+ --shadow:0 8px 26px rgba(17,91,67,.07);--radius:16px;
+}
+body,.studio{background:var(--page);color:var(--ink)}
+.topbar,.bottom,.stage-col,.right-col{background:#fff}
+.brand-logo{background:linear-gradient(145deg,#13b98a,#087653)}
+.class-chip{background:#f4fbf8;border-color:#d8eee5;color:#315c4d}
+.pill,.icon-btn,.workspace-tab,.add-workspace{border-color:var(--line);color:#315c4d}
+.workspace-tab.active{background:#e5f7f0;border-color:#a9ddc9;color:#087653}
+.add-workspace-menu button:hover{background:#eaf8f2}
+.workspace{background:#f0f7f4;border-color:#dcebe5}
+.camera-first{background:radial-gradient(ellipse at 50% 35%,#fff 0%,#f1faf6 70%,#e7f4ee 100%)}
+.avatar{background:linear-gradient(145deg,#17b98c,#087653);box-shadow:0 8px 24px #07966f2b}
+.video-status{color:#087653}
+.present-view{background:#fff}
+.present-toolbar{background:#fff;border-bottom-color:#e2eee8}
+.present-toolbar button{color:#315c4d;border-color:#dcebe5}
+.present-toolbar button.selected{background:#07966f;border-color:#07966f;color:#fff}
+.present-content{background:#f7faf8}
+.side-tab.active{color:#087653;border-bottom-color:#07966f}
+.side-tab.active:after{background:#07966f}
+.people-icon,.participant-avatar,.book-icon{background:#e7f7f0;color:#087653}
+.bottom{border-top-color:#dcebe5}
+.control{border-color:#dcebe5;color:#315c4d;background:#fff}
+.control.on{background:#e8f8f1;border-color:#b8e5d1;color:#087653}
+.control.screen-share{background:#effaf5;border-color:#b9e4d2;color:#087653}
+.control.end{background:#dc354f;border-color:#dc354f;color:#fff}
+.control.leave{background:#fff;border-color:#dcebe5}
+.bottom-toggle{color:#087653;border-color:#dcebe5}
+/* Keep the workspace fitted to the viewport; only the side panel may scroll internally. */
+@media(min-width:761px){
+ html,body{height:100%;overflow:hidden}
+ .studio{height:100dvh;min-height:560px;overflow:hidden}
+ .topbar{height:62px;flex-basis:62px;padding:0 18px}
+ .main{padding:10px;gap:10px;grid-template-columns:minmax(0,1fr) 328px}
+ .main.camera-mode{grid-template-columns:minmax(0,1fr) 328px}
+ .stage-col{padding:7px;gap:6px}
+ .stage-head{height:38px;flex-basis:38px}
+ .workspace{flex:1;min-height:0}
+ .right-col{display:flex;flex-direction:column;min-height:0}
+ .side-body{min-height:0;overflow:auto}
+ .bottom{min-height:82px;flex-basis:82px}
+ .present-view{inset:0;min-height:0;overflow:hidden}
+ .present-content{flex:1;min-height:0;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0}
+ .present-content img,.present-content video{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center center;background:#f7faf8}
+ .present-content audio{max-width:80%}
+ .present-toolbar:not(.pdf-mode) [data-media-tool],
+ .present-toolbar:not(.pdf-mode) #selectTool,
+ .present-toolbar:not(.pdf-mode) #penTool,
+ .present-toolbar:not(.pdf-mode) #highlightTool,
+ .present-toolbar:not(.pdf-mode) #eraserTool,
+ .present-toolbar:not(.pdf-mode) #undoTool{display:none!important}
+ .present-toolbar:not(.pdf-mode){min-height:40px;height:40px;max-height:40px;padding:4px 10px}
+ .present-toolbar .page-label{max-width:65%}
+ .present-view.media-image .slide-strip,.present-view.media-video .slide-strip,.present-view.media-audio .slide-strip{display:none!important}
+ .teacher-mini{border-color:#9bd9c2;box-shadow:0 5px 18px rgba(8,118,83,.14)}
+}
+@media(max-width:760px){
+ .studio{background:#f5fbf9}
+ .present-toolbar:not(.pdf-mode) #selectTool,.present-toolbar:not(.pdf-mode) #penTool,.present-toolbar:not(.pdf-mode) #highlightTool,.present-toolbar:not(.pdf-mode) #eraserTool,.present-toolbar:not(.pdf-mode) #undoTool{display:none!important}
+ .present-content img,.present-content video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+}
+
+
+/* Final full-bleed layout: app launcher | teaching stage | class panel. */
+.app-sidebar{width:194px;min-width:194px;min-height:0;display:flex;flex-direction:column;gap:2px;padding:12px 9px 8px;background:#fff;border-right:1px solid #dcebe5;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;}
+.app-sidebar-heading{display:flex;align-items:center;gap:9px;padding:5px 7px 12px;border-bottom:1px solid #e8f1ed;margin-bottom:5px}
+.app-grid-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#e7f7f0;color:#087653;font-size:17px}
+.app-sidebar-heading strong{display:block;font-size:12px;color:#17372d}.app-sidebar-heading small{display:block;font-size:9px;color:#789087;margin-top:2px}
+.app-group-label{padding:10px 8px 4px;font-size:8px;font-weight:850;letter-spacing:.8px;color:#8a9d95}
+.app-launch{width:100%;height:33px;flex:0 0 33px;display:flex;align-items:center;gap:8px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:transparent;text-align:left;color:#29483d;font-size:10px}
+.app-launch:hover,.app-launch:focus-visible{background:#eff9f4;border-color:#d6eee3;color:#087653}
+.app-icon{width:19px;flex:0 0 19px;display:grid;place-items:center;color:#168365;font-size:14px;font-weight:800}
+.app-icon.file-red{color:#df4b4b}.app-icon.file-blue{color:#3e8fd2}.app-icon.file-orange{color:#e7793b}.app-icon.file-green{color:#149b70}
+.app-launch>span:nth-child(2){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-soon{margin-left:auto;font-size:8px;color:#92a49c;background:#f3f7f5;border-radius:5px;padding:3px 4px}
+.app-sidebar-spacer{flex:1;min-height:8px}.app-launch.my-files{border-top:1px solid #e8f1ed;border-radius:0;padding-top:7px;height:41px;flex-basis:41px;font-weight:750}.upload-cloud{margin-left:auto;color:#07966f;font-size:16px}
+.main{display:grid!important;grid-template-columns:194px minmax(0,1fr) 300px!important;gap:0!important;padding:0!important;overflow:hidden!important}
+.main.camera-mode{grid-template-columns:194px minmax(0,1fr) 300px!important}
+.stage-col{border:0!important;border-right:1px solid #dcebe5!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:0!important}
+.stage-head{padding:0 12px;height:42px;flex:0 0 42px;border-bottom:1px solid #e6f0eb}
+.workspace{border:0!important;border-radius:0!important}
+.right-col{border:0!important;border-radius:0!important;border-left:1px solid #dcebe5!important;box-shadow:none!important}
+.main.chat-hidden{grid-template-columns:194px minmax(0,1fr) 0!important}
+.main.chat-hidden .right-col{display:none!important}
+@media(min-width:761px){.studio{min-height:520px}.main{min-height:0}.app-sidebar{height:100%}.stage-col,.right-col{height:100%}.workspace{border-radius:0!important}}
+@media(max-width:1100px){.main,.main.camera-mode{grid-template-columns:174px minmax(0,1fr) 270px!important}.main.chat-hidden{grid-template-columns:174px minmax(0,1fr) 0!important}.app-sidebar{width:174px;min-width:174px}}
+@media(max-width:760px){
+ .main,.main.camera-mode{display:flex!important;flex-direction:column!important;padding:0!important;gap:0!important;overflow:visible!important}
+ .app-sidebar{width:100%;min-width:0;height:auto;max-height:142px;flex:0 0 auto;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,34px);grid-auto-columns:max-content;gap:3px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #dcebe5;padding:7px}
+ .app-sidebar-heading,.app-group-label,.app-sidebar-spacer{display:none}.app-launch{width:auto;min-width:125px;padding:0 9px}.app-launch.my-files{border:1px solid #dcebe5;border-radius:8px;height:33px;flex-basis:33px}
+ .stage-col{order:2;min-height:min(72vh,650px);border-right:0!important}.right-col{order:3;min-height:390px;border-left:0!important;border-top:1px solid #dcebe5!important}
+ .main.chat-hidden .right-col{display:none!important}
+}
+
+
+
+/* Final refinement: hide the app-rail scrollbar, keep the side panel stable,
+   and let uploaded images/videos fill the presentation width. */
+.app-sidebar{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none;
+  scroll-behavior:smooth;
+  overscroll-behavior:contain;
+}
+.app-sidebar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(min-width:761px){
+  .main,.main.camera-mode,.main.chat-hidden{
+    grid-template-columns:194px minmax(0,1fr) 320px!important;
+    gap:0!important;padding:0!important;overflow:hidden!important;
+  }
+  .main.chat-hidden .right-col{display:flex!important}
+  .right-col{width:320px;min-width:320px}
+  .stage-col{min-width:0;width:100%;}
+  .workspace,.present-view,.present-content{min-width:0;max-width:100%;}
+  .present-view.media-image .present-content img,
+  .present-view.media-video .present-content video{
+    width:100%!important;height:100%!important;
+    max-width:none!important;max-height:none!important;
+    object-fit:cover!important;object-position:center center!important;
+    background:#111;
+  }
+  .app-sidebar{overflow-y:auto;overflow-x:hidden;}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .main,.main.camera-mode,.main.chat-hidden{grid-template-columns:174px minmax(0,1fr) 280px!important}
+  .right-col{width:280px;min-width:280px}
+  .app-sidebar{width:174px;min-width:174px}
+}
+@media(max-width:760px){
+  .app-sidebar{scrollbar-width:none!important;scroll-behavior:smooth}
+  .app-sidebar::-webkit-scrollbar{display:none!important}
+  .present-view.media-image .present-content img,
+  .present-view.media-video .present-content video{object-fit:contain!important}
+}
+
+
+/* NeoLearner studio finishing layer */
+:root{
+ --aqua:#12bfa5;--aqua-dark:#078b79;--aqua-soft:#e7fbf7;
+ --panel-shadow:0 12px 34px rgba(16,75,68,.09);
+}
+@media(min-width:761px){
+ .main,.main.camera-mode,.main.chat-hidden{
+  grid-template-columns:194px minmax(0,1fr) 316px!important;
+  gap:12px!important;padding:12px!important;overflow:hidden!important;
+ }
+ .app-sidebar{
+  width:194px;min-width:194px;height:100%;border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--panel-shadow);scrollbar-width:none!important;
+ }
+ .app-sidebar::-webkit-scrollbar{display:none!important}
+ .stage-col{
+  height:100%;min-width:0;border:1px solid var(--line)!important;
+  border-radius:16px!important;box-shadow:var(--panel-shadow)!important;
+  overflow:hidden!important;
+ }
+ .stage-head{padding:0 12px}
+ .right-col{
+  width:316px;min-width:0;height:100%;display:flex;min-height:0;
+  border:1px solid var(--line)!important;border-radius:16px!important;
+  box-shadow:var(--panel-shadow)!important;overflow:hidden;
+ }
+ .main.chat-hidden{grid-template-columns:194px minmax(0,1fr) 0!important;gap:0!important}
+ .main.chat-hidden .right-col{display:none!important}
+ .workspace{border-radius:12px!important;margin:7px;flex:1;min-height:0}
+ .present-view{inset:0}
+ .present-view:not(.pdf-mode) .present-toolbar{display:none!important}
+ .present-toolbar:not(.pdf-mode){display:none!important}
+ .present-content{width:100%;height:100%;padding:0!important;overflow:hidden!important}
+ .present-view.media-image .present-content img,
+ .present-view.media-video .present-content video{
+  display:block;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  background:#101817;
+ }
+ .present-view.screen-workspace .present-content video{
+  width:100%!important;height:100%!important;object-fit:contain!important;
+ }
+ .bottom{justify-content:center!important;padding:8px 18px!important}
+ .bottom-class{display:none!important}
+ .controls{flex:0 1 auto!important;justify-content:center!important;gap:10px!important}
+}
+.stage-hint{display:none!important}
+#backToCamera{display:none!important}
+.side-tabs{position:relative;padding-right:34px}
+.side-tabs:after{content:"";display:none}
+.side-close{
+ position:absolute;right:7px;top:7px;width:28px;height:28px;border:1px solid var(--line);
+ border-radius:8px;background:#fff;color:var(--muted);font-size:17px;line-height:1;
+}
+.side-close:hover{background:var(--aqua-soft);color:var(--aqua-dark)}
+.right-col{transition:opacity .18s ease}
+.side-body{padding:14px}
+.chat-panel{min-height:0}
+.workspace-tab.camera-tab{min-width:82px;background:#f3fbf9;border-color:#ccebe3;color:#087d70}
+.workspace-tab.camera-tab.active{background:var(--aqua-soft);border-color:#7ed9c9;color:#087d70}
+.workspace-tab .tab-close{display:none}
+.control.chat-toggle.active,.control.screen-share.active{
+ background:var(--aqua-soft);border-color:#8ddfd1;color:#087d70
+}
+.control.screen-share.sharing{background:#fff0f2;border-color:#f2bdc6;color:#c52f49}
+.appearance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.appearance-choice{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;font-size:11px}
+.appearance-choice strong{display:block;margin-bottom:6px}
+.appearance-swatch{height:38px;border-radius:8px;margin-bottom:8px;border:1px solid #dcebe5}
+.appearance-choice[aria-pressed=true]{border:2px solid var(--aqua);background:var(--aqua-soft)}
+body.theme-dark,.theme-dark .studio{--page:#101b20;--surface:#17262c;--surface-soft:#1e3037;--surface-violet:#203b3b;--line:#2b454b;--line-strong:#3b6266;--ink:#e6f3f1;--muted:#9bb6b2;--violet:#18c7ad;--violet-dark:#70e2d0;--violet-soft:#1c3e3d;--green:#18c7ad;--green-soft:#1c3e3d;--shadow:0 8px 26px rgba(0,0,0,.22)}
+.theme-dark .topbar,.theme-dark .bottom,.theme-dark .stage-col,.theme-dark .right-col,
+.theme-dark .app-sidebar,.theme-dark .side-tab,.theme-dark .workspace-tab,
+.theme-dark .present-toolbar,.theme-dark .present-toolbar button,
+.theme-dark .side-close,.theme-dark .icon-btn,.theme-dark .pill{background:#17262c;color:#e6f3f1;border-color:#2b454b}
+.theme-dark .workspace,.theme-dark .present-content{background:#101b20}
+.theme-dark .participant,.theme-dark .activity,.theme-dark .activity-row{border-color:#2b454b}
+.theme-dark .search,.theme-dark .chat-compose input{background:#102027;color:#e6f3f1;border-color:#36565c}
+.theme-dark .chat-placeholder{background:#203b3b;color:#d6eeea}
+.theme-dark .bottom{border-color:#2b454b}
+@media(max-width:760px){
+ .main,.main.camera-mode,.main.chat-hidden{gap:8px!important;padding:8px!important}
+ .app-sidebar{border-radius:12px;box-shadow:var(--panel-shadow)}
+ .stage-col,.right-col{border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--panel-shadow)!important}
+ .workspace{margin:6px;border-radius:10px!important}
+ .bottom-class{display:none!important}
+ .controls{justify-content:center!important}
+}
+
+
+/* Reference-matched Dark Aqua appearance */
+body.theme-dark{
+ --page:#031116;--surface:#061b22;--surface-soft:#08232b;--surface-violet:#073a3c;
+ --line:#07505a;--line-strong:#087783;--ink:#e8fbff;--muted:#91b5bd;
+ --violet:#00d9c2;--violet-dark:#00e4ce;--violet-soft:#073b3e;
+ --green:#00d9b2;--green-soft:#063b36;--red:#f20c2e;--red-soft:#42121d;
+ --shadow:0 10px 32px rgba(0,0,0,.32);
+}
+body.theme-dark,.theme-dark .studio{background:#031116;color:#e8fbff}
+.theme-dark .topbar,.theme-dark .bottom{background:#04171d;border-color:#07505a}
+.theme-dark .brand-logo{background:linear-gradient(145deg,#00e0c4,#008f87);color:#001b1e}
+.theme-dark .brand-name,.theme-dark .studio-name,.theme-dark .bottom-class strong{color:#f0fdff}
+.theme-dark .brand-sub,.theme-dark .bottom-class small{color:#82aeb5}
+.theme-dark .class-chip,.theme-dark .pill,.theme-dark .icon-btn{
+ background:#061d25;color:#d9f8fb;border-color:#075965;
+}
+.theme-dark .dot{background:#00e0bd;box-shadow:0 0 10px #00e0bd88}
+.theme-dark .main{background:#031116}
+.theme-dark .app-sidebar,.theme-dark .stage-col,.theme-dark .right-col{
+ background:linear-gradient(160deg,#061d24,#04151b);
+ border-color:#07515b!important;box-shadow:0 8px 28px rgba(0,0,0,.28)!important;
+}
+.theme-dark .app-sidebar-heading{border-color:#0a424a}
+.theme-dark .app-sidebar-heading strong,.theme-dark .app-group-label{color:#c8edf0}
+.theme-dark .app-sidebar-heading small{color:#78a5ad}
+.theme-dark .app-grid-icon,.theme-dark .app-icon{color:#08dfcb}
+.theme-dark .app-launch{color:#e0f6f8}
+.theme-dark .app-launch:hover,.theme-dark .app-launch:focus-visible{
+ background:#073b40;border-color:#087d7d;color:#38f2df;
+}
+.theme-dark .app-soon{background:#102c32;color:#8eb7bd}
+.theme-dark .app-launch.my-files{border-color:#0a424a}
+.theme-dark .upload-cloud{color:#00e2c8}
+.theme-dark .stage-head{border-color:#07505a}
+.theme-dark .workspace{background:#061b23;border:1px solid #073c46!important}
+.theme-dark .workspace-tab,.theme-dark .add-workspace{
+ background:#061d25;color:#d8f5f8;border-color:#075965;
+}
+.theme-dark .workspace-tab.active,.theme-dark .workspace-tab.camera-tab.active{
+ background:linear-gradient(135deg,#064b4b,#06343d);border-color:#00bda9;color:#47f6e2;
+}
+.theme-dark .add-workspace-menu,.theme-dark .more-menu,.theme-dark .participant-menu-pop{
+ background:#071e25;border-color:#075965;
+}
+.theme-dark .add-workspace-menu button,.theme-dark .more-menu button,
+.theme-dark .participant-menu-pop button{background:transparent;color:#d9f7f8}
+.theme-dark .add-workspace-menu button:hover,.theme-dark .more-menu button:hover{
+ background:#073b40;color:#42f2df;
+}
+.theme-dark .present-view,.theme-dark .present-toolbar{background:#061b23;border-color:#07505a}
+.theme-dark .present-toolbar button{
+ background:#08232b;color:#d9f8fa;border-color:#075965;
+}
+.theme-dark .present-toolbar button.selected{background:#00a995;color:#001c20;border-color:#00d9c2}
+.theme-dark .present-content{background:#04171d}
+.theme-dark .present-content img,.theme-dark .present-content video{background:#031116}
+.theme-dark .slide-strip{background:#061b23;border-color:#07505a}
+.theme-dark .slide-thumb{background:#08232b;color:#d9f8fa;border-color:#075965}
+.theme-dark .side-tabs{background:#061b23;border-color:#07505a}
+.theme-dark .side-tab{background:#061b23;color:#a5c9ce}
+.theme-dark .side-tab.active{background:#08272d;color:#00e5cf;border-bottom-color:#00e5cf}
+.theme-dark .side-body{background:transparent}
+.theme-dark .people-icon,.theme-dark .participant-avatar,.theme-dark .book-icon{
+ background:linear-gradient(145deg,#075c61,#073b48);color:#36f4df;
+}
+.theme-dark .people-total,.theme-dark .participant-name,.theme-dark .activity-title{color:#e9fbfc}
+.theme-dark .people-sub,.theme-dark .activity-row{color:#91b5bd}
+.theme-dark .search,.theme-dark .chat-compose input{
+ background:#04171d;color:#e7fbfc;border-color:#08717b;
+}
+.theme-dark .participant,.theme-dark .activity,.theme-dark .activity-row{border-color:#0a3b44}
+.theme-dark .chat-placeholder{background:#092d35;color:#b8dce0}
+.theme-dark .chat-log{color:#d7f2f4}
+.theme-dark .side-close{background:#08232b;color:#c9f4f5;border-color:#075965}
+.theme-dark .side-close:hover{background:#07464a;color:#4cf7e4}
+.theme-dark .control{
+ background:#061d25;color:#d9f7f8;border-color:#08717b;
+ box-shadow:0 3px 12px rgba(0,0,0,.16);
+}
+.theme-dark .control.on,.theme-dark .control.screen-share{
+ background:linear-gradient(145deg,#00c9a9,#008e82);border-color:#00d9c2;color:#001d20;
+}
+.theme-dark .control.off{background:#3d1420;border-color:#a52b40;color:#ff8797}
+.theme-dark .control.chat-toggle.active{background:#064447;border-color:#00d9c2;color:#42f4df}
+.theme-dark .control.screen-share.sharing{background:#4b1320;border-color:#f0445c;color:#ffb2bd}
+.theme-dark .control.end{background:#f20c2e;border-color:#ff304c;color:#fff}
+.theme-dark .control.leave{background:#061d25;border-color:#08717b;color:#e2fbfc}
+.theme-dark .bottom-toggle{background:#061d25;color:#00e5cf;border-color:#075965}
+.theme-dark .modal{background:#071e25;border-color:#08717b;color:#e8fbff}
+.theme-dark .modal p{color:#a4c7cc}
+.theme-dark .modal-actions button,.theme-dark .appearance-choice{
+ background:#08232b;color:#e2f8fa;border-color:#075965;
+}
+.theme-dark .appearance-choice[aria-pressed=true]{border-color:#00d9c2;background:#073b3e}
+.theme-dark .toast{background:#071e25;color:#e8fbff;border-color:#08717b}
+.theme-dark .background-options button{background:#08232b;color:#e2f8fa;border-color:#075965}
+.theme-dark .background-options button:hover{background:#073b3e;border-color:#00d9c2}
+.theme-dark .video-status{background:#061d25;color:#39efdc;border-color:#08717b}
+.theme-dark .video-caption{background:#001b20e8;color:#e8fbff}
+.theme-dark .avatar{background:linear-gradient(145deg,#00cbb5,#087c83);color:#002124}
+.theme-dark .teacher-mini{border-color:#00cbb5;box-shadow:0 5px 20px #00cbb533}
+@media(min-width:761px){
+ body.theme-dark .app-sidebar,body.theme-dark .stage-col,body.theme-dark .right-col{
+  border-radius:17px!important;
+ }
+ body.theme-dark .workspace{border-radius:14px!important}
+}
+
+
+/* Workspace tabs: separated hit targets prevent close/lock clicks activating the tab. */
+.workspace-tabs{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.workspace-tabs::-webkit-scrollbar{display:none}
+.workspace-tab-wrap{height:34px;max-width:260px;min-width:0;flex:0 1 auto;display:flex;align-items:center;gap:0;padding:2px 3px 2px 7px;border:1px solid var(--line);border-radius:9px;background:var(--surface);overflow:hidden}
+.workspace-tab-wrap.active{background:var(--violet-soft);border-color:var(--line-strong);box-shadow:inset 0 -2px var(--violet)}
+.workspace-tab-wrap .workspace-tab{height:27px;min-width:0;max-width:210px;flex:1 1 auto;padding:0 5px;border:0!important;border-radius:6px;background:transparent!important;color:var(--ink);font-size:10px;font-weight:650;text-align:left}
+.workspace-tab-wrap .workspace-tab.active{color:var(--violet-dark)}
+.workspace-tab-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-tab-wrap .tab-lock,.workspace-tab-wrap .tab-close{
+ width:24px;height:25px;flex:0 0 24px;display:grid;place-items:center;padding:0;
+ border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;line-height:1;
+}
+.workspace-tab-wrap .tab-lock:hover,.workspace-tab-wrap .tab-close:not(:disabled):hover{background:var(--surface-violet);color:var(--violet-dark)}
+.workspace-tab-wrap .tab-lock.locked{color:var(--green)}
+.workspace-tab-wrap .tab-close{font-size:17px}
+.workspace-tab-wrap .tab-close:disabled{opacity:.25;cursor:not-allowed}
+.workspace-tab-wrap .camera-tab{font-weight:750}
+.side-tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px!important;padding-right:0!important}
+.side-close{right:4px;top:7px;width:26px;height:26px}
+@media(max-width:760px){
+ .workspace-tabs{max-width:calc(100% - 44px)}
+ .workspace-tab-wrap{max-width:190px}
+ .workspace-tab-wrap .workspace-tab{max-width:135px}
+}
+
+
+
+/* GeoGebra is served by the locally hosted Docker/Nginx application. */
+.geogebra-workspace{
+  position:absolute;inset:0;display:block;
+  width:100%;height:100%;min-width:0;min-height:0;
+  margin:0;padding:0;overflow:hidden;background:#fff;
+  isolation:isolate;
+}
+.geogebra-workspace .geogebra-frame{
+  position:absolute;inset:0;display:block;
+  width:100%;height:100%;min-width:0;min-height:0;
+  margin:0;padding:0;border:0;
+  background:#fff;
+}
+.geogebra-status{
+  position:absolute;inset:0;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;text-align:center;
+  color:#637b75;font-size:13px;line-height:1.6;
+  background:#fff;
+}
+.geogebra-status[hidden]{display:none!important}
+.theme-dark .geogebra-workspace,.theme-dark .geogebra-status{background:#061b23;color:#c8e5e2}
+@media(max-width:760px){
+  .geogebra-workspace,.geogebra-frame{width:100%;height:100%;}
+}
+
+/* Soft white + low-opacity aqua theme. */
+:root{
+ --page:#fbfefd;--surface:#ffffff;--surface-soft:#f8fcfb;--surface-violet:#f0faf8;
+ --line:#e5efed;--line-strong:#cfe5e0;--ink:#233b38;--muted:#778d89;
+ --violet:#42b9ad;--violet-dark:#278e85;--violet-soft:rgba(66,185,173,.10);
+ --green:#56aa96;--green-soft:rgba(86,170,150,.10);
+ --aqua:#48bdb1;--aqua-dark:#278f86;--aqua-soft:rgba(72,189,177,.10);
+ --shadow:0 8px 26px rgba(35,93,85,.055);--radius:16px;
+}
+body,.studio{background:var(--page);color:var(--ink)}
+.topbar,.bottom,.stage-col,.right-col,.app-sidebar{background:#fff}
+.brand-logo{background:linear-gradient(145deg,#67cfc3,#42b5aa);color:#fff}
+.live-mark,.dot{color:#49b9aa}
+.dot{background:#72c9b8;box-shadow:none}
+.class-chip,.pill{background:#fcfefd;border-color:#e2efec;color:#526e69}
+.icon-btn{background:#fff;border-color:#e2efec;color:#58736e}
+.workspace{background:#fbfefd;border-color:#e3efec}
+.workspace-tab.active,.workspace-tab.camera-tab.active{
+ background:rgba(72,189,177,.09);border-color:#c5e8e1;color:#278e85
+}
+.app-grid-icon,.people-icon,.book-icon{background:rgba(72,189,177,.10);color:#318f85}
+.app-icon{color:#48a99e}
+.app-launch:hover,.app-launch:focus-visible{background:rgba(72,189,177,.07);border-color:#e1f0ed;color:#278e85}
+.side-tab.active{color:#278e85;border-bottom-color:#62c4b8;background:#fbfefd}
+.control{background:#fff;border-color:#e3efec;color:#536f69}
+.control.on,.control.screen-share,.control.chat-toggle.active,.control.screen-share.active{
+ background:rgba(72,189,177,.10);border-color:rgba(72,189,177,.28);color:#278e85;box-shadow:none
+}
+.control.screen-share.sharing{background:#fff4f4;border-color:#f0d4d7;color:#c65a68}
+.control.end{background:#df5263;border-color:#df5263;color:#fff}
+.bottom-toggle{background:#fff;color:#278e85;border-color:#e0eeeb}
+.side-close:hover,.workspace-tab-wrap .tab-lock:hover,.workspace-tab-wrap .tab-close:not(:disabled):hover{
+ background:rgba(72,189,177,.09);color:#278e85
+}
+.workspace-tab-wrap.active{background:rgba(72,189,177,.06);border-color:#d2ebe6;box-shadow:inset 0 -2px #74cbbf}
+.workspace-tab-wrap .tab-lock.locked{color:#399f91}
+.teacher-mini{border-color:rgba(72,189,177,.34);box-shadow:0 4px 16px rgba(35,93,85,.08)}
+/* Fullscreen stage expands the selected workspace without hiding its live preview. */
+#workspace:fullscreen{
+ width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;
+ min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:#101817!important;
+}
+#workspace:fullscreen .present-view{position:absolute!important;inset:0!important;overflow:hidden!important}
+#workspace:fullscreen .present-content{display:flex!important;position:relative!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;overflow:hidden!important;align-items:center!important;justify-content:center!important}
+#workspace:fullscreen .present-content video{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+
+
+
+/* FINAL GeoGebra fit correction: the local app must occupy the whole stage. */
+#teacherStudio,
+#mainLayout,
+#mainLayout > .stage-col,
+#mainLayout > .stage-col > #workspace,
+#workspace > #presentView,
+#presentView > #presentContent {
+  min-width:0!important;
+  min-height:0!important;
+}
+#workspace { position:relative!important; }
+#workspace #presentView.active {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+#workspace #presentView.active #presentContent {
+  position:relative!important;
+  display:block!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+}
+#workspace .geogebra-workspace {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+#workspace .geogebra-workspace > iframe.geogebra-frame {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  aspect-ratio:auto!important;
+}
+#workspace .geogebra-status { position:absolute!important; inset:0!important; }
+@media(max-width:760px){
+  #workspace { min-height:clamp(420px,65vh,760px)!important; }
+  #workspace #presentView.active { min-height:0!important; }
+  #workspace #presentContent,
+  #workspace .geogebra-workspace,
+  #workspace .geogebra-frame { min-height:0!important; }
+}
+
+
+
+/* FULLSCREEN SHARED-WORKSPACE FIX
+   Keep the stage itself as the fullscreen root and explicitly size every
+   child in the flex chain. This prevents the shared preview from retaining
+   its old, half-sized layout dimensions after the teacher expands it. */
+#workspace:fullscreen,
+#workspace:-webkit-full-screen {
+  position:fixed!important;
+  inset:0!important;
+  display:block!important;
+  width:100vw!important;
+  height:100vh!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  background:#071b20!important;
+}
+#workspace:fullscreen > #cameraFirst,
+#workspace:-webkit-full-screen > #cameraFirst {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+#workspace:fullscreen > #presentView,
+#workspace:-webkit-full-screen > #presentView {
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  transform:none!important;
+}
+#workspace:fullscreen #presentContent,
+#workspace:-webkit-full-screen #presentContent {
+  position:relative!important;
+  display:block!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  height:0!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  transform:none!important;
+}
+#workspace:fullscreen .geogebra-workspace,
+#workspace:-webkit-full-screen .geogebra-workspace,
+#workspace:fullscreen .geogebra-frame,
+#workspace:-webkit-full-screen .geogebra-frame {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+}
+#workspace:fullscreen #presentContent > video,
+#workspace:-webkit-full-screen #presentContent > video {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:#071b20!important;
+}
+#workspace:fullscreen .teacher-mini,
+#workspace:-webkit-full-screen .teacher-mini {
+  position:absolute!important;
+  z-index:20!important;
+  max-width:min(30vw,320px)!important;
+  max-height:32vh!important;
+}
+@media(max-width:760px){
+  #workspace:fullscreen,
+  #workspace:-webkit-full-screen { width:100vw!important;height:100dvh!important; }
+  #workspace:fullscreen .teacher-mini,
+  #workspace:-webkit-full-screen .teacher-mini {
+    width:clamp(88px,24vw,150px)!important;
+    min-width:0!important;
+  }
+}
+
+
+/* FINAL RESPONSIVE GEOGEBRA + FULLSCREEN LAYOUT
+   The iframe and its inner GeoGebra app must both receive the actual available
+   dimensions. The inner index page listens for resize messages from this page. */
+#workspace {position:relative!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#workspace #presentView.active {
+ position:absolute!important;inset:0!important;display:flex!important;
+ flex-direction:column!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;overflow:hidden!important;
+}
+#workspace #presentView.active #presentContent {
+ position:relative!important;display:block!important;flex:1 1 0!important;
+ width:100%!important;height:0!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;
+}
+#workspace .geogebra-workspace,
+#workspace .geogebra-workspace > iframe.geogebra-frame {
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ border:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#workspace .geogebra-status {position:absolute!important;inset:0!important;z-index:5}
+#workspace:fullscreen,
+#workspace:-webkit-full-screen {
+ position:fixed!important;inset:0!important;display:block!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ overflow:hidden!important;box-sizing:border-box!important;background:#071b20!important;
+}
+#workspace:fullscreen > #presentView,
+#workspace:-webkit-full-screen > #presentView {
+ position:absolute!important;inset:0!important;display:flex!important;
+ flex-direction:column!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+}
+#workspace:fullscreen #presentContent,
+#workspace:-webkit-full-screen #presentContent {
+ position:relative!important;display:block!important;flex:1 1 0!important;
+ width:100%!important;height:0!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;
+}
+#workspace:fullscreen .geogebra-workspace,
+#workspace:-webkit-full-screen .geogebra-workspace,
+#workspace:fullscreen .geogebra-frame,
+#workspace:-webkit-full-screen .geogebra-frame {
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ border:0!important;
+}
+@media(max-width:760px){
+ #workspace {min-height:clamp(420px,65vh,760px)!important}
+ #workspace:fullscreen,#workspace:-webkit-full-screen {width:100vw!important;height:100dvh!important}
+}
+
+
+/* FINAL GEOGEBRA CONTAINER FIT
+   Keep the iframe at the exact size of the central teaching stage.
+   GeoGebra itself receives those dimensions through its JavaScript API. */
+#workspace #presentView.active #presentContent {
+  position:relative!important;
+  display:block!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  height:0!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+#workspace #presentContent > .geogebra-workspace,
+#workspace .geogebra-workspace,
+#workspace .geogebra-workspace > iframe.geogebra-frame {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#workspace:fullscreen #presentContent,
+#workspace:-webkit-full-screen #presentContent {
+  flex:1 1 0!important;
+  width:100%!important;
+  height:0!important;
+  min-width:0!important;
+  min-height:0!important;
+}
+
+
+/* FINAL GEOGEBRA STAGE SIZING — normal view and fullscreen use the same
+   available stage dimensions; each applet root stays mounted between tabs. */
+#workspace{position:relative!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#workspace #presentView.active{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#workspace #presentView.active #presentContent{position:relative!important;display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#workspace .geogebra-workspace{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important}
+#workspace .geogebra-workspace iframe.geogebra-frame{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important}
+#workspace:fullscreen,#workspace:-webkit-full-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+#workspace:fullscreen #presentView,#workspace:-webkit-full-screen #presentView{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#workspace:fullscreen #presentContent,#workspace:-webkit-full-screen #presentContent{position:relative!important;display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#workspace:fullscreen .geogebra-workspace,#workspace:-webkit-full-screen .geogebra-workspace,#workspace:fullscreen .geogebra-frame,#workspace:-webkit-full-screen .geogebra-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important}
+
+
+/* FINAL GEOGEBRA RESPONSIVE SIZING: same container sizing in normal/fullscreen. */
+#workspace #presentView.active {
+ position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important;
+}
+#workspace #presentView.active #presentContent {
+ position:relative!important;display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+}
+#workspace #presentContent > .geogebra-workspace,#workspace .geogebra-workspace {
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important;
+}
+#workspace .geogebra-workspace > iframe.geogebra-frame {
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
+#workspace:fullscreen,#workspace:-webkit-full-screen {
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;
+}
+#workspace:fullscreen #presentView.active,#workspace:-webkit-full-screen #presentView.active {
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+#workspace:fullscreen #presentContent,#workspace:-webkit-full-screen #presentContent {
+ flex:1 1 0!important;width:100%!important;height:0!important;min-width:0!important;min-height:0!important;
+}
+#workspace:fullscreen .geogebra-workspace,#workspace:-webkit-full-screen .geogebra-workspace,
+#workspace:fullscreen .geogebra-frame,#workspace:-webkit-full-screen .geogebra-frame {
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;
+}
+
+
+/* Embedded teaching applications: keep each iframe mounted between workspace tabs.
+   The iframe occupies the complete teaching workspace; no title/banner toolbar. */
+.app-iframe-workspace{
+ position:absolute;inset:0;display:block;width:100%;height:100%;
+ min-width:0;min-height:0;overflow:hidden;background:#fff;
+}
+.app-iframe-workspace iframe{
+ position:absolute;inset:0;display:block;width:100%;height:100%;
+ min-width:0;min-height:0;margin:0;padding:0;border:0;background:#fff;
+}
+@media(max-width:760px){
+ .app-iframe-workspace{min-height:420px}
+ .app-iframe-workspace iframe{width:100%;height:100%}
+}
+
+
+
+/* Workspace tab navigation: scroll in either direction with arrows, wheel, trackpad or touch. */
+.stage-head{gap:5px!important;min-width:0}
+.workspace-tabs{flex:1 1 auto!important;width:0;max-width:none!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;scroll-behavior:smooth!important;overscroll-behavior-x:contain;touch-action:pan-x;cursor:grab}
+.workspace-tabs::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.workspace-tabs.is-dragging{cursor:grabbing;scroll-behavior:auto!important;user-select:none}
+.workspace-tab-wrap{flex:0 0 auto!important;scroll-snap-align:start}
+.tab-scroll-btn{width:25px;height:29px;flex:0 0 25px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);font-size:19px;line-height:1}
+.tab-scroll-btn:hover{background:var(--aqua-soft);border-color:var(--line-strong);color:var(--aqua-dark)}
+.tab-scroll-btn:disabled{opacity:.3;cursor:default}
+.theme-dark .tab-scroll-btn{background:#061d25;color:#d9f7f8;border-color:#08717b}
+@media(max-width:760px){
+ .stage-head{gap:4px!important;padding:0 6px!important}
+ .workspace-tabs{max-width:none!important}
+ .tab-scroll-btn{width:23px;flex-basis:23px;height:28px}
+ .add-workspace{width:29px;flex-basis:29px}
+}
+
+
+/* Workspace tab visibility correction:
+   GeoGebra has older fullscreen/layout rules using display:block!important.
+   Those rules must not override the inline display:none applied when a tab
+   is inactive. Keep inactive iframe workspaces mounted, but fully hidden. */
+#presentContent > .geogebra-workspace[style*="display: none"],
+#presentContent > .app-iframe-workspace[style*="display: none"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#presentContent > .geogebra-workspace[style*="display: block"],
+#presentContent > .app-iframe-workspace[style*="display: block"] {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
 </style>
 </head>
 <body>
@@ -203,7 +1049,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offse
  data-live-class-id="{{ live_class.pk|default:'' }}"
  data-session-id="{{ classroom_session.pk|default:'' }}"
  data-session-uuid="{{ classroom_session.session_uuid|default:'' }}"
- data-session-status="{{ classroom_session.status|default:'created' }}">
+ data-session-status="{{ classroom_session.status|default:'created' }}"
+ data-geogebra-url="{{ geogebra_workspace_url|default:'http://127.0.0.1:8085/'|escape }}">
 <header class="topbar">
  <div class="brand">
   <div class="brand-logo">N</div>
@@ -216,16 +1063,39 @@ button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offse
   <div class="pill" id="sessionTimer">00:00:00</div>
   <div class="pill">♟ <strong id="participantCount">1</strong></div>
   <button class="icon-btn" id="fullscreenButton" title="Fullscreen" aria-label="Fullscreen">⛶</button>
-  <button class="icon-btn" id="settingsButton" title="Settings" aria-label="Settings">⚙</button>
+  <button class="icon-btn" id="settingsButton" title="Appearance" aria-label="Appearance">☾</button>
  </div>
 </header>
 <main class="main camera-mode" id="mainLayout">
+ <aside class="app-sidebar" aria-label="Teaching applications">
+  <div class="app-sidebar-heading"><span class="app-grid-icon">▦</span><div><strong>Teaching Apps</strong><small>Tools for your classroom</small></div></div>
+  <div class="app-group-label">TEACHING TOOLS</div>
+  <button class="app-launch" type="button" data-app-launch="excalidraw"><span class="app-icon">✣</span><span>Excalidraw</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="drawora"><span class="app-icon">✎</span><span>Drawora</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="svg-edit"><span class="app-icon">⌘</span><span>SVG-Edit</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="geogebra"><span class="app-icon">◎</span><span>GeoGebra</span><span class="app-soon">Open</span></button>
+  <div class="app-group-label">STUDY MATERIALS</div>
+  <button class="app-launch" type="button" data-app-launch="pdf"><span class="app-icon file-red">▣</span><span>PDF (Kiwi)</span></button>
+  <button class="app-launch" type="button" data-app-launch="document"><span class="app-icon file-blue">▤</span><span>Document (DOCX)</span></button>
+  <button class="app-launch" type="button" data-app-launch="presentation"><span class="app-icon file-orange">▧</span><span>Presentation (PPTX)</span></button>
+  <button class="app-launch" type="button" data-app-launch="spreadsheet"><span class="app-icon file-green">▦</span><span>Spreadsheet (XLSX)</span></button>
+  <div class="app-group-label">OTHER TOOLS</div>
+  <button class="app-launch" type="button" data-app-launch="figma"><span class="app-icon">F</span><span>Figma</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="youtube"><span class="app-icon">▶</span><span>YouTube</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="chatgpt"><span class="app-icon">✳</span><span>ChatGPT</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="gemini"><span class="app-icon">✦</span><span>Gemini</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="google-search"><span class="app-icon">⌕</span><span>Google Search</span><span class="app-soon">Open</span></button>
+  <button class="app-launch" type="button" data-app-launch="browser"><span class="app-icon">◎</span><span>Browser</span><span class="app-soon">Open</span></button>
+  <div class="app-sidebar-spacer"></div>
+  <button class="app-launch my-files" type="button" data-app-launch="my-files"><span class="app-icon">▰</span><span>My Files</span><span class="upload-cloud">⇧</span></button>
+ </aside>
  <section class="stage-col">
   <div class="stage-head">
+    <button class="tab-scroll-btn" id="tabsScrollLeft" type="button" title="Scroll tabs left" aria-label="Scroll workspace tabs left">‹</button>
     <div class="workspace-tabs" id="workspaceTabs" aria-label="Teaching workspace tabs"></div>
+    <button class="tab-scroll-btn" id="tabsScrollRight" type="button" title="Scroll tabs right" aria-label="Scroll workspace tabs right">›</button>
     <button class="add-workspace" id="addWorkspaceButton" type="button" title="Open a teaching workspace" aria-label="Add workspace">+</button>
     <div class="add-workspace-menu" id="addWorkspaceMenu">
-      <button type="button" data-workspace-action="whiteboard">✎ <span>New Whiteboard</span></button>
       <button type="button" data-workspace-action="upload">⇧ <span>Upload / Open File</span></button>
       <button type="button" data-workspace-action="screen">▣ <span>Start Screen Share</span></button>
     </div>
@@ -236,7 +1106,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offse
     <video id="cameraFirstVideo" autoplay playsinline muted class="hidden"></video>
     <div class="video-placeholder" id="welcomePlaceholder">
      <div class="avatar">T</div><div class="welcome-title">Your classroom is ready</div>
-     <div class="welcome-sub">Your camera is the main view. Open More Options when you are ready to present a material, use the whiteboard or share your screen.</div>
+     <div class="welcome-sub">Your camera is the main view. Open a teaching workspace or share your screen when you are ready to present.</div>
     </div>
     <div class="video-caption">🎙 You · Teacher</div><div class="video-status" id="cameraStatus">CAMERA OFF</div>
    </section>
@@ -248,17 +1118,16 @@ button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offse
      <button id="highlightTool" title="Highlighter">▰</button>
      <button id="eraserTool" title="Eraser">⌫</button>
      <button id="undoTool" title="Undo">↶</button>
-     <button id="clearBoard" title="Clear whiteboard">Clear</button>
      <button id="backToCamera" title="Back to teacher camera">← Camera</button>
     </div>
     <div class="present-content" id="presentContent"><div class="empty-present">Choose a material to present.</div></div>
     <div class="slide-strip hidden" id="slideStrip"><div class="slide-thumb active">PDF document</div></div>
-    <div class="teacher-mini" id="teacherMini" title="Drag to move · Resize from the bottom-right corner"><video id="miniTeacherVideo" autoplay playsinline muted></video></div>
+    <div class="teacher-mini camera-disabled" id="teacherMini" title="Drag to move · Resize from the bottom-right corner"><video id="miniTeacherVideo" autoplay playsinline muted></video><div class="mini-avatar" id="miniTeacherAvatar" aria-label="Teacher camera off">T</div></div>
    </section>
   </div>
  </section>
  <aside class="right-col">
-  <div class="side-tabs"><button class="side-tab active" data-tab="participants">Participants (<span id="peopleTabCount">1</span>)</button><button class="side-tab" data-tab="chat">Chat</button></div>
+  <div class="side-tabs"><button class="side-tab active" data-tab="participants">Participants (<span id="peopleTabCount">1</span>)</button><button class="side-tab" data-tab="chat">Chat</button><button class="side-close" id="closeSidePanel" type="button" title="Close side panel" aria-label="Close side panel">×</button></div>
   <section class="side-body" id="participantsPanel">
    <div class="people-summary"><div class="people-icon">♟</div><div><div class="people-total" id="peopleTotal">1</div><div class="people-sub">Connected to this room</div></div><span style="margin-left:auto;color:var(--green);font-size:10px">● Live</span></div>
    <input class="search" id="participantSearch" placeholder="Search participants..." autocomplete="off">
@@ -285,7 +1154,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offse
    <button class="control" id="moreButton" aria-expanded="false"><span class="ico">•••</span><span>More Options</span></button>
    <div class="more-menu" id="moreMenu">
     <button type="button" data-action="upload"><span class="menu-icon">⇧</span>Upload File</button>
-    <button type="button" data-action="whiteboard"><span class="menu-icon">✎</span>Digital Whiteboard</button>
     <button type="button" data-action="background"><span class="menu-icon">◐</span>Camera background</button>
    </div>
   </div>
@@ -299,7 +1167,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #b69aef;outline-offse
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h3 id="modalTitle">Classroom</h3><p id="modalText"></p><div class="modal-actions"><button id="modalCancel">Cancel</button><button class="confirm" id="modalConfirm">Continue</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -307,31 +1174,232 @@ const $=id=>document.getElementById(id);
 const toast=message=>{const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800)};
 let localStream=null,displayStream=null,timer=null,elapsed=0,modalAction=null,activeObjectUrl=null;
 let pdfDoc=null,pdfFile=null,pdfPage=1,pdfScale=1,pdfAnnotations={},pdfHistory=[],pdfRedo=[];
-let boardPages=[[]],boardIndex=0,boardZoom=1,tool='pen',ink='#7046c8',width=3,opacity=1,drawing=false,startPoint=null,currentObject=null,undoStack=[],redoStack=[],laserTimer=null;
-let workspaceTabs=[],activeWorkspaceId=null,workspaceSequence=0;
+let tool='select',ink='#7046c8',width=3,opacity=1,drawing=false,startPoint=null,currentObject=null,redoStack=[];
+let workspaceTabs=[{id:'camera-home',title:'Camera',type:'camera',node:null}],activeWorkspaceId='camera-home',workspaceSequence=0;
 function currentWorkspace(){return workspaceTabs.find(t=>t.id===activeWorkspaceId)||null}
-function saveWorkspaceState(){const t=currentWorkspace();if(!t)return;if(t.type==='pdf'){t.pdfState={pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo,objectUrl:activeObjectUrl}}else if(t.type==='whiteboard'){t.boardState={boardPages,boardIndex,boardZoom,gridEnabled}}else if(t.type==='screen'){t.node=$('presentContent').firstElementChild||t.node;t.stream=displayStream}else{t.node=$('presentContent').firstElementChild||t.node}}
-function renderWorkspaceTabs(){const host=$('workspaceTabs');host.replaceChildren();workspaceTabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='workspace-tab'+(t.id===activeWorkspaceId?' active':'');b.title=t.title;const label=document.createElement('span');label.textContent=(t.type==='whiteboard'?'✎ ':t.type==='pdf'?'▤ ':t.type==='screen'?'▣ ':'▧ ')+t.title;const close=document.createElement('span');close.className='tab-close';close.textContent='×';close.setAttribute('role','button');close.setAttribute('aria-label','Close '+t.title);close.onclick=e=>{e.stopPropagation();closeWorkspace(t.id)};b.append(label,close);b.onclick=()=>activateWorkspace(t.id);host.append(b)})}
-function createWorkspace(title,type){clearDynamicToolbar();const t={id:'workspace-'+(++workspaceSequence),title,type,node:null};workspaceTabs.push(t);activeWorkspaceId=t.id;renderWorkspaceTabs();$('cameraFirst').classList.add('hidden');$('presentView').classList.add('active');$('presentView').classList.toggle('screen-workspace',type==='screen');$('stageHint').textContent='Presenting in local preview';$('presentTitle').textContent=title;return t}
-function activateWorkspace(id){if(id===activeWorkspaceId)return;saveWorkspaceState();const t=workspaceTabs.find(x=>x.id===id);if(!t)return;activeWorkspaceId=id;$('cameraFirst').classList.add('hidden');$('presentView').classList.add('active');$('presentView').classList.toggle('screen-workspace',t.type==='screen');$('stageHint').textContent='Presenting in local preview';$('presentTitle').textContent=t.title;renderWorkspaceTabs();if(t.type==='pdf'&&t.pdfState){({pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo}=t.pdfState);activeObjectUrl=t.pdfState.objectUrl;addPdfControls();addPdfAnnotationTools();$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div class="pdf-thumbs" style="display:flex;gap:8px;overflow:auto;width:100%"></div>';renderPdfPage(pdfPage).then(buildPdfThumbs)}else if(t.type==='whiteboard'&&t.boardState){({boardPages,boardIndex,boardZoom,gridEnabled}=t.boardState);buildBoardTools();$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div id="boardPages" style="display:flex;gap:7px;align-items:center"></div>';renderBoard()}else{clearDynamicToolbar();if(t.type==='screen'&&t.stream&&t.stream.active){const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=t.stream;$('presentContent').replaceChildren(v)}else if(t.node){$('presentContent').replaceChildren(t.node)}else $('presentContent').innerHTML='<div class="empty-present">This workspace is ready.</div>';$('slideStrip').classList.add('hidden')}}
-function clearDynamicToolbar(){const bar=$('presentToolbar');bar.querySelectorAll('[data-pdf-control],[data-board-control]').forEach(x=>x.remove())}
-function closeWorkspace(id){const index=workspaceTabs.findIndex(t=>t.id===id);if(index<0)return;const t=workspaceTabs[index];if(t.type==='screen'&&t.stream&&t.stream.active)t.stream.getTracks().forEach(x=>x.stop());if(t.type==='pdf'&&t.pdfState?.objectUrl)URL.revokeObjectURL(t.pdfState.objectUrl);workspaceTabs.splice(index,1);if(activeWorkspaceId===id){activeWorkspaceId=null;if(workspaceTabs.length)activateWorkspace(workspaceTabs[Math.max(0,index-1)].id);else backToCamera()}renderWorkspaceTabs()}
+
+/* Keep GeoGebra iframes mounted in the document when another tab is selected.
+   Detaching an iframe can reload its applet and discard its current construction. */
+function showWorkspaceNode(node=null, activeGeoNode=null){
+ const host=$('presentContent');
+ if(!host)return;
+ [...host.children].forEach(child=>{
+  const persistentFrame=child.classList?.contains('geogebra-workspace') || child.classList?.contains('app-iframe-workspace');
+  if(persistentFrame){
+   child.style.display=(child===node || child===activeGeoNode)?'block':'none';
+  }else if(child!==node){
+   child.remove();
+  }
+ });
+ if(node && node.parentElement!==host)host.appendChild(node);
+ if(node && (node.classList?.contains('geogebra-workspace') || node.classList?.contains('app-iframe-workspace')))node.style.display='block';
+ if(!node && activeGeoNode)activeGeoNode.style.display='block';
+}
+function saveWorkspaceState(){
+ const t=currentWorkspace();
+ if(!t||t.type==='camera')return;
+ if(t.type==='pdf'){
+  t.pdfState={pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo,objectUrl:activeObjectUrl};
+ }else if(t.type==='screen'){
+  const visible=[...$('presentContent').children].find(el=>!el.classList?.contains('geogebra-workspace')&&el.style.display!=='none');
+  if(visible)t.node=visible;
+  t.stream=displayStream;
+ }else if(t.type!=='geogebra'){
+  const visible=[...$('presentContent').children].find(el=>!el.classList?.contains('geogebra-workspace')&&el.style.display!=='none');
+  if(visible)t.node=visible;
+ }
+}
+function renderWorkspaceTabs(){
+ const host=$('workspaceTabs');host.replaceChildren();
+ workspaceTabs.forEach(t=>{
+  const wrap=document.createElement('div');wrap.className='workspace-tab-wrap'+(t.id===activeWorkspaceId?' active':'');
+  const tab=document.createElement('button');tab.type='button';
+  tab.className='workspace-tab'+(t.type==='camera'?' camera-tab':'')+(t.id===activeWorkspaceId?' active':'');
+  tab.title=t.title;tab.setAttribute('aria-pressed',String(t.id===activeWorkspaceId));
+  const label=document.createElement('span');label.className='workspace-tab-label';
+  label.textContent=(t.type==='camera'?'▣ ':t.type==='pdf'?'▤ ':t.type==='screen'?'▣ ':t.type==='geogebra'?'◎ ':'▧ ')+t.title;
+  tab.append(label);tab.onclick=()=>activateWorkspace(t.id);wrap.append(tab);
+  if(t.type!=='camera'){
+   const lock=document.createElement('button');lock.type='button';
+   lock.className='tab-lock'+(t.locked?' locked':'');lock.textContent=t.locked?'🔒':'🔓';
+   lock.title=t.locked?'Unlock tab to allow closing':'Lock tab to prevent accidental closing';
+   lock.setAttribute('aria-label',lock.title);
+   lock.setAttribute('aria-pressed',String(!!t.locked));
+   lock.onclick=e=>{e.stopPropagation();t.locked=!t.locked;renderWorkspaceTabs();toast(t.locked?'Tab locked. It cannot be closed.':'Tab unlocked. It can now be closed.')};
+   const close=document.createElement('button');close.type='button';close.className='tab-close';
+   close.textContent='×';close.title=t.locked?'Unlock this tab before closing':'Close '+t.title;
+   close.setAttribute('aria-label',close.title);close.disabled=!!t.locked;
+   close.onclick=e=>{e.stopPropagation();if(!t.locked)closeWorkspace(t.id)};
+   wrap.append(lock,close);
+  }
+  host.append(wrap);
+ });
+ const active=host.querySelector('.workspace-tab-wrap.active');
+ if(active){
+  requestAnimationFrame(()=>{
+   const left=active.offsetLeft, right=left+active.offsetWidth;
+   if(left<host.scrollLeft)host.scrollTo({left,behavior:'smooth'});
+   else if(right>host.scrollLeft+host.clientWidth)host.scrollTo({left:right-host.clientWidth,behavior:'smooth'});
+   updateWorkspaceTabScrollButtons();
+  });
+ }else updateWorkspaceTabScrollButtons();
+}
+function updateWorkspaceTabScrollButtons(){
+ const host=$("workspaceTabs"),left=$("tabsScrollLeft"),right=$("tabsScrollRight");
+ if(!host||!left||!right)return;
+ const max=Math.max(0,host.scrollWidth-host.clientWidth);
+ left.disabled=host.scrollLeft<=2;right.disabled=host.scrollLeft>=max-2;
+}
+(function enableWorkspaceTabScrolling(){
+ const host=$("workspaceTabs"),left=$("tabsScrollLeft"),right=$("tabsScrollRight");
+ if(!host)return;
+ left?.addEventListener('click',()=>host.scrollBy({left:-Math.max(180,host.clientWidth*.7),behavior:'smooth'}));
+ right?.addEventListener('click',()=>host.scrollBy({left:Math.max(180,host.clientWidth*.7),behavior:'smooth'}));
+ host.addEventListener('scroll',updateWorkspaceTabScrollButtons,{passive:true});
+ host.addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){host.scrollLeft+=e.deltaY;e.preventDefault();}
+ },{passive:false});
+ let down=false,startX=0,startScroll=0,moved=false;
+ host.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'||e.target.closest('button'))return;
+  down=true;moved=false;startX=e.clientX;startScroll=host.scrollLeft;
+  host.classList.add('is-dragging');
+ });
+ window.addEventListener('pointermove',e=>{
+  if(!down)return;const dx=e.clientX-startX;if(Math.abs(dx)>4)moved=true;
+  if(moved)host.scrollLeft=startScroll-dx;
+ });
+ window.addEventListener('pointerup',()=>{down=false;host.classList.remove('is-dragging');});
+ host.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
+ window.addEventListener('resize',updateWorkspaceTabScrollButtons,{passive:true});
+ requestAnimationFrame(updateWorkspaceTabScrollButtons);
+})();
+function createWorkspace(title,type){saveWorkspaceState();clearDynamicToolbar();const t={id:'workspace-'+(++workspaceSequence),title,type,node:null};workspaceTabs.push(t);activeWorkspaceId=t.id;renderWorkspaceTabs();$('cameraFirst').classList.add('hidden');$('presentContent').style.display='';$('presentContent').style.alignItems='';$('presentContent').style.justifyContent='';$('presentContent').style.overflow='';$('presentView').classList.add('active');$('presentView').classList.toggle('screen-workspace',type==='screen');$('presentView').classList.remove('media-image','media-video','media-audio');if(['image','video','audio'].includes(type))$('presentView').classList.add('media-'+type);$('stageHint').textContent='Presenting in local preview';$('presentTitle').textContent=title;return t}
+function activateWorkspace(id){
+ saveWorkspaceState();
+ const t=workspaceTabs.find(x=>x.id===id);
+ if(!t)return;
+ activeWorkspaceId=id;
+
+ if(t.type==='camera'){
+  $('presentView').classList.remove('active','screen-workspace','media-image','media-video','media-audio');
+  $('cameraFirst').classList.remove('hidden');
+  showWorkspaceNode();
+  $('presentContent').style.display='';
+  $('presentContent').style.alignItems='';
+  $('presentContent').style.justifyContent='';
+  $('presentContent').style.overflow='';
+  $('slideStrip').classList.add('hidden');
+  clearDynamicToolbar();
+  $('stageHint').textContent='Your camera and microphone preview';
+  $('cameraFirstVideo').srcObject=localStream||null;
+  $('cameraFirstVideo').classList.toggle('hidden',!localStream);
+  $('welcomePlaceholder').classList.toggle('hidden',!!localStream);
+  $('cameraFirstVideo').play?.().catch(()=>{});
+  renderWorkspaceTabs();
+  return;
+ }
+
+ $('cameraFirst').classList.add('hidden');
+ $('presentView').classList.add('active');
+ $('presentView').classList.toggle('screen-workspace',t.type==='screen');
+ $('presentView').classList.remove('media-image','media-video','media-audio');
+ if(['image','video','audio'].includes(t.type))$('presentView').classList.add('media-'+t.type);
+ $('stageHint').textContent='Presenting in local preview';
+ $('presentTitle').textContent=t.title;
+ renderWorkspaceTabs();
+
+ if(t.type==='pdf'&&t.pdfState){
+  ({pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo}=t.pdfState);
+  activeObjectUrl=t.pdfState.objectUrl;
+  showWorkspaceNode();
+  addPdfControls();
+  addPdfAnnotationTools();
+  $('slideStrip').classList.remove('hidden');
+  $('slideStrip').innerHTML='<div class="pdf-thumbs" style="display:flex;gap:8px;overflow:auto;width:100%"></div>';
+  renderPdfPage(pdfPage).then(buildPdfThumbs);
+ }else{
+  clearDynamicToolbar();
+  $('slideStrip').classList.add('hidden');
+  if(t.type==='geogebra'){
+   showWorkspaceNode(t.node,t.node);
+   $('presentContent').style.display='block';
+   $('presentContent').style.position='relative';
+   $('presentContent').style.padding='0';
+   $('presentContent').style.overflow='hidden';
+  }else if(t.type==='app-frame'){
+   showWorkspaceNode(t.node);
+   $('presentContent').style.display='block';
+   $('presentContent').style.position='relative';
+   $('presentContent').style.padding='0';
+   $('presentContent').style.overflow='hidden';
+  }else if(t.type==='screen'&&t.stream&&t.stream.active){
+   let v=t.node;
+   if(!v || v.tagName!=='VIDEO'){
+    v=document.createElement('video');
+    v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=t.stream;
+    v.style.cssText='width:100%;height:100%;object-fit:contain;background:#101817;';
+    t.node=v;
+   }
+   v.srcObject=t.stream;
+   showWorkspaceNode(v);
+  }else if(t.node){
+   showWorkspaceNode(t.node);
+  }else{
+   const empty=document.createElement('div');
+   empty.className='empty-present';
+   empty.textContent='This workspace is ready.';
+   t.node=empty;
+   showWorkspaceNode(empty);
+  }
+ }
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{notifyGeoGebraResize();window.setTimeout(notifyGeoGebraResize,180)}));
+}
+function clearDynamicToolbar(){const bar=$('presentToolbar');bar.classList.remove('pdf-mode');bar.querySelectorAll('[data-pdf-control],[data-pdf-annotation-control]').forEach(x=>x.remove())}
+function closeWorkspace(id){
+ const index=workspaceTabs.findIndex(t=>t.id===id);if(index<0)return;
+ const t=workspaceTabs[index];if(t.type==='camera')return;
+ if(t.locked){toast('This tab is locked. Unlock it before closing.');return;}
+ if(t.geogebraResizeObserver){t.geogebraResizeObserver.disconnect();t.geogebraResizeObserver=null;}
+ if((t.type==='geogebra'||t.type==='app-frame')&&t.node?.parentElement)t.node.remove();
+ if(t.type==='screen'&&t.stream&&t.stream.active){
+  t.stream.getTracks().forEach(x=>x.stop());displayStream=null;updateScreenShareButton(false);
+ }
+ if(t.type==='pdf'&&t.pdfState?.objectUrl)URL.revokeObjectURL(t.pdfState.objectUrl);
+ const wasActive=activeWorkspaceId===id;
+ workspaceTabs.splice(index,1);
+ if(wasActive){
+  const next=workspaceTabs[Math.min(index,workspaceTabs.length-1)]||workspaceTabs[0];
+  activeWorkspaceId=next.id;activateWorkspace(next.id);
+ }
+ renderWorkspaceTabs();
+}
 const classChip=$('classChip');
 if(classChip){const batch=(classChip.dataset.batch||'Live Classroom').trim();let subject=(classChip.dataset.subject||'').trim();const chapter=(classChip.dataset.chapter||'').trim();const esc=batch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(subject&&new RegExp('^'+esc+'\\s*[-–—:|·]+\\s*','i').test(subject))subject=subject.replace(new RegExp('^'+esc+'\\s*[-–—:|·]+\\s*','i'),'').trim();classChip.textContent='Class: '+[...new Set([batch,subject,chapter].filter(Boolean))].join(' · ')}
 const fmt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
 const startTimer=()=>{if(timer)return;timer=setInterval(()=>{$('sessionTimer').textContent=fmt(++elapsed)},1000)};
-function modal(title,message,confirm='OK,',fn=()=>{}){$('modalTitle').textContent=title;$('modalText').textContent=message;$('modalConfirm').textContent=confirm;$('modalBackdrop').classList.add('open');modalAction=fn}
+function modal(title,message,confirm='OK',fn=()=>{}){const actions=$('modalBackdrop').querySelector('.modal-actions');actions.innerHTML='<button id="modalCancel" type="button">Cancel</button><button class="confirm" id="modalConfirm" type="button">Continue</button>';$('modalTitle').textContent=title;$('modalText').textContent=message;$('modalConfirm').textContent=confirm;$('modalBackdrop').classList.add('open');modalAction=fn;$('modalCancel').onclick=()=>$('modalBackdrop').classList.remove('open');$('modalConfirm').onclick=()=>{const f=modalAction;$('modalBackdrop').classList.remove('open');modalAction=null;f?.()}}
 $('modalCancel').onclick=()=>$('modalBackdrop').classList.remove('open');
 $('modalConfirm').onclick=()=>{const f=modalAction;$('modalBackdrop').classList.remove('open');modalAction=null;f?.()};
-async function startCamera(){if(localStream)return;try{localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});['cameraFirstVideo','miniTeacherVideo'].forEach(id=>{const v=$(id);if(v)v.srcObject=localStream});$('cameraFirstVideo').classList.remove('hidden');$('welcomePlaceholder').classList.add('hidden');$('cameraStatus').textContent='CAMERA PREVIEW ON';$('cameraActivity').textContent='Camera and microphone permission granted';$('connectionLabel').textContent='Local preview';startTimer();toast('Camera preview started.')}catch(e){toast('Camera permission unavailable: '+e.message)}}
+function syncTeacherMiniCamera(){
+ const mini=$('teacherMini'),video=$('miniTeacherVideo'),avatar=$('miniTeacherAvatar');
+ if(!mini||!video||!avatar)return;
+ const track=localStream?.getVideoTracks?.()[0];
+ const cameraOn=!!track&&track.enabled&&track.readyState==='live';
+ mini.classList.toggle('camera-disabled',!cameraOn);
+ avatar.textContent=(($('teacherInitials')?.textContent||'T').trim().slice(0,2)||'T').toUpperCase();
+ if(cameraOn&&video.srcObject!==localStream){video.srcObject=localStream;video.play?.().catch(()=>{});}
+}
+
+async function startCamera(){if(localStream)return;try{localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});['cameraFirstVideo','miniTeacherVideo'].forEach(id=>{const v=$(id);if(v)v.srcObject=localStream});$('cameraFirstVideo').classList.remove('hidden');$('welcomePlaceholder').classList.add('hidden');syncTeacherMiniCamera();$('cameraStatus').textContent='CAMERA PREVIEW ON';$('cameraActivity').textContent='Camera and microphone permission granted';$('connectionLabel').textContent='Local preview';startTimer();toast('Camera preview started.')}catch(e){toast('Camera permission unavailable: '+e.message)}}
 function toggleTrack(kind){if(!localStream){enableTeacherMiniDrag();
-startCamera();return}const tracks=kind==='audio'?localStream.getAudioTracks():localStream.getVideoTracks();if(!tracks.length)return;const on=!tracks[0].enabled;tracks.forEach(t=>t.enabled=on);const b=$(kind==='audio'?'micButton':'cameraButton'),l=$(kind==='audio'?'micLabel':'cameraLabel');b.classList.toggle('on',on);b.classList.toggle('off',!on);l.textContent=(kind==='audio'?'Mic ':'Camera ')+(on?'On':'Off');if(kind==='video')$('cameraStatus').textContent=on?'CAMERA PREVIEW ON':'CAMERA OFF'}
-function openPresentation(title,type='file'){const t=createWorkspace(title,type);if(type==='pdf')t.pdfState={pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo,objectUrl:activeObjectUrl};if(type==='whiteboard')t.boardState={boardPages,boardIndex,boardZoom,gridEnabled};return t}
-function backToCamera(){saveWorkspaceState();if(displayStream){displayStream.getTracks().forEach(t=>t.stop());displayStream=null}const t=currentWorkspace();if(t&&t.type==='screen')t.stream=null;activeWorkspaceId=null;$('presentView').classList.remove('active','screen-workspace');$('cameraFirst').classList.remove('hidden');$('presentContent').replaceChildren();$('slideStrip').classList.add('hidden');clearDynamicToolbar();$('stageHint').textContent='Your camera and microphone preview';renderWorkspaceTabs()}
+startCamera();return}const tracks=kind==='audio'?localStream.getAudioTracks():localStream.getVideoTracks();if(!tracks.length)return;const on=!tracks[0].enabled;tracks.forEach(t=>t.enabled=on);const b=$(kind==='audio'?'micButton':'cameraButton'),l=$(kind==='audio'?'micLabel':'cameraLabel');b.classList.toggle('on',on);b.classList.toggle('off',!on);l.textContent=(kind==='audio'?'Mic ':'Camera ')+(on?'On':'Off');if(kind==='video'){$('cameraStatus').textContent=on?'CAMERA PREVIEW ON':'CAMERA OFF';syncTeacherMiniCamera();}}
+function openPresentation(title,type='file'){const t=createWorkspace(title,type);if(type==='pdf')t.pdfState={pdfDoc,pdfFile,pdfPage,pdfScale,pdfRotation,pdfAnnotations,pdfHistory,pdfRedo,objectUrl:activeObjectUrl};return t}
+function backToCamera(){const t=currentWorkspace();if(t&&t.type==='screen'&&t.stream){t.stream.getTracks().forEach(x=>x.stop());t.stream=null;displayStream=null;updateScreenShareButton(false)}activeWorkspaceId='camera-home';$('presentView').classList.remove('active','screen-workspace','media-image','media-video','media-audio');$('cameraFirst').classList.remove('hidden');showWorkspaceNode();$('presentContent').style.display='';$('presentContent').style.alignItems='';$('presentContent').style.justifyContent='';$('presentContent').style.overflow='';$('cameraFirstVideo').srcObject=localStream||null;$('cameraFirstVideo').classList.toggle('hidden',!localStream);$('welcomePlaceholder').classList.toggle('hidden',!!localStream);$('slideStrip').classList.add('hidden');clearDynamicToolbar();$('stageHint').textContent='Your camera and microphone preview';syncTeacherMiniCamera();renderWorkspaceTabs()}
 $('backToCamera').onclick=backToCamera;
 function releaseUrl(){if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null}}
 function addPdfControls(){
- const bar=$('presentToolbar');bar.querySelectorAll('[data-pdf-control]').forEach(x=>x.remove());
+ const bar=$('presentToolbar');bar.classList.add('pdf-mode');bar.querySelectorAll('[data-pdf-control]').forEach(x=>x.remove());
  const controls=[['‹','pdfPrev','Previous page'],['›','pdfNext','Next page'],['−','pdfZoomOut','Zoom out'],['+','pdfZoomIn','Zoom in'],['Fit','pdfFit','Fit page'],['Rotate','pdfRotate','Rotate page'],['Thumbnails','pdfThumbs','Toggle thumbnails'],['Search','pdfSearch','Search text'],['Export','pdfExport','Export annotated page']];
  controls.forEach(([label,id,title])=>{const b=document.createElement('button');b.textContent=label;b.id=id;b.title=title;b.dataset.pdfControl='1';bar.insertBefore(b,$('backToCamera'))});
  const info=document.createElement('span');info.id='pdfPageInfo';info.className='page-label';info.dataset.pdfControl='1';bar.insertBefore(info,$('backToCamera'));
@@ -339,24 +1407,94 @@ function addPdfControls(){
 }
 let pdfRotation=0;
 async function openPdf(file){if(!window.pdfjsLib){toast('PDF viewer library did not load. Check internet access and refresh.');return}saveWorkspaceState();activeObjectUrl=URL.createObjectURL(file);pdfFile=file;pdfPage=1;pdfScale=1;pdfRotation=0;pdfAnnotations={};pdfHistory=[];pdfRedo=[];try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdfDoc=await pdfjsLib.getDocument(activeObjectUrl).promise;openPresentation(file.name,'pdf');addPdfControls();addPdfAnnotationTools();$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div class="pdf-thumbs" style="display:flex;gap:8px;overflow:auto;width:100%"></div>';await renderPdfPage(1);await buildPdfThumbs();saveWorkspaceState();toast('PDF opened. Page navigation and annotation tools are ready.')}catch(e){console.error(e);toast('Could not open this PDF: '+e.message)}}
-async function renderPdfPage(n){if(!pdfDoc)return;pdfPage=n;const page=await pdfDoc.getPage(n),vp=page.getViewport({scale:pdfScale,rotation:pdfRotation});const wrap=$('presentContent');wrap.replaceChildren();wrap.style.display='block';wrap.style.position='relative';const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain;background:white';const ctx=c.getContext('2d');await page.render({canvasContext:ctx,viewport:vp}).promise;const layer=document.createElement('canvas');layer.className='annotation-layer';layer.width=vp.width;layer.height=vp.height;layer.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;pointer-events:auto;touch-action:none';wrap.append(c,layer);drawBoardObjectsTo(layer,pdfAnnotations[pdfPage]||[]);bindDrawing(layer,()=>pdfAnnotations[pdfPage]||(pdfAnnotations[pdfPage]=[]),arr=>{pdfAnnotations[pdfPage]=arr;savePdfState()});$('pdfPageInfo').textContent=`${n} / ${pdfDoc.numPages}`;document.querySelectorAll('.pdf-thumb').forEach(x=>x.classList.toggle('active',Number(x.dataset.page)===n));}
+async function renderPdfPage(n){if(!pdfDoc)return;pdfPage=n;const page=await pdfDoc.getPage(n),vp=page.getViewport({scale:pdfScale,rotation:pdfRotation});const wrap=$('presentContent');showWorkspaceNode();wrap.style.display='block';wrap.style.position='relative';const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain;background:white';const ctx=c.getContext('2d');await page.render({canvasContext:ctx,viewport:vp}).promise;const layer=document.createElement('canvas');layer.className='annotation-layer';layer.width=vp.width;layer.height=vp.height;layer.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;pointer-events:auto;touch-action:none';wrap.append(c,layer);drawBoardObjectsTo(layer,pdfAnnotations[pdfPage]||[]);bindDrawing(layer,()=>pdfAnnotations[pdfPage]||(pdfAnnotations[pdfPage]=[]),arr=>{pdfAnnotations[pdfPage]=arr;savePdfState()});$('pdfPageInfo').textContent=`${n} / ${pdfDoc.numPages}`;document.querySelectorAll('.pdf-thumb').forEach(x=>x.classList.toggle('active',Number(x.dataset.page)===n));}
 async function buildPdfThumbs(){const host=document.querySelector('.pdf-thumbs');host.replaceChildren();for(let n=1;n<=pdfDoc.numPages;n++){const b=document.createElement('button');b.className='slide-thumb pdf-thumb';b.dataset.page=n;b.textContent='Page '+n;b.onclick=()=>renderPdfPage(n);host.append(b)}}
 function savePdfState(){try{localStorage.setItem('neolearner_pdf_'+($('teacherStudio').dataset.sessionId||'local')+'_'+(pdfFile?.name||'doc'),JSON.stringify(pdfAnnotations))}catch(e){}}
 async function searchPdf(){if(!pdfDoc)return;const q=prompt('Search text in this PDF:');if(!q)return;let found=[];for(let n=1;n<=pdfDoc.numPages;n++){const p=await pdfDoc.getPage(n),t=await p.getTextContent();if(t.items.some(x=>x.str.toLowerCase().includes(q.toLowerCase())))found.push(n)}if(found.length){renderPdfPage(found[0]);toast('Found on page(s): '+found.join(', '))}else toast('No matching text found.')}
 function exportPdfPage(){const c=$('presentContent').querySelector('canvas.annotation-layer');if(!c){toast('No annotation layer available.');return}const base=$('presentContent').querySelector('canvas:not(.annotation-layer)');const out=document.createElement('canvas');out.width=base.width;out.height=base.height;const x=out.getContext('2d');x.drawImage(base,0,0);x.drawImage(c,0,0);const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download=`annotated-page-${pdfPage}.png`;a.click();toast('Annotated page exported as PNG.')}
-function createBoard(){saveWorkspaceState();const storageKey='neolearner_board_'+($('teacherStudio').dataset.sessionId||'local');try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');boardPages=Array.isArray(saved)&&saved.length?saved:[[]]}catch(e){boardPages=[[]]}boardIndex=0;boardZoom=1;openPresentation('Digital Whiteboard','whiteboard');$('slideStrip').classList.remove('hidden');$('slideStrip').innerHTML='<div id="boardPages" style="display:flex;gap:7px;align-items:center"></div>';buildBoardTools();renderBoard();toast('Interactive whiteboard ready.')}
-function buildBoardTools(){const bar=$('presentToolbar');bar.querySelectorAll('[data-board-control]').forEach(x=>x.remove());const tools=[['Select','select'],['Pen','pen'],['Pencil','pencil'],['Highlight','highlighter'],['Eraser','eraser'],['Laser','laser'],['Text','text'],['Sticky','sticky'],['Line','line'],['Arrow','arrow'],['Rect','rect'],['Circle','circle'],['Triangle','triangle'],['Grid','grid'],['Undo','undo'],['Redo','redo'],['−','zoomout'],['+','zoomin'],['Add page','addpage'],['Delete page','delpage'],['Duplicate','duplicate'],['Grid','grid'],['Clear page','clearpage'],['Fit','fit'],['Save','save'],['PNG','png'],['PDF','boardpdf']];tools.forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;b.dataset.boardControl=act;b.onclick=()=>boardAction(act);bar.insertBefore(b,$('backToCamera'))});const color=document.createElement('input');color.type='color';color.value=ink;color.title='Ink colour';color.dataset.boardControl='color';color.oninput=()=>ink=color.value;bar.insertBefore(color,$('backToCamera'));const size=document.createElement('input');size.type='range';size.min=1;size.max=24;size.value=width;size.title='Stroke thickness';size.style.width='75px';size.dataset.boardControl='size';size.oninput=()=>width=Number(size.value);bar.insertBefore(size,$('backToCamera'));const opacityInput=document.createElement('input');opacityInput.type='range';opacityInput.min=.1;opacityInput.max=1;opacityInput.step=.1;opacityInput.value=opacity;opacityInput.title='Opacity';opacityInput.style.width='55px';opacityInput.dataset.boardControl='opacity';opacityInput.oninput=()=>opacity=Number(opacityInput.value);bar.insertBefore(opacityInput,$('backToCamera'))}
-function renderBoard(){const wrap=$('presentContent');wrap.replaceChildren();wrap.style.display='grid';wrap.style.placeItems='center';const c=document.createElement('canvas');c.width=1600;c.height=900;c.style.cssText=`width:${100*boardZoom}%;height:${100*boardZoom}%;max-width:none;max-height:none;background:white;touch-action:none;box-shadow:0 2px 14px #20143a18`;wrap.style.overflow='auto';wrap.append(c);drawBoardObjects(c);bindDrawing(c,()=>boardPages[boardIndex],arr=>{boardPages[boardIndex]=arr;persistBoard()});const pages=$('boardPages');pages.replaceChildren();boardPages.forEach((_,i)=>{const b=document.createElement('button');b.className='slide-thumb'+(i===boardIndex?' active':'');b.textContent='Board '+(i+1);b.onclick=()=>{boardIndex=i;renderBoard()};pages.append(b)})}
-function drawBoardObjects(c){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(gridEnabled){x.strokeStyle='#ece8f4';x.lineWidth=1;for(let i=0;i<c.width;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,c.height);x.stroke()}for(let i=0;i<c.height;i+=50){x.beginPath();x.moveTo(0,i);x.lineTo(c.width,i);x.stroke()}}boardPages[boardIndex].forEach(o=>paintObject(x,o))}
-let gridEnabled=false;
 function paintObject(x,o){x.save();x.globalAlpha=o.opacity??1;x.strokeStyle=o.color||ink;x.fillStyle=o.fill||'transparent';x.lineWidth=o.width||3;x.lineCap='round';x.lineJoin='round';if(o.type==='path'){x.beginPath();o.points.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));if(o.tool==='highlighter'){x.globalAlpha=.25;x.lineWidth=(o.width||3)*5}x.stroke()}else if(o.type==='line'||o.type==='arrow'){x.beginPath();x.moveTo(o.x,o.y);x.lineTo(o.x2,o.y2);x.stroke();if(o.type==='arrow'){const a=Math.atan2(o.y2-o.y,o.x2-o.x);x.beginPath();x.moveTo(o.x2,o.y2);x.lineTo(o.x2-18*Math.cos(a-.45),o.y2-18*Math.sin(a-.45));x.moveTo(o.x2,o.y2);x.lineTo(o.x2-18*Math.cos(a+.45),o.y2-18*Math.sin(a+.45));x.stroke()}}else if(o.type==='rect'){x.strokeRect(o.x,o.y,o.x2-o.x,o.y2-o.y)}else if(o.type==='circle'){x.beginPath();x.ellipse((o.x+o.x2)/2,(o.y+o.y2)/2,Math.abs(o.x2-o.x)/2,Math.abs(o.y2-o.y)/2,0,0,Math.PI*2);x.stroke()}else if(o.type==='triangle'){x.beginPath();x.moveTo((o.x+o.x2)/2,o.y);x.lineTo(o.x2,o.y2);x.lineTo(o.x,o.y2);x.closePath();x.stroke()}else if(o.type==='text'||o.type==='sticky'){x.font='28px Arial';if(o.type==='sticky'){x.fillStyle='#fff4b8';x.fillRect(o.x,o.y,230,130)}x.fillStyle=o.color||'#211a35';(o.text||'Text').split('\n').forEach((line,i)=>x.fillText(line,o.x+8,o.y+32+i*32))}x.restore()}
-function bindDrawing(c,getItems,setItems,onSave= persistBoard){const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};c.onpointerdown=e=>{if(tool==='select')return;if(tool==='text'||tool==='sticky'){const p=point(e),t=prompt(tool==='sticky'?'Sticky note text':'Text to add:');if(t){getItems().push({type:tool,x:p.x,y:p.y,text:t,color:ink,opacity,width});setItems(getItems());redraw()}return}drawing=true;startPoint=point(e);currentObject={type:['pen','pencil','highlighter','eraser','laser'].includes(tool)?'path':tool,x:startPoint.x,y:startPoint.y,x2:startPoint.x,y2:startPoint.y,points:[startPoint],tool,color:tool==='eraser'?'#ffffff':ink,width:tool==='pencil'?Math.max(1,width*.55):width,opacity:tool==='highlighter'?.25:opacity};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drawing)return;const p=point(e);if(currentObject.type==='path')currentObject.points.push(p);else{currentObject.x2=p.x;currentObject.y2=p.y}redraw(true)};const finish=()=>{if(!drawing)return;drawing=false;if(currentObject){getItems().push(currentObject);setItems(getItems());if(tool==='laser'){const item=currentObject;setTimeout(()=>{const a=getItems(),i=a.indexOf(item);if(i>=0){a.splice(i,1);setItems(a);redraw()}},1200)}else onSave()}currentObject=null;redraw()};c.onpointerup=finish;c.onpointercancel=finish;function redraw(preview=false){if(c.isConnected){drawBoardObjects(c);if(preview&&currentObject)paintObject(c.getContext('2d'),currentObject)}}}
-function persistBoard(){try{localStorage.setItem('neolearner_board_'+($('teacherStudio').dataset.sessionId||'local'),JSON.stringify(boardPages))}catch(e){toast('Board is too large for local browser storage.')}}
-function boardAction(a){const items=boardPages[boardIndex];if(a==='clearpage'){if(confirm('Clear all content on this board page?')){boardPages[boardIndex]=[];redoStack=[];persistBoard();renderBoard()}}else if(a==='fit'){boardZoom=1;renderBoard()}else if(a==='undo'){const v=items.pop();if(v)redoStack.push(v);renderBoard()}else if(a==='redo'){const v=redoStack.pop();if(v)items.push(v);renderBoard()}else if(a==='addpage'){boardPages.splice(++boardIndex,0,[]);renderBoard()}else if(a==='delpage'){if(boardPages.length>1){boardPages.splice(boardIndex,1);boardIndex=Math.max(0,boardIndex-1);renderBoard()}}else if(a==='duplicate'){boardPages.splice(boardIndex+1,0,JSON.parse(JSON.stringify(items)));boardIndex++;renderBoard()}else if(a==='zoomout'){boardZoom=Math.max(.5,boardZoom-.1);renderBoard()}else if(a==='zoomin'){boardZoom=Math.min(2,boardZoom+.1);renderBoard()}else if(a==='save'){persistBoard();toast('Board saved in this browser on this device.')}else if(a==='png'){const c=$('presentContent').querySelector('canvas');const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=`neolearner-board-${boardIndex+1}.png`;l.click()}else if(a==='boardpdf'){const c=$('presentContent').querySelector('canvas');if(!window.jspdf){toast('PDF export library unavailable.');return}const {jsPDF}=window.jspdf;const doc=new jsPDF('landscape','px',[1600,900]);boardPages.forEach((page,i)=>{if(i)doc.addPage([1600,900],'landscape');const temp=document.createElement('canvas');temp.width=1600;temp.height=900;drawBoardObjectsTo(temp,page);doc.addImage(temp.toDataURL('image/png'),'PNG',0,0,1600,900)});doc.save('neolearner-whiteboard.pdf')}else if(a==='grid'){gridEnabled=!gridEnabled;renderBoard()}else if(['select','pen','pencil','highlighter','eraser','laser','text','sticky','line','arrow','rect','circle','triangle'].includes(a)){tool=a;toast('Tool selected: '+a)}}
-function drawBoardObjectsTo(c,arr){const x=c.getContext('2d');arr.forEach(o=>paintObject(x,o))}
-function addPdfAnnotationTools(){const bar=$('presentToolbar');bar.querySelectorAll('[data-board-control]').forEach(x=>x.remove());const t=[['Select','select'],['Pen','pen'],['Pencil','pencil'],['Highlight','highlighter'],['Eraser','eraser'],['Text','text'],['Arrow','arrow'],['Line','line'],['Rect','rect'],['Circle','circle'],['Undo','undo'],['Redo','redo'],['Clear page','clearpdf']];t.forEach(([l,a])=>{const b=document.createElement('button');b.textContent=l;b.dataset.boardControl=a;b.onclick=()=>{if(a==='clearpdf'){pdfAnnotations[pdfPage]=[];renderPdfPage(pdfPage)}else if(a==='undo'){pdfRedo.push(pdfAnnotations[pdfPage]?.pop());renderPdfPage(pdfPage)}else if(a==='redo'){const v=pdfRedo.pop();if(v)(pdfAnnotations[pdfPage]||(pdfAnnotations[pdfPage]=[])).push(v);renderPdfPage(pdfPage)}else tool=a};bar.insertBefore(b,$('backToCamera'))})}
-function openFile(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(ext==='pdf'){openPdf(file);return}if(['ppt','pptx'].includes(ext)){saveWorkspaceState();const t=openPresentation(file.name,'ppt');const note=document.createElement('div');note.className='empty-present';note.style.cssText='max-width:560px;padding:28px;line-height:1.7';note.innerHTML='<strong>PowerPoint presentation selected</strong><br>Its own workspace tab is open. Slide-by-slide preview requires the NeoLearner server-side PPT/PPTX-to-PDF conversion service, which is not connected yet. PowerPoint animations, transitions and embedded media are not supported by static PDF conversion.';$('presentContent').replaceChildren(note);$('slideStrip').classList.add('hidden');t.node=note;toast('PowerPoint tab opened. Slide rendering still needs the conversion service.');return}saveWorkspaceState();activeObjectUrl=URL.createObjectURL(file);let node;if(['png','jpg','jpeg','gif','webp'].includes(ext)){node=document.createElement('img');node.src=activeObjectUrl;node.style.cssText='max-width:100%;max-height:100%;object-fit:contain'}else if(['mp4','webm'].includes(ext)){node=document.createElement('video');node.src=activeObjectUrl;node.controls=true;node.autoplay=true;node.style.cssText='max-width:100%;max-height:100%'}else if(['mp3','wav','ogg'].includes(ext)){node=document.createElement('audio');node.src=activeObjectUrl;node.controls=true}else{toast('This file type needs a compatible viewer or screen share.');return}openPresentation(file.name);$('presentContent').replaceChildren(node);$('slideStrip').classList.add('hidden');toast(file.name+' opened.')}
-async function screenShare(){try{saveWorkspaceState();displayStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=displayStream;v.style.cssText='width:100%;height:100%;object-fit:contain;background:#080808;';openPresentation('Screen Share','screen');$('slideStrip').classList.add('hidden');$('presentContent').style.overflow='hidden';$('presentContent').replaceChildren(v);const st=currentWorkspace();if(st){st.node=v;st.stream=displayStream}displayStream.getVideoTracks()[0].onended=()=>{if(st)st.stream=null;toast('Screen sharing stopped.');if(activeWorkspaceId===st?.id)backToCamera()};toast('Screen share preview started.')}catch(e){if(e.name!=='NotAllowedError')toast(e.message)}}
+function bindDrawing(c,getItems,setItems,onSave=()=>{}){const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};c.onpointerdown=e=>{if(tool==='select')return;if(tool==='text'||tool==='sticky'){const p=point(e),t=prompt(tool==='sticky'?'Sticky note text':'Text to add:');if(t){getItems().push({type:tool,x:p.x,y:p.y,text:t,color:ink,opacity,width});setItems(getItems());redraw()}return}drawing=true;startPoint=point(e);currentObject={type:['pen','pencil','highlighter','eraser','laser'].includes(tool)?'path':tool,x:startPoint.x,y:startPoint.y,x2:startPoint.x,y2:startPoint.y,points:[startPoint],tool,color:tool==='eraser'?'#ffffff':ink,width:tool==='pencil'?Math.max(1,width*.55):width,opacity:tool==='highlighter'?.25:opacity};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drawing)return;const p=point(e);if(currentObject.type==='path')currentObject.points.push(p);else{currentObject.x2=p.x;currentObject.y2=p.y}redraw(true)};const finish=()=>{if(!drawing)return;drawing=false;if(currentObject){getItems().push(currentObject);setItems(getItems());if(tool==='laser'){const item=currentObject;setTimeout(()=>{const a=getItems(),i=a.indexOf(item);if(i>=0){a.splice(i,1);setItems(a);redraw()}},1200)}else onSave()}currentObject=null;redraw()};c.onpointerup=finish;c.onpointercancel=finish;function redraw(preview=false){if(c.isConnected){drawBoardObjects(c);if(preview&&currentObject)paintObject(c.getContext('2d'),currentObject)}}}
+function addPdfAnnotationTools(){const bar=$('presentToolbar');bar.querySelectorAll('[data-pdf-annotation-control]').forEach(x=>x.remove());const t=[['Select','select'],['Pen','pen'],['Pencil','pencil'],['Highlight','highlighter'],['Eraser','eraser'],['Text','text'],['Arrow','arrow'],['Line','line'],['Rect','rect'],['Circle','circle'],['Undo','undo'],['Redo','redo'],['Clear page','clearpdf']];t.forEach(([l,a])=>{const b=document.createElement('button');b.textContent=l;b.dataset.pdfAnnotationControl=a;b.onclick=()=>{if(a==='clearpdf'){pdfAnnotations[pdfPage]=[];renderPdfPage(pdfPage)}else if(a==='undo'){pdfRedo.push(pdfAnnotations[pdfPage]?.pop());renderPdfPage(pdfPage)}else if(a==='redo'){const v=pdfRedo.pop();if(v)(pdfAnnotations[pdfPage]||(pdfAnnotations[pdfPage]=[])).push(v);renderPdfPage(pdfPage)}else tool=a};bar.insertBefore(b,$('backToCamera'))})}
+function openFile(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(ext==='pdf'){openPdf(file);return}if(['ppt','pptx'].includes(ext)){saveWorkspaceState();const t=openPresentation(file.name,'ppt');const note=document.createElement('div');note.className='empty-present';note.style.cssText='max-width:560px;padding:28px;line-height:1.7';note.innerHTML='<strong>PowerPoint presentation selected</strong><br>Its own workspace tab is open. Slide-by-slide preview requires the NeoLearner server-side PPT/PPTX-to-PDF conversion service, which is not connected yet. PowerPoint animations, transitions and embedded media are not supported by static PDF conversion.';showWorkspaceNode(note);$('slideStrip').classList.add('hidden');t.node=note;toast('PowerPoint tab opened. Slide rendering still needs the conversion service.');return}saveWorkspaceState();activeObjectUrl=URL.createObjectURL(file);let node;let mediaType='file';if(['png','jpg','jpeg','gif','webp'].includes(ext)){mediaType='image';node=document.createElement('img');node.src=activeObjectUrl;node.alt=file.name;node.style.cssText='width:100%;height:100%;object-fit:contain;object-position:center'}else if(['mp4','webm'].includes(ext)){mediaType='video';node=document.createElement('video');node.src=activeObjectUrl;node.controls=true;node.autoplay=true;node.playsInline=true;node.style.cssText='width:100%;height:100%;object-fit:contain;object-position:center'}else if(['mp3','wav','ogg'].includes(ext)){mediaType='audio';node=document.createElement('audio');node.src=activeObjectUrl;node.controls=true}else{toast('This file type needs a compatible viewer or screen share.');return}openPresentation(file.name,mediaType);showWorkspaceNode(node);$('presentContent').style.display='flex';$('presentContent').style.alignItems='center';$('presentContent').style.justifyContent='center';$('presentContent').style.overflow='hidden';$('slideStrip').classList.add('hidden');toast(file.name+' opened.')}
+function updateScreenShareButton(active){const b=$('screenShareButton');b.classList.toggle('sharing',!!active);b.classList.toggle('active',!!active);b.querySelector('span:last-child').textContent=active?'Stop Sharing':'Screen Share';}
+async function stopScreenShare(){const t=workspaceTabs.find(x=>x.type==='screen');if(displayStream){displayStream.getTracks().forEach(x=>x.stop());displayStream=null}if(t){t.stream=null;const i=workspaceTabs.indexOf(t);if(i>=0)workspaceTabs.splice(i,1);if(activeWorkspaceId===t.id)activeWorkspaceId='camera-home'}updateScreenShareButton(false);if(activeWorkspaceId==='camera-home'){backToCamera()}else{renderWorkspaceTabs();if(currentWorkspace())activateWorkspace(currentWorkspace().id)}}
+async function screenShare(){
+ if(displayStream?.active){stopScreenShare();toast('Screen sharing stopped. You can start another share now.');return}
+ try{
+  saveWorkspaceState();
+  displayStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+  const v=document.createElement('video');
+  v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=displayStream;
+  v.className='screen-share-preview';
+  v.style.cssText='width:100%;height:100%;object-fit:contain;background:#101817;';
+  openPresentation('Screen Share','screen');
+  $('slideStrip').classList.add('hidden');
+  $('presentContent').style.overflow='hidden';
+  showWorkspaceNode(v);
+  const st=currentWorkspace();
+  if(st){st.node=v;st.stream=displayStream}
+  updateScreenShareButton(true);
+  displayStream.getVideoTracks()[0].onended=()=>{
+   if(st)st.stream=null;
+   displayStream=null;updateScreenShareButton(false);
+   if(activeWorkspaceId===st?.id)stopScreenShare();
+   syncFullscreenSharePreview();
+   toast('Screen sharing stopped.');
+  };
+  syncFullscreenSharePreview();
+  toast('Screen share preview started.');
+ }catch(e){
+  if(e.name!=='NotAllowedError')toast(e.message);
+ }
+}
+function notifyGeoGebraResize(){
+ const sendResize=()=>{
+  workspaceTabs.filter(t=>t.type==='geogebra'&&t.geogebraFrame).forEach(t=>{
+   try{
+    const rect=t.geogebraFrame.getBoundingClientRect();
+    const width=Math.round(rect.width),height=Math.round(rect.height);
+    if(width<2||height<2)return; // hidden tabs are resized on activation
+    const targetOrigin=new URL(t.geogebraFrame.src,window.location.href).origin;
+    t.geogebraFrame.contentWindow?.postMessage({
+     type:'neolearner:geogebra-resize',width,height
+    },targetOrigin);
+   }catch(_){}
+  });
+ };
+ // Let the browser finish normal/fullscreen layout before measuring the iframe.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(sendResize)));
+ window.setTimeout(sendResize,120);
+ window.setTimeout(sendResize,320);
+}
+
+function refreshWorkspaceLayout(){
+ const workspace=$('workspace');
+ if(!workspace)return;
+ workspace.getBoundingClientRect();
+ window.dispatchEvent(new Event('resize'));
+ notifyGeoGebraResize();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  workspace.getBoundingClientRect();
+  notifyGeoGebraResize();
+ }));
+ window.setTimeout(notifyGeoGebraResize,180);
+ window.setTimeout(notifyGeoGebraResize,420);
+}
+
+function syncFullscreenSharePreview(){
+ const workspace=$('workspace');
+ const isWorkspaceFullscreen=document.fullscreenElement===workspace||
+  document.webkitFullscreenElement===workspace;
+ document.body.classList.remove('screen-share-fullscreen');
+ const button=$('fullscreenButton');
+ if(button){
+  button.textContent=isWorkspaceFullscreen?'⤢':'⛶';
+  button.title=isWorkspaceFullscreen?'Exit fullscreen':'Fullscreen';
+  button.setAttribute('aria-label',button.title);
+  button.setAttribute('aria-pressed',String(isWorkspaceFullscreen));
+ }
+ refreshWorkspaceLayout();
+}
 
 /* Floating teacher camera: drag anywhere inside the workspace.
    The resize corner remains available for native resizing. */
@@ -407,11 +1545,11 @@ function enableTeacherMiniDrag(){
 }
 
 function closeMenu(){$('moreMenu').classList.remove('open');$('moreButton').setAttribute('aria-expanded','false')}
-$('addWorkspaceButton').onclick=()=>{$('addWorkspaceMenu').classList.toggle('open')};document.addEventListener('click',e=>{if(!e.target.closest('#addWorkspaceButton')&&!e.target.closest('#addWorkspaceMenu'))$('addWorkspaceMenu').classList.remove('open')});document.querySelectorAll('[data-workspace-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.workspaceAction;$('addWorkspaceMenu').classList.remove('open');if(a==='whiteboard')createBoard();else if(a==='upload')$('fileInput').click();else if(a==='screen')screenShare()});
-document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{closeMenu();if(b.dataset.action==='upload')$('fileInput').click();if(b.dataset.action==='whiteboard')createBoard();if(b.dataset.action==='screen')screenShare();if(b.dataset.action==='background')backgroundOptions()});
+$('addWorkspaceButton').onclick=()=>{$('addWorkspaceMenu').classList.toggle('open')};document.addEventListener('click',e=>{if(!e.target.closest('#addWorkspaceButton')&&!e.target.closest('#addWorkspaceMenu'))$('addWorkspaceMenu').classList.remove('open')});document.querySelectorAll('[data-workspace-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.workspaceAction;$('addWorkspaceMenu').classList.remove('open');if(a==='upload')$('fileInput').click();else if(a==='screen')screenShare()});
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{closeMenu();if(b.dataset.action==='upload')$('fileInput').click();if(b.dataset.action==='screen')screenShare();if(b.dataset.action==='background')backgroundOptions()});
 function backgroundOptions(){
  $('modalTitle').textContent='Camera background';
- $('modalText').textContent='Choose a background effect for your teaching camera.';
+ $('modalText').textContent='Camera background options are shown here. Background blur and image replacement will be activated when the video background processor is connected.';
  const actions=$('modalBackdrop').querySelector('.modal-actions');
  actions.innerHTML='<button id="backgroundClose">Close</button>';
  const previous=$('backgroundChoices');if(previous)previous.remove();
@@ -432,27 +1570,142 @@ $('backgroundImageInput').onchange=e=>{
  e.target.value='';
 };
 $('moreButton').onclick=()=>{const o=$('moreMenu').classList.toggle('open');$('moreButton').setAttribute('aria-expanded',String(o))};document.addEventListener('click',e=>{if(!e.target.closest('.more-wrap'))closeMenu()});
+
+/*
+ * GeoGebra integration: load the locally hosted Docker application.
+ * The URL is configurable through the Django template context variable
+ * `geogebra_workspace_url`. For local development it defaults to port 8085.
+ * In production, set it to the HTTPS reverse-proxy URL for the GeoGebra service.
+ * Verify GeoGebra licensing before commercial deployment or redistribution.
+ */
+let geogebraSequence=0;
+
+function getGeoGebraUrl(){
+ const configured=$('teacherStudio')?.dataset.geogebraUrl;
+ return (configured||'http://127.0.0.1:8085/').trim();
+}
+
+function openGeoGebra(){
+ // Every click creates a separate GeoGebra tab. Existing iframe nodes remain
+ // attached to presentContent while hidden, preserving each construction.
+ const number=++geogebraSequence;
+ const title='GeoGebra '+number;
+ const t=createWorkspace(title,'geogebra');
+ const host=$('presentContent');
+ $('slideStrip').classList.add('hidden');
+ host.style.display='block';
+ host.style.position='relative';
+ host.style.padding='0';
+ host.style.overflow='hidden';
+
+ const root=document.createElement('div');
+ root.className='geogebra-workspace';
+ root.id='neolearner-geogebra-workspace-'+number;
+
+ const frame=document.createElement('iframe');
+ frame.className='geogebra-frame';
+ frame.title=title+' mathematics workspace';
+ frame.src=getGeoGebraUrl();
+ frame.loading='eager';
+ frame.allow='fullscreen; clipboard-read; clipboard-write';
+ frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+
+ const status=document.createElement('div');
+ status.className='geogebra-status';
+ status.setAttribute('role','status');
+ status.setAttribute('aria-live','polite');
+ status.textContent='Connecting to the locally hosted GeoGebra workspace…';
+
+ frame.addEventListener('load',()=>{
+  status.hidden=true;
+  t.geogebraReady=true;
+  notifyGeoGebraResize();
+  if(activeWorkspaceId===t.id)toast(title+' is ready.');
+ },{once:true});
+ frame.addEventListener('error',()=>{
+  status.textContent='Could not connect to GeoGebra. Check that the neolearn-geogebra Docker container is running and that the configured URL is correct.';
+ },{once:true});
+
+ root.append(frame,status);
+ t.node=root;
+ t.geogebraReady=false;
+ t.geogebraFrame=frame;
+ showWorkspaceNode(root,root);
+
+ if('ResizeObserver' in window){
+  t.geogebraResizeObserver=new ResizeObserver(()=>notifyGeoGebraResize());
+  t.geogebraResizeObserver.observe(host);
+  t.geogebraResizeObserver.observe(root);
+ }
+ notifyGeoGebraResize();
+ window.setTimeout(()=>{
+  if(!t.geogebraReady&&status.isConnected){
+   status.textContent='GeoGebra is taking longer than expected. Check Docker Desktop and open '+getGeoGebraUrl()+' in another browser tab to test the service.';
+  }
+ },12000);
+}
+
+/* One central workspace for teaching applications. Local Docker URLs are for this PC only. */
+const TEACHING_APPS={
+ excalidraw:{title:'Excalidraw',url:'http://127.0.0.1:8086/',group:'local'},
+ drawora:{title:'Drawora',url:'https://drawora.online/artboard',group:'external'},
+ 'svg-edit':{title:'SVG-Edit',url:'http://127.0.0.1:8087/',group:'local'},
+ pdf:{title:'Kiwi PDF',url:'https://kiwipdf.org/app/',group:'external'},
+ document:{title:'ONLYOFFICE Document Server',url:'http://127.0.0.1:8088/',group:'local'},
+ presentation:{title:'ONLYOFFICE Presentation',url:'http://127.0.0.1:8088/',group:'local'},
+ spreadsheet:{title:'ONLYOFFICE Spreadsheet',url:'http://127.0.0.1:8088/',group:'local'},
+ figma:{title:'Figma',url:'https://www.figma.com/',group:'external'},
+ youtube:{title:'YouTube',url:'https://www.youtube.com/',group:'external'},
+ chatgpt:{title:'ChatGPT',url:'https://chatgpt.com/',group:'external'},
+ gemini:{title:'Gemini',url:'https://gemini.google.com/',group:'external'},
+ 'google-search':{title:'Google Search',url:'https://www.google.com/search?igu=1',group:'external'},
+ browser:{title:'Web Browser',url:'https://www.google.com/search?igu=1',group:'external'}
+};
+function openTeachingApp(appKey){
+ const app=TEACHING_APPS[appKey];
+ if(!app){toast('This application is not configured yet.');return;}
+ const t=createWorkspace(app.title,'app-frame');
+ const root=document.createElement('section');root.className='app-iframe-workspace';
+ const frame=document.createElement('iframe');
+ frame.title=app.title;
+ frame.src=app.url;
+ frame.loading='eager';
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.allow='camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture; autoplay; encrypted-media';
+ frame.allowFullscreen=true;
+ frame.addEventListener('load',()=>{t.frameLoaded=true;},{once:true});
+ root.append(frame);t.node=root;t.appKey=appKey;t.appUrl=app.url;t.iframe=frame;
+ showWorkspaceNode(root);
+ $('presentContent').style.display='block';$('presentContent').style.position='relative';
+ $('presentContent').style.padding='0';$('presentContent').style.overflow='hidden';
+ $('slideStrip').classList.add('hidden');
+ $('presentTitle').textContent=app.title;
+ $('stageHint').textContent='Application workspace';
+ toast(app.title+' opened in its NeoLearner workspace tab.');
+}
+
+document.querySelectorAll('[data-app-launch]').forEach(button=>button.addEventListener('click',()=>{
+ const app=button.dataset.appLaunch;
+ if(app==='geogebra'){openGeoGebra();return;}
+ if(app==='my-files'){$('fileInput').click();return;}
+ if(TEACHING_APPS[app]){openTeachingApp(app);return;}
+ toast('This application is not configured yet.');
+}));
 $('fileInput').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 
-let chatDrawerOpen=false;
-function setChatDrawer(open){
- chatDrawerOpen=!!open;
- const main=$('mainLayout'),right=main.querySelector('.right-col');
- main.classList.toggle('chat-hidden',!chatDrawerOpen);
- right.classList.toggle('hidden',!chatDrawerOpen);
- $('chatToggleButton').classList.toggle('active',chatDrawerOpen);
- $('chatToggleButton').setAttribute('aria-pressed',String(chatDrawerOpen));
- if(chatDrawerOpen){
-  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='chat'));
-  $('participantsPanel').classList.add('hidden');
-  $('chatPanel').classList.add('active');
- }else{
-  $('participantsPanel').classList.remove('hidden');
-  $('chatPanel').classList.remove('active');
-  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='participants'));
- }
+let sidePanelOpen=true,sidePanelTab='participants';
+function setSidePanel(open,tab=sidePanelTab){
+ sidePanelOpen=!!open;if(tab)sidePanelTab=tab;
+ const main=$('mainLayout');main.classList.toggle('chat-hidden',!sidePanelOpen);
+ $('chatToggleButton').classList.toggle('active',sidePanelOpen&&sidePanelTab==='chat');
+ $('chatToggleButton').setAttribute('aria-pressed',String(sidePanelOpen&&sidePanelTab==='chat'));
+ $('participantsPanel').classList.toggle('hidden',sidePanelTab==='chat');
+ $('chatPanel').classList.toggle('active',sidePanelTab==='chat');
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===sidePanelTab));
 }
-$('chatToggleButton').onclick=()=>setChatDrawer(!chatDrawerOpen);
+$('chatToggleButton').onclick=()=>{if(!sidePanelOpen)setSidePanel(true,'chat');else if(sidePanelTab==='chat')setSidePanel(false,'chat');else setSidePanel(true,'chat')};
+$('closeSidePanel').onclick=()=>setSidePanel(false);
 $('bottomToggle').onclick=()=>{
  const collapsed=$('bottomBar').classList.toggle('collapsed');
  $('bottomToggle').textContent=collapsed?'⌃':'⌄';
@@ -462,21 +1715,51 @@ $('bottomToggle').onclick=()=>{
 };
 
 $('screenShareButton').onclick=screenShare;$('micButton').onclick=()=>toggleTrack('audio');$('cameraButton').onclick=()=>toggleTrack('video');
-$('fullscreenButton').onclick=()=>document.fullscreenElement?document.exitFullscreen?.():$('workspace').requestFullscreen?.();
-$('settingsButton').onclick=()=>modal('Studio settings','Camera and microphone permissions are controlled by your browser. LiveKit publishing and recording are not connected in this preview.','Close');
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
- $('participantsPanel').classList.toggle('hidden',b.dataset.tab!=='participants');
- $('chatPanel').classList.toggle('active',b.dataset.tab==='chat');
- if(b.dataset.tab==='chat'){chatDrawerOpen=true;$('mainLayout').classList.remove('chat-hidden');$('mainLayout').querySelector('.right-col').classList.remove('hidden');$('chatToggleButton').classList.add('active');$('chatToggleButton').setAttribute('aria-pressed','true')}
- else{$('chatToggleButton').classList.remove('active');$('chatToggleButton').setAttribute('aria-pressed','false')}
-});
+$('fullscreenButton').onclick=async()=>{
+ const workspace=$('workspace');
+ try{
+  const fullscreenElement=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fullscreenElement===workspace){
+   if(document.exitFullscreen)await document.exitFullscreen();
+   else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }else if(!fullscreenElement){
+   if(workspace.requestFullscreen)await workspace.requestFullscreen();
+   else if(workspace.webkitRequestFullscreen)workspace.webkitRequestFullscreen();
+   else throw new Error('Fullscreen API is not supported');
+  }else{
+   toast('Exit the current fullscreen view before expanding the teaching workspace.');
+   return;
+  }
+  refreshWorkspaceLayout();
+ }catch(e){
+  toast('Fullscreen is unavailable in this browser window.');
+ }
+};
+document.addEventListener('fullscreenchange',syncFullscreenSharePreview);
+document.addEventListener('webkitfullscreenchange',syncFullscreenSharePreview);
+window.addEventListener('resize',notifyGeoGebraResize,{passive:true});
+window.addEventListener('orientationchange',notifyGeoGebraResize,{passive:true});
+$('settingsButton').onclick=openAppearanceSettings;
+function openAppearanceSettings(){
+ $('modalTitle').textContent='Studio appearance';
+ $('modalText').textContent='Choose the classroom appearance. This changes the teacher studio interface only.';
+ const actions=$('modalBackdrop').querySelector('.modal-actions');$('modalCancel').textContent='Close';$('modalConfirm').style.display='none';
+ const old=$('appearanceChoices');if(old)old.remove();
+ const choices=document.createElement('div');choices.id='appearanceChoices';choices.className='appearance-grid';
+ const dark=document.body.classList.contains('theme-dark');
+ choices.innerHTML='<button class="appearance-choice" type="button" data-theme-choice="light" aria-pressed="'+(!dark)+'"><div class="appearance-swatch" style="background:linear-gradient(90deg,#fff 50%,#e7fbf7 50%)"></div><strong>Light · Aqua</strong>Clean white with aqua accents</button><button class="appearance-choice" type="button" data-theme-choice="dark" aria-pressed="'+dark+'"><div class="appearance-swatch" style="background:linear-gradient(90deg,#031116 50%,#00bda9 50%)"></div><strong>Dark · Aqua</strong>Deep charcoal with aqua accents</button>';
+ $('modalText').after(choices);$('modalBackdrop').classList.add('open');
+ $('modalCancel').onclick=()=>{$('modalBackdrop').classList.remove('open');choices.remove();$('modalConfirm').style.display=''};
+ choices.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{document.body.classList.toggle('theme-dark',b.dataset.themeChoice==='dark');choices.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('neolearner-studio-theme',b.dataset.themeChoice)}catch(e){}});
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setSidePanel(true,b.dataset.tab));
 $('participantSearch').oninput=e=>document.querySelectorAll('#participantList .participant').forEach(p=>p.classList.toggle('hidden',!p.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
 $('chatForm').onsubmit=e=>{e.preventDefault();toast('Chat messaging service is not connected yet.')};
 $('leaveButton').onclick=()=>modal('Leave classroom?','This closes the local preview only. The session leave API is not connected.','Leave',()=>{localStream?.getTracks().forEach(t=>t.stop());displayStream?.getTracks().forEach(t=>t.stop());clearInterval(timer)});
 $('endButton').onclick=()=>modal('End live session?','The backend end-session action is not connected in this UI preview. No session status will be changed.','Close');
 window.addEventListener('beforeunload',()=>{localStream?.getTracks().forEach(t=>t.stop());displayStream?.getTracks().forEach(t=>t.stop());releaseUrl()});
-startCamera();
+try{document.body.classList.toggle('theme-dark',localStorage.getItem('neolearner-studio-theme')==='dark')}catch(e){}
+renderWorkspaceTabs();enableTeacherMiniDrag();startCamera();
 })();
 </script>
 </body>

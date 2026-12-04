@@ -1,6 +1,6 @@
 from decimal import Decimal, InvalidOperation
 from datetime import datetime
-
+import uuid
 from students.models import StudentProfile
 
 from django.core.exceptions import ValidationError
@@ -35,6 +35,7 @@ from .models import (
     BatchImage,
     BatchDemo,
     SubjectDemo,
+    BatchChangeLog,
     Coupon,
     CouponUsage,
     CouponBatchRule,
@@ -45,7 +46,41 @@ from .models import (
 # BATCH HELPERS
 # =========================================================
 
+def _get_batch_audit_value(value):
+    """
+    Convert a Batch field value into a safe text value
+    for BatchChangeLog.
+    """
+    if value is None:
+        return ""
 
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+
+    return str(value)
+
+
+def _get_batch_audit_fields():
+    """
+    Return Batch fields that should be included in the timeline.
+
+    Exclude primary keys, automatic timestamps and featured.
+    """
+    excluded_fields = {
+        "id",
+        "created_at",
+        "updated_at",
+        "featured",
+    }
+
+    return [
+        field
+        for field in Batch._meta.concrete_fields
+        if not field.primary_key
+        and field.name not in excluded_fields
+    ]
+    
+    
 # FINAL PRICE CALCULATOR
 def calculate_final_price(batch):
     """
@@ -167,33 +202,65 @@ def get_batch_marketplace_status(batch):
     }
 
 
-def create_batch(cleaned_data):
-    """
-    Create a Batch and its Create-form related records.
 
-    The validator returns normal Batch model fields together with
-    three helper-only values:
-        key_features
-        _additional_images
-        _batch_demo
-
-    Those helper-only values must not be passed to Batch(**kwargs).
-    They are saved to their own related models after the Batch exists.
+def create_batch(cleaned_data, changed_by=None):
     """
+    Create a Batch and its related records.
+
+    Record the initial meaningful Batch field values as one
+    grouped timeline event.
+    """
+
     data = dict(cleaned_data)
 
-    # Separate related-model payloads from actual Batch model fields.
+    # Separate related-model payloads from actual Batch fields.
     key_features = data.pop("key_features", [])
     additional_images = data.pop("_additional_images", [])
     demo_data = data.pop("_batch_demo", None)
 
     with transaction.atomic():
+
         batch = Batch(**data)
         batch.full_clean()
         batch.save()
 
-        # Save the key features in their submitted order.
-        for order, feature_text in enumerate(key_features or [], start=1):
+        # One UUID identifies this complete creation operation.
+        event_id = uuid.uuid4()
+
+        # -------------------------------------------------
+        # RECORD INITIAL BATCH CREATION VALUES
+        # -------------------------------------------------
+        creation_logs = []
+
+        for field in _get_batch_audit_fields():
+            value = field.value_from_object(batch)
+
+            # Hide empty/default values in the creation timeline.
+            if value is None or value == "" or value is False:
+                continue
+
+            creation_logs.append(
+                BatchChangeLog(
+                    batch=batch,
+                    event_id=event_id,
+                    action=BatchChangeLog.Action.CREATED,
+                    field_name=field.name,
+                    old_value="",
+                    new_value=_get_batch_audit_value(value),
+                    changed_by=changed_by,
+                )
+            )
+
+        if creation_logs:
+            BatchChangeLog.objects.bulk_create(creation_logs)
+
+        # -------------------------------------------------
+        # SAVE KEY FEATURES
+        # -------------------------------------------------
+        for order, feature_text in enumerate(
+            key_features or [],
+            start=1,
+        ):
             feature = BatchFeature(
                 batch=batch,
                 feature_text=feature_text,
@@ -202,8 +269,13 @@ def create_batch(cleaned_data):
             feature.full_clean()
             feature.save()
 
-        # Save the additional gallery images in their submitted order.
-        for order, image_file in enumerate(additional_images or [], start=1):
+        # -------------------------------------------------
+        # SAVE ADDITIONAL GALLERY IMAGES
+        # -------------------------------------------------
+        for order, image_file in enumerate(
+            additional_images or [],
+            start=1,
+        ):
             gallery_image = BatchImage(
                 batch=batch,
                 image=image_file,
@@ -212,8 +284,9 @@ def create_batch(cleaned_data):
             gallery_image.full_clean()
             gallery_image.save()
 
-        # A draft may have no demo. When a demo payload exists, save
-        # exactly one BatchDemo record for this Batch.
+        # -------------------------------------------------
+        # SAVE BATCH DEMO
+        # -------------------------------------------------
         if demo_data:
             demo = BatchDemo(
                 batch=batch,
@@ -227,7 +300,6 @@ def create_batch(cleaned_data):
             demo.save()
 
     return batch
-
 
 def _save_demo_record(demo_model, relation_field, related_object, demo_data):
     """Create or update one demo record without deleting its media asset."""
@@ -244,28 +316,29 @@ def _save_demo_record(demo_model, relation_field, related_object, demo_data):
     return demo
 
 
-def update_batch(batch, cleaned_data):
-    """Update a Batch and its selected demo mode atomically.
 
-    Only actual Batch model fields are assigned. Related demo records are
-    handled separately. This function intentionally does not modify purchase
-    records, student access, course dates, or the automatic Archive process.
-
-    An Archived batch can be republished by passing the new publication
-    fields (publish_type, publish_datetime and admission_close_datetime) in
-    cleaned_data. The validator/view remains responsible for validating those
-    submitted values before this helper is called.
+def update_batch(batch, cleaned_data, changed_by=None):
     """
+    Update a Batch and its selected demo mode atomically.
+
+    Record only actual changes to Batch model fields.
+    All changes from one save share a single timeline event ID.
+    Existing demo handling and other batch behavior are preserved.
+    """
+
     data = dict(cleaned_data)
+
     demo_mode = data.pop("demo_mode", None)
     batch_demo_data = data.pop("_batch_demo", None)
     subject_demo_data = data.pop("_subject_demos", None)
 
-    # Remove legacy/helper-only values that are not Batch model fields.
+    # Remove helper-only values that are not Batch model fields.
     data.pop("batch_demo_video", None)
     data.pop("batch_demo_url", None)
     data.pop("key_features", None)
     data.pop("_additional_images", None)
+
+    audit_fields = _get_batch_audit_fields()
 
     model_field_names = {
         field.name
@@ -274,6 +347,18 @@ def update_batch(batch, cleaned_data):
     }
 
     with transaction.atomic():
+
+        # -------------------------------------------------
+        # CAPTURE ORIGINAL VALUES BEFORE EDITING
+        # -------------------------------------------------
+        old_values = {
+            field.name: field.value_from_object(batch)
+            for field in audit_fields
+        }
+
+        # -------------------------------------------------
+        # UPDATE BATCH FIELDS
+        # -------------------------------------------------
         for field, value in data.items():
             if field in model_field_names:
                 setattr(batch, field, value)
@@ -284,11 +369,58 @@ def update_batch(batch, cleaned_data):
         batch.full_clean()
         batch.save()
 
-        if demo_mode == "batch":
-            # Only one demo scope may exist at a time.
-            SubjectDemo.objects.filter(subject__batch=batch).delete()
+        # -------------------------------------------------
+        # RECORD ONLY ACTUAL FIELD CHANGES
+        # -------------------------------------------------
+        update_logs = []
 
-            existing_batch_demo = BatchDemo.objects.filter(batch=batch).first()
+        for field in audit_fields:
+
+            old_value = _get_batch_audit_value(
+                old_values[field.name]
+            )
+
+            new_value = _get_batch_audit_value(
+                field.value_from_object(batch)
+            )
+
+            # No timeline entry for unchanged values.
+            if old_value == new_value:
+                continue
+
+            update_logs.append(
+                BatchChangeLog(
+                    batch=batch,
+                    action=BatchChangeLog.Action.UPDATED,
+                    field_name=field.name,
+                    old_value=old_value,
+                    new_value=new_value,
+                    changed_by=changed_by,
+                )
+            )
+
+        # One UUID for all fields changed in this save.
+        if update_logs:
+            event_id = uuid.uuid4()
+
+            for log in update_logs:
+                log.event_id = event_id
+
+            BatchChangeLog.objects.bulk_create(update_logs)
+
+        # -------------------------------------------------
+        # EXISTING BATCH DEMO HANDLING
+        # -------------------------------------------------
+        if demo_mode == "batch":
+
+            SubjectDemo.objects.filter(
+                subject__batch=batch
+            ).delete()
+
+            existing_batch_demo = (
+                BatchDemo.objects.filter(batch=batch).first()
+            )
+
             if batch_demo_data:
                 _save_demo_record(
                     BatchDemo,
@@ -296,34 +428,43 @@ def update_batch(batch, cleaned_data):
                     batch,
                     batch_demo_data,
                 )
+
             elif existing_batch_demo:
-                # Delete the database row only. Do not remove a Cloudinary
-                # asset automatically; it may still be referenced elsewhere.
+                # Delete database row only.
+                # Do not automatically delete Cloudinary assets.
                 existing_batch_demo.delete()
 
         elif demo_mode == "subject":
-            # Switching to subject-wise removes the overall BatchDemo row.
+
             BatchDemo.objects.filter(batch=batch).delete()
 
             for item in subject_demo_data or []:
+
                 subject_id = item.get("subject_id")
-                subject = batch.subjects.filter(pk=subject_id).first()
+
+                subject = batch.subjects.filter(
+                    pk=subject_id
+                ).first()
+
                 if subject is None:
                     raise ValidationError(
                         "A selected subject does not belong to this batch."
                     )
 
-                existing_subject_demo = SubjectDemo.objects.filter(
-                    subject=subject
-                ).first()
+                existing_subject_demo = (
+                    SubjectDemo.objects.filter(
+                        subject=subject
+                    ).first()
+                )
 
                 if item.get("remove"):
                     if existing_subject_demo:
-                        # Database row only; no automatic Cloudinary deletion.
                         existing_subject_demo.delete()
+
                     continue
 
                 demo_data = item.get("demo")
+
                 if demo_data:
                     _save_demo_record(
                         SubjectDemo,
@@ -331,6 +472,7 @@ def update_batch(batch, cleaned_data):
                         subject,
                         demo_data,
                     )
+
                 elif existing_subject_demo:
                     existing_subject_demo.delete()
 

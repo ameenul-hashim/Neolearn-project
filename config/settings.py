@@ -348,3 +348,27 @@ CHANNEL_LAYERS = {
         },
     },
 }
+
+# ============================================================
+# LIVEKIT - LIVE CLASSROOM CONFIGURATION
+# ============================================================
+
+LIVEKIT_API_URL = config(
+    "LIVEKIT_API_URL",
+    default="http://127.0.0.1:7880",
+)
+
+LIVEKIT_WS_URL = config(
+    "LIVEKIT_WS_URL",
+    default="ws://127.0.0.1:7880",
+)
+
+LIVEKIT_API_KEY = config(
+    "LIVEKIT_API_KEY",
+    default="",
+)
+
+LIVEKIT_API_SECRET = config(
+    "LIVEKIT_API_SECRET",
+    default="",
+)

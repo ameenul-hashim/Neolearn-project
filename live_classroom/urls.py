@@ -47,4 +47,9 @@ urlpatterns = [
         views.classroom_end_view,
         name="classroom_end",
     ),
+    path(
+    "<int:session_id>/join/",
+    views.classroom_join_view,
+    name="classroom_join",
+    ),
 ]

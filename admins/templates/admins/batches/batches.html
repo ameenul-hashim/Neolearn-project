@@ -285,10 +285,10 @@
                                 <i class="ri-user-settings-line text-cyan-700"></i> Student Management
                                 <span class="ml-auto text-[8px] text-slate-400">Soon</span>
                             </button>
-                            <button type="button" role="menuitem" disabled title="Batch Timeline will be connected later">
-                                <i class="ri-calendar-timeline-line text-cyan-700"></i> Batch Timeline
-                                <span class="ml-auto text-[8px] text-slate-400">Soon</span>
-                            </button>
+                            <a href="{% url 'batch_timeline' batch.id %}" role="menuitem" data-card-action>
+                            <i class="ri-calendar-timeline-line text-cyan-700"></i>
+                            Batch Timeline
+                            </a>
                             <div class="menu-divider"></div>
                             <a href="{% url 'edit_batch' batch.id %}" role="menuitem" data-card-action><i class="ri-edit-line text-cyan-700"></i> Edit Batch</a>
                             <a href="{% url 'delete_batch' batch.id %}" role="menuitem" data-card-action class="menu-danger"><i class="ri-delete-bin-line"></i> Delete Batch</a>
