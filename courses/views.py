@@ -114,6 +114,71 @@ MAX_VIDEO_SIZE_MB = 500
 MAX_PDF_SIZE_MB = 50
 MAX_IMAGE_SIZE_MB = 5
 
+
+def _read_is_required(request, current_value=True):
+    """
+    Read the Required/Optional setting safely.
+
+    Updated templates should submit a hidden is_required=0 input and
+    a checkbox with the same name/value=1. If an older template does not
+    submit the field at all, preserve the existing/default value.
+    """
+    if "is_required" not in request.POST:
+        return bool(current_value)
+
+    return request.POST.get("is_required", "0").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+
+
+def _quiz_assessment_signature(
+    quiz,
+    maximum_attempts=None,
+    answering_time=None,
+    marks_per_question=None,
+):
+    """
+    Return the fields that define the quiz assessment and its attempt rules.
+
+    Display metadata, order and required/optional state do not change the
+    content version. Question/option/correct-answer/mark changes and changes
+    to the attempt limit or timer do change it.
+    """
+    if maximum_attempts is None:
+        maximum_attempts = quiz.maximum_attempts
+
+    if answering_time is None:
+        answering_time = quiz.answering_time
+
+    if marks_per_question is None:
+        marks_per_question = quiz.marks_per_question
+
+    questions_signature = []
+
+    questions = (
+        quiz.questions
+        .prefetch_related("options")
+        .order_by("pk")
+    )
+
+    for question in questions:
+        options = tuple(
+            (
+                option.option_label,
+                option.option_text,
+                bool(option.is_correct),
+            )
+            for option in question.options.all().order_by("option_label")
+        )
+        questions_signature.append((question.question_text, options))
+
+    return (
+        int(maximum_attempts),
+        int(answering_time),
+        int(marks_per_question),
+        tuple(questions_signature),
+    )
+
 # ============================================================
 # COMMON ACTOR / ROLE HELPERS
 # ============================================================
@@ -2734,6 +2799,11 @@ def create_video_view(
         "video_file",
     )
 
+    is_required = _read_is_required(
+        request,
+        current_value=True,
+    )
+
     # --------------------------------------------------------
     # VALIDATION
     # --------------------------------------------------------
@@ -2825,6 +2895,7 @@ def create_video_view(
                 "video_name": video_name,
                 "video_description": video_description,
                 "status": status,
+                "is_required": is_required,
             },
             form_error_key="video_form_errors",
             form_data_key="video_form_data",
@@ -2854,6 +2925,8 @@ def create_video_view(
             video_file=video_file,
             video_order=video_order,
             status=status,
+            is_required=is_required,
+            content_version=1,
             **_get_creator_fields(actor),
         )
 
@@ -3017,6 +3090,11 @@ def edit_video_view(
         "video_file",
     )
 
+    is_required = _read_is_required(
+        request,
+        current_value=video.is_required,
+    )
+
     # --------------------------------------------------------
     # KEEP ORIGINAL VALUES FOR CHANGE DETECTION
     # --------------------------------------------------------
@@ -3025,6 +3103,8 @@ def edit_video_view(
     old_description = video.video_description
     old_status = video.status
     old_order = video.video_order
+    old_is_required = video.is_required
+    old_content_version = video.content_version
     old_video_file = video.video_file
 
     # --------------------------------------------------------
@@ -3195,6 +3275,7 @@ def edit_video_view(
                 "video_description": video_description,
                 "status": status,
                 "video_order": raw_order,
+                "is_required": is_required,
             },
             form_error_key="video_edit_form_errors",
             form_data_key="video_edit_form_data",
@@ -3238,6 +3319,13 @@ def edit_video_view(
                 status,
             )
         )
+
+    if old_is_required != is_required:
+        changes.append((
+            "is_required",
+            old_is_required,
+            is_required,
+        ))
 
     # --------------------------------------------------------
     # CAPTURE OLD CLOUDINARY VIDEO
@@ -3300,6 +3388,7 @@ def edit_video_view(
         )
 
         video.status = status
+        video.is_required = is_required
 
         # ----------------------------------------------------
         # OPTIONAL VIDEO FILE REPLACEMENT
@@ -3308,6 +3397,7 @@ def edit_video_view(
         if new_video_file:
 
             video.video_file = new_video_file
+            video.content_version = old_content_version + 1
 
         # ----------------------------------------------------
         # UPDATED BY ADMIN / TEACHER
@@ -3401,6 +3491,15 @@ def edit_video_view(
                 ]
             )
 
+            record_video_updated(
+                video=video,
+                field_name="content_version",
+                old_value=old_content_version,
+                new_value=video.content_version,
+                admin=(actor["admin"] if actor["role"] == "admin" else None),
+                teacher=(actor["teacher"] if actor["role"] == "teacher" else None),
+            )
+
     # --------------------------------------------------------
     # SUCCESS
     # --------------------------------------------------------
@@ -3486,6 +3585,11 @@ def create_pdf_view(
     pdf_file = request.FILES.get("pdf_file")
     pdf_thumbnail = request.FILES.get("pdf_thumbnail")
 
+    is_required = _read_is_required(
+        request,
+        current_value=True,
+    )
+
     errors = {}
 
     if not pdf_name:
@@ -3546,6 +3650,7 @@ def create_pdf_view(
                 "pdf_name": pdf_name,
                 "pdf_description": pdf_description,
                 "status": status,
+                "is_required": is_required,
             },
             form_error_key="pdf_form_errors",
             form_data_key="pdf_form_data",
@@ -3576,6 +3681,8 @@ def create_pdf_view(
                 ),
                 pdf_order=pdf_order,
                 status=status,
+                is_required=is_required,
+                content_version=1,
                 **_get_creator_fields(actor),
             )
 
@@ -3616,6 +3723,7 @@ def create_pdf_view(
                 "pdf_name": pdf_name,
                 "pdf_description": pdf_description,
                 "status": status,
+                "is_required": is_required,
             },
             form_error_key="pdf_form_errors",
             form_data_key="pdf_form_data",
@@ -3713,6 +3821,11 @@ def edit_pdf_view(
 
     new_pdf_file = request.FILES.get("pdf_file")
     new_thumbnail = request.FILES.get("pdf_thumbnail")
+
+    is_required = _read_is_required(
+        request,
+        current_value=pdf.is_required,
+    )
 
     remove_thumbnail = (
         request.POST.get("remove_thumbnail", "")
@@ -3814,6 +3927,7 @@ def edit_pdf_view(
                 "pdf_description": pdf_description,
                 "pdf_order": raw_order,
                 "status": status,
+                "is_required": is_required,
             },
             form_error_key="pdf_edit_form_errors",
             form_data_key="pdf_edit_form_data",
@@ -3826,6 +3940,8 @@ def edit_pdf_view(
     old_description = pdf.pdf_description
     old_status = pdf.status
     old_order = pdf.pdf_order
+    old_is_required = pdf.is_required
+    old_content_version = pdf.content_version
     old_pdf_public_id = _get_cloudinary_public_id(
         pdf.pdf_file
     )
@@ -3864,6 +3980,13 @@ def edit_pdf_view(
             "status",
             old_status,
             status,
+        ))
+
+    if old_is_required != is_required:
+        changes.append((
+            "is_required",
+            old_is_required,
+            is_required,
         ))
 
     if new_pdf_file:
@@ -3918,6 +4041,7 @@ def edit_pdf_view(
                             "pdf_description": pdf_description,
                             "pdf_order": raw_order,
                             "status": status,
+                            "is_required": is_required,
                         },
                         form_error_key="pdf_edit_form_errors",
                         form_data_key="pdf_edit_form_data",
@@ -3945,9 +4069,11 @@ def edit_pdf_view(
             pdf.pdf_name = pdf_name
             pdf.pdf_description = pdf_description
             pdf.status = status
+            pdf.is_required = is_required
 
             if new_pdf_file:
                 pdf.pdf_file = new_pdf_file
+                pdf.content_version = old_content_version + 1
 
             if thumbnail_changed:
                 pdf.pdf_thumbnail = thumbnail_new_value
@@ -3982,6 +4108,16 @@ def edit_pdf_view(
                         if actor["role"] == "teacher"
                         else None
                     ),
+                )
+
+            if new_pdf_file:
+                record_pdf_updated(
+                    pdf=pdf,
+                    field_name="content_version",
+                    old_value=old_content_version,
+                    new_value=pdf.content_version,
+                    admin=(actor["admin"] if actor["role"] == "admin" else None),
+                    teacher=(actor["teacher"] if actor["role"] == "teacher" else None),
                 )
 
             cleanup_assets = []
@@ -4027,6 +4163,7 @@ def edit_pdf_view(
                 "pdf_description": pdf_description,
                 "pdf_order": raw_order,
                 "status": status,
+                "is_required": is_required,
             },
             form_error_key="pdf_edit_form_errors",
             form_data_key="pdf_edit_form_data",
@@ -4095,6 +4232,10 @@ def create_quiz_view(
         "",
     ).strip()
     status = request.POST.get("status", "").strip().lower()
+    is_required = _read_is_required(
+        request,
+        current_value=True,
+    )
 
     errors = {}
 
@@ -4247,6 +4388,7 @@ def create_quiz_view(
                 "answering_time": raw_answering_time,
                 "marks_per_question": raw_marks_per_question,
                 "status": status,
+                "is_required": is_required,
                 "questions": submitted_questions,
             },
             form_error_key="quiz_form_errors",
@@ -4274,6 +4416,8 @@ def create_quiz_view(
             answering_time=answering_time,
             marks_per_question=marks_per_question,
             status=status,
+            is_required=is_required,
+            content_version=1,
             **_get_creator_fields(actor),
         )
 
@@ -4514,6 +4658,11 @@ def edit_quiz_view(
         "status",
         "",
     ).strip().lower()
+
+    is_required = _read_is_required(
+        request,
+        current_value=quiz.is_required,
+    )
 
     errors = {}
 
@@ -4776,6 +4925,7 @@ def edit_quiz_view(
                 "marks_per_question": raw_marks_per_question,
                 "quiz_order": raw_order,
                 "status": status,
+                "is_required": is_required,
                 "submitted_question_ids": submitted_question_ids,
                 "deleted_question_ids": deleted_question_ids,
                 "existing_questions": existing_question_data,
@@ -4784,6 +4934,8 @@ def edit_quiz_view(
         )
 
     old_snapshot = build_quiz_snapshot(quiz)
+    old_assessment_signature = _quiz_assessment_signature(quiz)
+    old_content_version = quiz.content_version
 
     actor_admin = (
         actor["admin"]
@@ -4816,6 +4968,7 @@ def edit_quiz_view(
         quiz.answering_time = answering_time
         quiz.marks_per_question = marks_per_question
         quiz.status = status
+        quiz.is_required = is_required
 
         updater_fields = _get_updater_fields(actor)
 
@@ -4891,6 +5044,17 @@ def edit_quiz_view(
                         question_data["correct_answer"] == label
                     ),
                 )
+
+        new_assessment_signature = _quiz_assessment_signature(
+            quiz,
+            maximum_attempts=maximum_attempts,
+            answering_time=answering_time,
+            marks_per_question=marks_per_question,
+        )
+
+        if new_assessment_signature != old_assessment_signature:
+            quiz.content_version = old_content_version + 1
+            quiz.save(update_fields=["content_version", "updated_at"])
 
         record_quiz_saved(
             quiz=quiz,

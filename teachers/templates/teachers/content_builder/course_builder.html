@@ -520,6 +520,20 @@
             color: #334155;
         }
 
+        /* Required / optional learning-content control */
+        .learning-requirement-card {
+            border: 1px solid #bfdbfe;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #eef2ff 100%);
+            padding: 14px;
+            box-shadow: 0 5px 16px rgba(37, 99, 235, .05);
+        }
+
+        .learning-requirement-card:focus-within {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+        }
+
         .field-error {
             display: block;
             margin-top: 6px;
@@ -2348,6 +2362,7 @@
         data-chapter-form-errors="{% if chapter_form_errors %}1{% else %}0{% endif %}"
         data-video-create-open="{% if video_create_open %}1{% else %}0{% endif %}"
         data-pdf-create-open="{% if pdf_create_open %}1{% else %}0{% endif %}"
+        data-quiz-create-open="{% if quiz_create_open %}1{% else %}0{% endif %}"
     >
         <span id="courseBuilderSelectedChapterLabel">{% if selected_chapter %}{{ selected_chapter.chapter_order }}. {{ selected_chapter.chapter_name }}{% endif %}</span>
     </div>
@@ -6145,6 +6160,32 @@
                 </div>
 
 
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="learning-requirement-card ">
+                    <input type="hidden" name="is_required" value="0">
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-300"
+                            {% if not video_form_data or video_form_data.is_required != "0" %}checked{% endif %}>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-black text-slate-900">Required learning content</span>
+                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-blue-700">Counts towards progress</span>
+                            </span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">
+                                When enabled, this video is part of the learner's required course progress. Learners must complete the required watch-coverage rule for it to count. Turn this off for supplementary or reference videos.
+                            </span>
+                            <span class="mt-2 block text-[10px] font-semibold text-slate-500">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
                 <div
                     id="videoOrderBox"
                     class="hidden rounded-xl border border-blue-100 bg-blue-50 p-4">
@@ -6412,6 +6453,32 @@
                 </div>
 
 
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="learning-requirement-card ">
+                    <input type="hidden" name="is_required" value="0">
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-300"
+                            {% if not pdf_form_data or pdf_form_data.is_required != "0" %}checked{% endif %}>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-black text-slate-900">Required learning content</span>
+                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-blue-700">Counts towards progress</span>
+                            </span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">
+                                When enabled, this PDF contributes to required course progress. Learners must view every page for it to count as completed. Turn this off for supplementary or reference PDFs.
+                            </span>
+                            <span class="mt-2 block text-[10px] font-semibold text-slate-500">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
                 <div
                     id="pdfOrderBox"
                     class="hidden rounded-xl border border-blue-100 bg-blue-50 p-4">
@@ -6562,6 +6629,32 @@
                     </div>
                 </div>
 
+
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="learning-requirement-card mb-5">
+                    <input type="hidden" name="is_required" value="0">
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-300"
+                            {% if not quiz_form_data or quiz_form_data.is_required != "0" %}checked{% endif %}>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-black text-slate-900">Required learning content</span>
+                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-blue-700">Counts towards progress</span>
+                            </span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">
+                                When enabled, this quiz contributes to required course progress. The student progress system applies the configured quiz completion rule. Turn this off for practice or supplementary quizzes.
+                            </span>
+                            <span class="mt-2 block text-[10px] font-semibold text-slate-500">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                    </label>
+                </div>
 
                 <!-- QUIZ DETAILS -->
                 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -7931,6 +8024,32 @@
                  ACTIONS
             ================================================= -->
 
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="learning-requirement-card mx-5 mb-5">
+                    <input type="hidden" name="is_required" value="0">
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-300"
+                            {% if video_edit_open_id == video.id and video_edit_form_data %}{% if video_edit_form_data.is_required != "0" %}checked{% endif %}{% else %}{% if video.is_required %}checked{% endif %}{% endif %}>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-black text-slate-900">Required learning content</span>
+                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-blue-700">Counts towards progress</span>
+                            </span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">
+                                Required videos contribute to the learner's course progress. Optional videos remain available but do not count towards completion.
+                            </span>
+                            <span class="mt-2 block text-[10px] font-semibold text-slate-500">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
             <div class="video-edit-footer flex flex-col-reverse gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-end">
 
                 <button
@@ -8285,6 +8404,32 @@
                 </div>
 
 
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="learning-requirement-card mb-5">
+                    <input type="hidden" name="is_required" value="0">
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-300"
+                            {% if pdf_edit_open_id == pdf.id and pdf_edit_form_data %}{% if pdf_edit_form_data.is_required != "0" %}checked{% endif %}{% else %}{% if pdf.is_required %}checked{% endif %}{% endif %}>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-black text-slate-900">Required learning content</span>
+                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-blue-700">Counts towards progress</span>
+                            </span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">
+                                Required PDFs contribute to the learner's course progress after every page has been viewed. Optional PDFs remain available but do not count towards completion.
+                            </span>
+                            <span class="mt-2 block text-[10px] font-semibold text-slate-500">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
                 <div class="mt-6 flex justify-end gap-2 border-t border-slate-200 pt-4">
 
                     <button
@@ -8511,6 +8656,32 @@
 
                         </div>
                     </div>
+
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="learning-requirement-card mb-5">
+                    <input type="hidden" name="is_required" value="0">
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-300"
+                            {% if quiz_edit_open_id == quiz.id and quiz_edit_form_data %}{% if quiz_edit_form_data.is_required != "0" %}checked{% endif %}{% else %}{% if quiz.is_required %}checked{% endif %}{% endif %}>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-black text-slate-900">Required learning content</span>
+                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-blue-700">Counts towards progress</span>
+                            </span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">
+                                Required quizzes contribute to the learner's course progress under the configured quiz completion rule. Optional quizzes remain available for practice and do not count towards completion.
+                            </span>
+                            <span class="mt-2 block text-[10px] font-semibold text-slate-500">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                    </label>
+                </div>
 
                     <section class="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm">
                         <div class="border-b border-blue-100 bg-gradient-to-r from-blue-50 to-white px-4 py-3">

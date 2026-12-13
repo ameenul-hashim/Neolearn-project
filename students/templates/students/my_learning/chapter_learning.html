@@ -12,11 +12,21 @@
 
 <style>
 
+    /* Keep the full breadcrumb on laptop/desktop; remove only the breadcrumb on phones. */
+    @media (max-width: 639px) {
+        .learning-chapter-breadcrumb {
+            display: none !important;
+        }
+    }
+
     .learning-workspace {
 
         color: #e2e8f0;
 
         color-scheme: dark;
+
+        /* Slightly reduce only the space above the breadcrumb/header area. */
+        margin-top: -6px;
 
     }
 
@@ -81,11 +91,11 @@
 
     .learning-tab.active {
 
-        color: #22d3ee;
+        color: #34d399;
 
-        background: rgba(6, 182, 212, .12);
+        background: rgba(16, 185, 129, .12);
 
-        box-shadow: inset 0 -2px #22d3ee;
+        box-shadow: inset 0 -2px #34d399;
 
     }
 
@@ -103,15 +113,15 @@
 
     .learning-item.active {
 
-        background: rgba(6, 182, 212, .10);
+        background: rgba(16, 185, 129, .10);
 
-        box-shadow: inset 3px 0 #22d3ee;
+        box-shadow: inset 3px 0 #34d399;
 
     }
 
     .learning-item[data-pdf-item].active {
 
-        outline: 1px solid rgba(34, 211, 238, .45);
+        outline: 1px solid rgba(52, 211, 153, .45);
 
         outline-offset: -1px;
 
@@ -199,7 +209,7 @@
 
     .learning-pdf-card:hover {
 
-        border-color: #0891b2;
+        border-color: #059669;
 
         background: #111d30;
 
@@ -207,11 +217,11 @@
 
     .learning-pdf-card.active {
 
-        border: 2px solid #22d3ee;
+        border: 2px solid #34d399;
 
-        background: rgba(6, 182, 212, .10);
+        background: rgba(16, 185, 129, .10);
 
-        box-shadow: 0 0 0 2px rgba(34, 211, 238, .10);
+        box-shadow: 0 0 0 2px rgba(52, 211, 153, .10);
 
     }
 
@@ -237,9 +247,9 @@
 
         border-radius: 999px;
 
-        background: #06b6d4;
+        background: #10b981;
 
-        color: #04202a;
+        color: #052e24;
 
     }
 
@@ -377,6 +387,7 @@
         overflow: hidden;
     }
 
+    #learning-pdf-canvas { display: block; max-width: 100%; height: auto; background: white; }
     .learning-pdf-preview-image {
         position: absolute;
         inset: 0;
@@ -416,11 +427,11 @@
 
     }
 
-    .learning-video-card:hover { border-color: #0891b2; background: #111d30; }
+    .learning-video-card:hover { border-color: #059669; background: #111d30; }
 
     .learning-video-card.active {
 
-        border: 2px solid #22d3ee; background: rgba(6,182,212,.10);
+        border: 2px solid #34d399; background: rgba(6,182,212,.10);
 
         box-shadow: 0 0 0 2px rgba(34,211,238,.10);
 
@@ -432,7 +443,7 @@
 
         width: 23px; height: 23px; align-items: center; justify-content: center;
 
-        border-radius: 999px; background: #06b6d4; color: #04202a;
+        border-radius: 999px; background: #10b981; color: #052e24;
 
     }
 
@@ -514,7 +525,7 @@
 
                 circle at top right,
 
-                rgba(8, 145, 178, .13),
+                rgba(5, 150, 105, .13),
 
                 transparent 45%
 
@@ -542,7 +553,7 @@
 
     .learning-item:focus-visible {
 
-        outline: 2px solid #22d3ee;
+        outline: 2px solid #34d399;
 
         outline-offset: 2px;
 
@@ -566,8 +577,8 @@
 
 
     .quiz-question-card[hidden] { display: none !important; }
-    .quiz-option-label:focus-within { outline: 2px solid #22d3ee; outline-offset: 2px; }
-    .quiz-question-number:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+    .quiz-option-label:focus-within { outline: 2px solid #34d399; outline-offset: 2px; }
+    .quiz-question-number:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
 
     /* Quiz controls stay in document flow and never cover the active question. */
     #quiz-take-form > div:last-child {
@@ -583,9 +594,9 @@
     }
     .quiz-question-number[aria-current="step"] {
         color: #07131f !important;
-        background-color: #22d3ee !important;
-        border-color: #67e8f9 !important;
-        box-shadow: 0 0 0 2px rgba(34, 211, 238, .18);
+        background-color: #34d399 !important;
+        border-color: #6ee7b7 !important;
+        box-shadow: 0 0 0 2px rgba(52, 211, 153, .18);
     }
     .quiz-question-number[data-answered="true"]:not([aria-current="step"]) {
         color: #6ee7b7 !important;
@@ -593,11 +604,11 @@
         border-color: rgba(52, 211, 153, .45) !important;
     }
     .quiz-question-number:focus-visible {
-        outline: 2px solid #67e8f9;
+        outline: 2px solid #6ee7b7;
         outline-offset: 2px;
     }
     .quiz-question-card[hidden] { display: none !important; }
-    .quiz-option-label:focus-within { outline: 2px solid #22d3ee; outline-offset: 2px; }
+    .quiz-option-label:focus-within { outline: 2px solid #34d399; outline-offset: 2px; }
 
     /* Custom quiz submission confirmation modal */
     .quiz-confirmation-overlay[hidden] { display: none !important; }
@@ -631,15 +642,15 @@
         align-items: center;
         justify-content: center;
         margin-bottom: 18px;
-        border: 1px solid rgba(34, 211, 238, .22);
+        border: 1px solid rgba(52, 211, 153, .22);
         border-radius: 15px;
-        background: rgba(34, 211, 238, .10);
-        color: #67e8f9;
+        background: rgba(52, 211, 153, .10);
+        color: #6ee7b7;
         font-size: 26px;
     }
     .quiz-confirmation-eyebrow {
         margin: 0 0 6px;
-        color: #67e8f9;
+        color: #6ee7b7;
         font-size: 10px;
         font-weight: 800;
         letter-spacing: .16em;
@@ -689,7 +700,7 @@
     }
     .quiz-confirmation-confirm:hover { background: #6ee7b7; }
     .quiz-confirmation-actions button:focus-visible {
-        outline: 2px solid #67e8f9;
+        outline: 2px solid #6ee7b7;
         outline-offset: 3px;
     }
     body.quiz-confirmation-open { overflow: hidden; }
@@ -770,8 +781,8 @@
         min-height: 35px; border-radius: 8px; padding: 8px 12px;
         font-size: 11px; font-weight: 750; transition: background .15s ease, color .15s ease;
     }
-    .discussion-primary-button { background: #22d3ee; color: #08202a; }
-    .discussion-primary-button:hover { background: #67e8f9; }
+    .discussion-primary-button { background: #34d399; color: #052e24; }
+    .discussion-primary-button:hover { background: #6ee7b7; }
     .discussion-primary-button:disabled { cursor: wait; opacity: .55; }
     .discussion-quiet-button { color: #94a3b8; background: rgba(255,255,255,.045); }
     .discussion-quiet-button:hover { color: #e2e8f0; background: rgba(255,255,255,.09); }
@@ -783,7 +794,7 @@
     .discussion-avatar {
         display: flex; width: 36px; height: 36px; flex: 0 0 36px; overflow: hidden;
         align-items: center; justify-content: center; border-radius: 50%;
-        background: rgba(34,211,238,.13); color: #67e8f9; font-size: 12px; font-weight: 800;
+        background: rgba(34,211,238,.13); color: #6ee7b7; font-size: 12px; font-weight: 800;
         text-transform: uppercase;
     }
     .discussion-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -793,7 +804,7 @@
         border-radius: 5px; padding: 2px 6px; background: rgba(148,163,184,.10);
         color: #94a3b8; font-size: 9px; font-weight: 800; letter-spacing: .04em;
     }
-    .discussion-role.teacher { background: rgba(34,211,238,.12); color: #67e8f9; }
+    .discussion-role.teacher { background: rgba(34,211,238,.12); color: #6ee7b7; }
     .discussion-role.admin { background: rgba(167,139,250,.13); color: #c4b5fd; }
     .discussion-meta { color: #64748b; font-size: 10px; }
     .discussion-content { margin-top: 7px; color: #cbd5e1; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -803,8 +814,8 @@
         display: inline-flex; align-items: center; gap: 5px; color: #8291a6;
         font-size: 10px; font-weight: 650; transition: color .15s ease;
     }
-    .discussion-action:hover { color: #67e8f9; }
-    .discussion-action.active-like { color: #67e8f9; }
+    .discussion-action:hover { color: #6ee7b7; }
+    .discussion-action.active-like { color: #6ee7b7; }
     .discussion-action.active-dislike { color: #fda4af; }
     .discussion-thread-children {
         margin: 13px 0 0 17px; padding-left: 16px;
@@ -813,7 +824,7 @@
     .discussion-thread-children > .discussion-comment { padding: 12px 0; border-bottom: 0; }
     .discussion-thread-toggle {
         display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
-        color: #67e8f9; font-size: 10px; font-weight: 750;
+        color: #6ee7b7; font-size: 10px; font-weight: 750;
     }
     .discussion-thread-toggle:hover { color: #a5f3fc; }
     .discussion-thread-toggle i { transition: transform .16s ease; }
@@ -833,7 +844,7 @@
     .discussion-modal.hidden { display: none !important; }
     .discussion-comment button:focus-visible, .discussion-primary-button:focus-visible,
     .discussion-quiet-button:focus-visible, .discussion-danger-button:focus-visible {
-        outline: 2px solid #67e8f9; outline-offset: 3px;
+        outline: 2px solid #6ee7b7; outline-offset: 3px;
     }
     @media (max-width: 520px) {
         .discussion-thread-children { margin-left: 8px; padding-left: 11px; }
@@ -906,7 +917,7 @@
         transition: border-color .18s ease, transform .18s ease, background .18s ease;
     }
     .chapter-live-card:hover {
-        border-color: rgba(34, 211, 238, .48);
+        border-color: rgba(52, 211, 153, .48);
         transform: translateY(-1px);
     }
     .chapter-live-card.is-live {
@@ -924,8 +935,8 @@
         align-items: center;
         justify-content: center;
         border-radius: 13px;
-        background: rgba(34, 211, 238, .10);
-        color: #67e8f9;
+        background: rgba(52, 211, 153, .10);
+        color: #6ee7b7;
         font-size: 24px;
     }
     .chapter-live-card.is-live .chapter-live-card-icon {
@@ -1003,7 +1014,7 @@
         gap: 7px;
         border-radius: 10px;
         padding: 9px 15px;
-        background: #22d3ee;
+        background: #34d399;
         color: #06232c;
         font-size: 11px;
         font-weight: 850;
@@ -1036,7 +1047,7 @@
         transition: border-color .16s ease, background .16s ease;
     }
     .chapter-live-mini-item:hover {
-        border-color: rgba(34, 211, 238, .55);
+        border-color: rgba(52, 211, 153, .55);
         background: rgba(8, 55, 72, .36);
     }
     @media (max-width: 760px) {
@@ -1076,6 +1087,13 @@
 
 </style>
 
+<!-- Django-rendered CSRF token for learning-progress AJAX requests.
+     Kept outside the learning UI forms so it cannot create nested forms. -->
+<form id="learning-progress-csrf-form" hidden>
+    {% csrf_token %}
+</form>
+
+
 <div
 
     class="
@@ -1114,17 +1132,17 @@
 
     <header class="flex shrink-0 flex-col gap-1 border-b border-white/[0.06] pb-2 sm:flex-row sm:items-center sm:justify-between">
 
-        <nav aria-label="Breadcrumb" class="learning-scroll flex min-w-0 items-center gap-x-2 overflow-x-auto whitespace-nowrap text-xs text-slate-500 sm:text-sm">
+        <nav aria-label="Breadcrumb" class="learning-chapter-breadcrumb learning-scroll flex min-w-0 items-center gap-x-2 overflow-x-auto whitespace-nowrap text-xs text-slate-500 sm:text-sm">
 
-            <a href="{% url 'my_learning' %}" class="shrink-0 hover:text-cyan-400">My Learning</a>
-
-            <i class="ri-arrow-right-s-line shrink-0"></i>
-
-            <a href="{% url 'my_learning_batch' batch.id %}" class="max-w-[120px] truncate hover:text-cyan-400 sm:max-w-[180px]">{{ batch.batch_name }}</a>
+            <a href="{% url 'my_learning' %}" class="shrink-0 hover:text-emerald-400">My Learning</a>
 
             <i class="ri-arrow-right-s-line shrink-0"></i>
 
-            <a href="{% url 'my_learning_subject' batch.id subject.id %}" class="max-w-[120px] truncate hover:text-cyan-400 sm:max-w-[180px]">{{ subject.subject_name }}</a>
+            <a href="{% url 'my_learning_batch' batch.id %}" class="max-w-[120px] truncate hover:text-emerald-400 sm:max-w-[180px]">{{ batch.batch_name }}</a>
+
+            <i class="ri-arrow-right-s-line shrink-0"></i>
+
+            <a href="{% url 'my_learning_subject' batch.id subject.id %}" class="max-w-[120px] truncate hover:text-emerald-400 sm:max-w-[180px]">{{ subject.subject_name }}</a>
 
             <i class="ri-arrow-right-s-line shrink-0"></i>
 
@@ -1132,7 +1150,18 @@
 
         </nav>
 
-        <h1 class="shrink-0 text-sm font-semibold text-white sm:text-base">{{ chapter.chapter_name }}</h1>
+        <div class="flex min-w-0 flex-1 items-center gap-3 sm:ml-6">
+            <div class="min-w-0 flex-1 rounded-lg border border-white/[0.08] bg-slate-900/70 px-3 py-2" id="learning-header-progress" data-kind="video">
+                <div class="mb-1 flex items-center justify-between gap-2">
+                    <span id="learning-header-progress-title" class="truncate text-[10px] font-semibold text-slate-300">Learning progress</span>
+                    <span id="learning-header-progress-label" class="shrink-0 text-[10px] font-bold tabular-nums text-emerald-400">0%</span>
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-full bg-slate-700">
+                    <div id="learning-header-progress-bar" class="h-full w-0 rounded-full bg-emerald-400 transition-all duration-300"></div>
+                </div>
+            </div>
+            <h1 class="hidden shrink-0 text-sm font-semibold text-white sm:block sm:text-base">{{ chapter.chapter_name }}</h1>
+        </div>
 
     </header>
 
@@ -1474,7 +1503,7 @@
 
                         <div class="mt-2">
 
-                            <p class="text-xs font-medium text-cyan-400">
+                            <p class="text-xs font-medium text-emerald-400">
 
                                 Now learning
 
@@ -1503,7 +1532,6 @@
                                 {{ first_video.video_description|default:"No description has been added for this video." }}
 
                             </p>
-
                         </div>
 
                     {% endwith %}
@@ -1547,6 +1575,11 @@
                                     data-video-name="{{ video.video_name|escape }}"
 
                                     data-video-description="{{ video.video_description|default:'No description has been added for this video.'|escape }}"
+                                    data-content-version="{{ video.content_version|default:1 }}"
+                                    data-progress-percent="{% if video.student_progress %}{{ video.student_progress.progress_percentage|default:0 }}{% else %}0{% endif %}"
+                                    data-progress-completed="{% if video.student_progress and video.student_progress.status == 'completed' %}true{% else %}false{% endif %}"
+                                    data-watched-intervals="{{ video.student_progress.watched_intervals|default:'[]'|escape }}"
+                                    data-last-position="{% if video.student_progress %}{{ video.student_progress.last_position_seconds|default:0 }}{% else %}0{% endif %}"
 
                                     aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
 
@@ -1608,7 +1641,7 @@
 
                     <div class="flex min-h-[300px] flex-col items-center justify-center px-5 py-12 text-center">
 
-                        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400/10 text-3xl text-cyan-400">
+                        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400/10 text-3xl text-emerald-400">
 
                             <i class="ri-video-line"></i>
 
@@ -1696,7 +1729,7 @@
 
                                     download
 
-                                    class="learning-action inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-3 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-300 sm:w-auto sm:px-4"
+                                    class="learning-action inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-400 px-3 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-300 sm:w-auto sm:px-4"
 
                                     aria-label="Download {{ first_pdf.pdf_name }}"
 
@@ -1722,56 +1755,30 @@
 
                         </div>
 
-                        <div class="learning-media mt-3 overflow-hidden rounded-xl">
-
-                            <a
-
-                                id="learning-pdf-open"
-
-                                href="{% if first_pdf.pdf_file %}{{ first_pdf.pdf_file.url }}{% else %}#{% endif %}"
-
-                                target="_blank"
-
-                                rel="noopener noreferrer"
-
-                                class="learning-pdf-preview learning-main-media-frame group relative flex items-center justify-center overflow-hidden bg-slate-950"
-
-                                aria-label="Open {{ first_pdf.pdf_name }} in a new tab"
-
+                        <a
+                            id="learning-pdf-preview-open"
+                            href="{% if first_pdf.pdf_file %}{{ first_pdf.pdf_file.url }}{% else %}#{% endif %}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="learning-media learning-main-media-frame mt-3 group rounded-xl border border-white/[0.08] focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                            aria-label="Open {{ first_pdf.pdf_name }} in a new browser tab"
+                        >
+                            <img
+                                id="learning-pdf-preview-image"
+                                src="{% if first_pdf.pdf_thumbnail %}{{ first_pdf.pdf_thumbnail.url }}{% else %}{% static 'courses/images/default_pdf_thumbnail.png' %}{% endif %}"
+                                alt="{{ first_pdf.pdf_name }} preview"
+                                class="absolute inset-0 h-full w-full object-contain bg-slate-950 transition duration-200 group-hover:brightness-110"
                             >
-
-                                <img
-
-                                        id="learning-pdf-thumbnail"
-
-                                        src="{% if first_pdf.pdf_thumbnail %}{{ first_pdf.pdf_thumbnail.url }}{% else %}{% static 'courses/images/default_pdf_thumbnail.png' %}{% endif %}"
-
-                                        alt="Preview of {{ first_pdf.pdf_name }}"
-
-                                        class="learning-pdf-preview-image"
-
-                                    >
-
-                                    <div id="learning-pdf-thumbnail-fallback" class="absolute inset-0 hidden w-full flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-
-                                        <i class="ri-file-pdf-line text-6xl text-rose-400"></i>
-
-                                        <span class="text-sm font-semibold text-slate-200">PDF document</span>
-
-                                    </div>
-
-                                <span class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-slate-950/85 px-3 py-3 text-xs font-semibold text-cyan-300 transition group-hover:bg-slate-900 sm:text-sm">
-
+                            <span class="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-slate-950/85 via-transparent to-transparent p-4">
+                                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/85 px-4 py-2 text-sm font-semibold text-white shadow-lg">
                                     <i class="ri-external-link-line"></i>
-
-                                    Open PDF in new tab
-
+                                    Click thumbnail to open PDF
                                 </span>
-
-                            </a>
-
-                        </div>
-
+                            </span>
+                        </a>
+                        <p id="learning-pdf-page-status" class="mt-2 text-xs text-slate-500">
+                            Click the PDF thumbnail to open it in a new tab. Opening the PDF marks it completed.
+                        </p>
                         <p id="learning-pdf-description" class="mt-2 whitespace-pre-line break-words text-sm leading-5 text-slate-400">
 
                             {{ first_pdf.pdf_description|default:"No description has been added for this PDF." }}
@@ -1813,6 +1820,9 @@
                                     data-pdf-description="{{ pdf.pdf_description|default:'No description has been added for this PDF.'|escape }}"
 
                                     data-pdf-thumbnail="{% if pdf.pdf_thumbnail %}{{ pdf.pdf_thumbnail.url }}{% else %}{% static 'courses/images/default_pdf_thumbnail.png' %}{% endif %}"
+                                    data-content-version="{{ pdf.content_version|default:1 }}"
+                                    data-progress-percent="{% if pdf.student_progress and pdf.student_progress.first_opened_at %}100{% else %}0{% endif %}"
+                                    data-progress-completed="{% if pdf.student_progress and pdf.student_progress.first_opened_at %}true{% else %}false{% endif %}"
 
                                     aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
 
@@ -1894,7 +1904,7 @@
     {% if quiz_attempt and quiz_mode == "take" %}
         <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
-                <p class="text-xs font-bold uppercase tracking-[0.16em] text-cyan-400">Assessment in progress</p>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-400">Assessment in progress</p>
                 <h2 class="mt-1 break-words text-xl font-bold text-white sm:text-2xl">{{ quiz_attempt.quiz_title_snapshot }}</h2>
                 <p class="mt-2 text-sm text-slate-400">
                     Attempt {{ quiz_attempt.attempt_number }} of {{ quiz_attempt.maximum_attempts_snapshot }}
@@ -1913,16 +1923,16 @@
             <div class="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 sm:p-4">
                 <div class="flex items-center justify-between gap-3">
                     <p class="text-xs font-semibold text-slate-300">Question progress</p>
-                    <p id="quiz-progress-label" class="text-xs font-bold tabular-nums text-cyan-300">Question 1 of {{ quiz_answers|length }}</p>
+                    <p id="quiz-progress-label" class="text-xs font-bold tabular-nums text-emerald-300">Question 1 of {{ quiz_answers|length }}</p>
                 </div>
                 <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-800">
-                    <div id="quiz-progress-bar" class="h-full rounded-full bg-cyan-400 transition-all duration-200" style="width: 0%"></div>
+                    <div id="quiz-progress-bar" class="h-full rounded-full bg-emerald-400 transition-all duration-200" style="width: 0%"></div>
                 </div>
                 <div id="quiz-question-numbers" class="mt-3 flex flex-wrap gap-2" aria-label="Question navigation">
                     {% for answer in quiz_answers %}
                         <button
                             type="button"
-                            class="quiz-question-number flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-slate-950/50 text-xs font-bold text-slate-300 hover:border-cyan-400/50"
+                            class="quiz-question-number flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-slate-950/50 text-xs font-bold text-slate-300 hover:border-emerald-400/50"
                             data-question-jump="{{ forloop.counter0 }}"
                             aria-label="Go to question {{ forloop.counter }}"
                         >{{ forloop.counter }}</button>
@@ -1943,7 +1953,7 @@
                     >
                         <div class="mb-5 flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-400">Question {{ forloop.counter }}</p>
+                                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">Question {{ forloop.counter }}</p>
                                 <legend class="mt-2 block text-base font-bold leading-7 text-white sm:text-lg">{{ answer.question_text_snapshot }}</legend>
                             </div>
                             <span class="shrink-0 rounded-lg bg-slate-950/60 px-2.5 py-1.5 text-[10px] font-bold text-slate-400">Q{{ forloop.counter }}</span>
@@ -1951,15 +1961,15 @@
 
                         <div class="space-y-2.5">
                             {% for option in answer.options_snapshot %}
-                                <label class="quiz-option-label flex cursor-pointer items-start gap-3 rounded-xl border border-white/[0.08] bg-slate-950/40 p-3.5 transition hover:border-cyan-400/40 hover:bg-cyan-400/[0.04] sm:p-4">
+                                <label class="quiz-option-label flex cursor-pointer items-start gap-3 rounded-xl border border-white/[0.08] bg-slate-950/40 p-3.5 transition hover:border-emerald-400/40 hover:bg-emerald-400/[0.04] sm:p-4">
                                     <input
                                         type="radio"
                                         name="answer_{{ answer.pk }}"
                                         value="{{ option.label }}"
-                                        class="mt-1 h-4 w-4 shrink-0 accent-cyan-400"
+                                        class="mt-1 h-4 w-4 shrink-0 accent-emerald-400"
                                         {% if answer.selected_option_label == option.label %}checked{% endif %}
                                     >
-                                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-xs font-extrabold text-cyan-300">{{ option.label }}</span>
+                                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-xs font-extrabold text-emerald-300">{{ option.label }}</span>
                                     <span class="min-w-0 flex-1 break-words text-sm leading-6 text-slate-300">{{ option.text }}</span>
                                 </label>
                             {% endfor %}
@@ -1995,7 +2005,7 @@
                         <button id="quiz-skip-button" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-white/[0.05]">
                             Skip <i class="ri-skip-forward-line"></i>
                         </button>
-                        <button id="quiz-next-button" type="button" class="col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-1">
+                        <button id="quiz-next-button" type="button" class="col-span-2 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-1">
                             Next question <i class="ri-arrow-right-line"></i>
                         </button>
                         <button id="quiz-submit-button" type="submit" class="col-span-2 hidden items-center justify-center gap-2 rounded-lg bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-1">
@@ -2046,12 +2056,12 @@
     {% elif quiz_attempt and quiz_mode == "result" %}
         <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
-                <p class="text-xs font-bold uppercase tracking-[0.16em] text-cyan-400">Quiz result</p>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-400">Quiz result</p>
                 <h2 class="mt-1 break-words text-xl font-bold text-white sm:text-2xl">{{ quiz_attempt.quiz_title_snapshot }}</h2>
                 <p class="mt-2 text-sm text-slate-400">Attempt {{ quiz_attempt.attempt_number }} <span class="px-1 text-slate-600">·</span>{{ quiz_attempt.get_status_display }}</p>
             </div>
-            <div class="rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] px-5 py-4">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-cyan-200">Your score</p>
+            <div class="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-5 py-4">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-200">Your score</p>
                 <p class="mt-1 text-3xl font-black text-white">{{ quiz_attempt.score }} <span class="text-base font-semibold text-slate-400">/ {{ quiz_attempt.maximum_marks }}</span></p>
                 <p class="mt-1 text-xs text-slate-400">{{ quiz_percentage }}%</p>
             </div>
@@ -2085,7 +2095,7 @@
             {% for answer in quiz_answers %}
                 <article class="rounded-xl border border-white/[0.08] bg-white/[0.035] p-4 sm:p-5">
                     <div class="flex items-start justify-between gap-3">
-                        <h3 class="text-sm font-bold leading-6 text-white sm:text-base"><span class="mr-2 text-cyan-400">Q{{ forloop.counter }}.</span>{{ answer.question_text_snapshot }}</h3>
+                        <h3 class="text-sm font-bold leading-6 text-white sm:text-base"><span class="mr-2 text-emerald-400">Q{{ forloop.counter }}.</span>{{ answer.question_text_snapshot }}</h3>
                         {% if answer.is_correct %}
                             <span class="shrink-0 rounded-full bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold text-emerald-300">Correct</span>
                         {% elif answer.selected_option_label %}
@@ -2121,13 +2131,13 @@
         </div>
 
         <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href="{% url 'my_learning_chapter' batch.id subject.id chapter.id %}?tab=quizzes" class="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-300"><i class="ri-arrow-left-line"></i> Back to chapter quizzes</a>
+            <a href="{% url 'my_learning_chapter' batch.id subject.id chapter.id %}?tab=quizzes" class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300"><i class="ri-arrow-left-line"></i> Back to chapter quizzes</a>
             <a href="{% url 'my_learning_chapter' batch.id subject.id chapter.id %}?tab=videos" class="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 px-5 py-3 text-sm font-semibold text-slate-300 hover:bg-white/[0.05]">Continue learning</a>
         </div>
 
     {% else %}
         <div class="mb-5">
-            <p class="text-xs font-bold uppercase tracking-[0.16em] text-cyan-400">Check your understanding</p>
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-400">Check your understanding</p>
             <h2 class="mt-1 text-xl font-bold text-white sm:text-2xl">Chapter quizzes</h2>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Choose a published quiz to begin. Your attempt and final result are saved to your student account.</p>
         </div>
@@ -2143,7 +2153,7 @@
         {% if quiz_cards %}
             <div class="space-y-3">
                 {% for card in quiz_cards %}
-                    <article class="rounded-xl border border-white/[0.07] bg-white/[0.035] p-4 transition hover:border-cyan-400/20 hover:bg-white/[0.055] sm:p-5">
+                    <article class="rounded-xl border border-white/[0.07] bg-white/[0.035] p-4 transition hover:border-emerald-400/20 hover:bg-white/[0.055] sm:p-5">
                         <div class="flex items-start gap-3">
                             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-400/10 text-xl text-violet-300"><i class="ri-questionnaire-line"></i></div>
                             <div class="min-w-0 flex-1">
@@ -2172,13 +2182,13 @@
                         </div>
                         <div class="mt-4">
                             {% if card.active_attempt %}
-                                <a href="{% url 'my_learning_chapter' batch.id subject.id chapter.id %}?attempt={{ card.active_attempt.pk }}&tab=quizzes" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-300 sm:w-auto"><i class="ri-play-circle-line"></i> Resume quiz</a>
+                                <a href="{% url 'my_learning_chapter' batch.id subject.id chapter.id %}?attempt={{ card.active_attempt.pk }}&tab=quizzes" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300 sm:w-auto"><i class="ri-play-circle-line"></i> Resume quiz</a>
                             {% elif card.attempts_used >= card.quiz.maximum_attempts %}
                                 <p class="inline-flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-400"><i class="ri-lock-line"></i> All attempts used</p>
                             {% else %}
                                 <form method="post" action="{% url 'student_quiz_start' batch.id subject.id chapter.id card.quiz.pk %}">
                                     {% csrf_token %}
-                                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-300 sm:w-auto"><i class="ri-play-circle-line"></i> Start quiz</button>
+                                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-400 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300 sm:w-auto"><i class="ri-play-circle-line"></i> Start quiz</button>
                                 </form>
                             {% endif %}
                         </div>
@@ -2203,7 +2213,7 @@
                 hidden
             >
                 <div class="mb-5">
-                    <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-cyan-400">
+                    <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-emerald-400">
                         Live learning
                     </p>
                     <h2 class="mt-1 text-xl font-extrabold text-white sm:text-2xl">
@@ -2240,7 +2250,7 @@
 
                 <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                     <h3 class="flex items-center gap-2 text-base font-extrabold text-white">
-                        <i class="ri-calendar-schedule-line text-lg text-cyan-400"></i>
+                        <i class="ri-calendar-schedule-line text-lg text-emerald-400"></i>
                         Class Schedule
                     </h3>
                     <span class="rounded-lg border border-white/10 bg-white/[.035] px-3 py-2 text-[10px] font-semibold text-slate-400">
@@ -2294,7 +2304,7 @@
                                     </div>
 
                                     <div class="chapter-live-card-time">
-                                        <span><i class="ri-calendar-line text-cyan-400"></i>
+                                        <span><i class="ri-calendar-line text-emerald-400"></i>
                                             {{ live_class.local_start|date:"D, d M Y" }},
                                             {{ live_class.local_start|date:"g:i A" }} – {{ live_class.local_end|date:"g:i A" }}
                                         </span>
@@ -2323,7 +2333,7 @@
                     </div>
                 {% else %}
                     <div class="chapter-live-empty">
-                        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400/10 text-3xl text-cyan-400">
+                        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400/10 text-3xl text-emerald-400">
                             <i class="ri-live-line"></i>
                         </div>
                         <h3 class="mt-4 text-base font-bold text-white">No live classes scheduled</h3>
@@ -2355,14 +2365,14 @@
                                 <h2 class="text-base font-bold text-white">Chapter discussion</h2>
                                 <p class="mt-1 text-xs text-slate-500">Questions, comments and replies for this chapter</p>
                             </div>
-                            <span id="discussion-status" class="shrink-0 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-xs font-bold tabular-nums text-cyan-300">Loading…</span>
+                            <span id="discussion-status" class="shrink-0 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold tabular-nums text-emerald-300">Loading…</span>
                         </div>
 
                         <div id="discussion-loading" class="py-12 text-center text-sm text-slate-400">
-                            <i class="ri-loader-4-line mr-2 animate-spin text-cyan-300"></i> Loading chapter discussion…
+                            <i class="ri-loader-4-line mr-2 animate-spin text-emerald-300"></i> Loading chapter discussion…
                         </div>
                         <div id="discussion-empty" class="hidden py-12 text-center">
-                            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cyan-400/10 text-2xl text-cyan-300">
+                            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/10 text-2xl text-emerald-300">
                                 <i class="ri-chat-new-line"></i>
                             </div>
                             <h3 class="mt-3 text-sm font-bold text-white">No comments yet</h3>
@@ -2473,7 +2483,7 @@
 
                 </div>
 
-                <i class="ri-list-check-2 text-xl text-cyan-400"></i>
+                <i class="ri-list-check-2 text-xl text-emerald-400"></i>
 
             </div>
 
@@ -2665,7 +2675,7 @@
 
                             >
 
-                                <i class="ri-play-circle-line shrink-0 text-xl text-cyan-400"></i>
+                                <i class="ri-play-circle-line shrink-0 text-xl text-emerald-400"></i>
 
                                 <span class="min-w-0 flex-1">
 
@@ -2775,7 +2785,7 @@
 
                                         rel="noopener"
 
-                                        class="shrink-0 p-1.5 text-slate-400 hover:text-cyan-400"
+                                        class="shrink-0 p-1.5 text-slate-400 hover:text-emerald-400"
 
                                         aria-label="Download {{ pdf.pdf_name }}"
 
@@ -2873,7 +2883,7 @@
             >
                 <div class="mb-3 flex items-center justify-between gap-2 px-1 pt-2">
                     <h3 class="text-xs font-extrabold text-white">
-                        <i class="ri-live-line mr-1 text-cyan-400"></i>
+                        <i class="ri-live-line mr-1 text-emerald-400"></i>
                         Live Classes ({{ chapter.chapter_name }})
                     </h3>
                     <span class="text-[10px] text-slate-500">{{ chapter_live_class_counts.total }}</span>
@@ -2912,7 +2922,7 @@
                     </div>
                 {% else %}
                     <div class="px-2 py-8 text-center">
-                        <i class="ri-live-line text-2xl text-cyan-400"></i>
+                        <i class="ri-live-line text-2xl text-emerald-400"></i>
                         <p class="mt-3 text-xs font-semibold text-slate-300">No chapter classes yet</p>
                         <p class="mt-2 text-[11px] leading-5 text-slate-500">
                             Scheduled classes for this chapter will appear here.
@@ -2979,6 +2989,32 @@
         const tabChanged = activeTabName !== tabName;
 
         activeTabName = tabName;
+        const progressHeader = workspace.querySelector("#learning-header-progress");
+        if (progressHeader) {
+            progressHeader.hidden = !["videos", "pdfs"].includes(tabName);
+        }
+
+        // The shared header must always reflect the active tab's selected item.
+        // This prevents stale video progress being shown when switching to PDFs.
+        if (tabName === "pdfs") {
+            const activePdf = workspace.querySelector("[data-pdf-item].active");
+            if (activePdf && typeof paintPdfProgress === "function") {
+                paintPdfProgress(
+                    activePdf.dataset.progressPercent || "0",
+                    activePdf.dataset.progressCompleted === "true"
+                );
+            }
+        } else if (tabName === "videos") {
+            const activeVideo = workspace.querySelector("[data-video-item].active");
+            if (activeVideo && typeof paintVideoProgress === "function") {
+                paintVideoProgress(
+                    activeVideo.dataset.progressPercent || "0",
+                    "",
+                    activeVideo.dataset.progressCompleted === "true"
+                );
+            }
+        }
+
         if (updateUrl !== false) updateLearningUrl(tabName, null, null);
 
         tabButtons.forEach(function (button) {
@@ -3074,6 +3110,9 @@
 
     function selectVideo(item, updateUrl) {
         if (!item) return;
+        if (trackingVideoId && trackingVideoId !== (item.dataset.videoKey || "")) {
+            saveVideoProgress();
+        }
         const videoUrl = item.dataset.videoUrl || "";
         if (!videoPlayer || !videoUrl) return;
 
@@ -3093,222 +3132,345 @@
         });
 
         activateTab("videos", false);
+        paintVideoProgress(
+            item.dataset.progressPercent || "0",
+            "",
+            item.dataset.progressCompleted === "true"
+        );
         if (updateUrl !== false) updateLearningUrl("videos", "video", selectedVideoKey);
+        if (typeof startVideoTrackingSession === "function") startVideoTrackingSession();
     }
+
 
     workspace.querySelectorAll("[data-video-item]").forEach(function (item) {
         item.addEventListener("click", function () { selectVideo(item, true); });
     });
 
+    // Track unique video playback intervals. Seeking, pausing, buffering,
+    // hidden tabs, and background playback are not counted as watched time.
+    const headerProgress = workspace.querySelector("#learning-header-progress");
+    const videoProgressBar = workspace.querySelector("#learning-header-progress-bar");
+    const videoProgressLabel = workspace.querySelector("#learning-header-progress-label");
+    const videoProgressMessage = null;
+    const headerProgressTitle = workspace.querySelector("#learning-header-progress-title");
+    const videoProgressEndpointTemplate = "{% url 'track_video_progress' 0 %}";
+    let trackingVideoId = "";
+    let lastPlaybackPosition = null;
+    let playbackTimerStartedAt = 0;
+    let pendingVideoIntervals = [];
+    let videoSaveInFlight = false;
+    let videoSaveTimer = null;
+    let uniqueWatchedIntervals = [];
+
+    function getLearningCsrfToken() {
+        const input = document.querySelector(
+            "#learning-progress-csrf-form input[name='csrfmiddlewaretoken']"
+        );
+        return input ? input.value : "";
+    }
+
+    function paintVideoProgress(percent, message, completed) {
+        if (headerProgressTitle) headerProgressTitle.textContent = "Video learning progress";
+        const actualPercent = Math.max(0, Math.min(100, Number(percent) || 0));
+
+        // 90% unique watched coverage is the completion requirement.
+        // Once the server confirms completion, present the activity as
+        // 100% complete in the UI while retaining the 90% backend rule.
+        const displayPercent = completed ? 100 : actualPercent;
+
+        if (videoProgressBar) {
+            videoProgressBar.style.width = displayPercent + "%";
+        }
+
+        if (videoProgressLabel) {
+            videoProgressLabel.textContent = completed
+                ? "100% · Completed ✓"
+                : Math.floor(actualPercent) + "%";
+            videoProgressLabel.classList.toggle("text-emerald-300", !!completed);
+        }
+
+        if (videoProgressMessage && message) {
+            videoProgressMessage.textContent = message;
+        }
+    }
+
+    function videoEndpoint(videoId) {
+        return videoProgressEndpointTemplate.replace(/\/0\/?$/, "/" + encodeURIComponent(videoId) + "/");
+    }
+
+    function parseJsonArray(value) {
+        try {
+            const parsed = JSON.parse(value || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function mergeIntervals(intervals) {
+        const sorted = intervals.map(function (range) {
+            if (Array.isArray(range)) return [Number(range[0]), Number(range[1])];
+            if (range && typeof range === "object") return [Number(range.start), Number(range.end)];
+            return [];
+        }).filter(function (range) {
+            return range.length === 2 && Number.isFinite(range[0]) && Number.isFinite(range[1]) && range[1] > range[0];
+        }).sort(function (a, b) { return a[0] - b[0]; });
+        const merged = [];
+        sorted.forEach(function (range) {
+            const last = merged[merged.length - 1];
+            if (last && range[0] <= last[1] + 0.05) last[1] = Math.max(last[1], range[1]);
+            else merged.push(range.slice());
+        });
+        return merged;
+    }
+
+    function addUniqueVideoInterval(start, end) {
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
+        pendingVideoIntervals.push([Math.max(0, start), Math.max(0, end)]);
+        uniqueWatchedIntervals.push([Math.max(0, start), Math.max(0, end)]);
+        uniqueWatchedIntervals = mergeIntervals(uniqueWatchedIntervals);
+    }
+
+    async function saveVideoProgress() {
+        if (!videoPlayer || !trackingVideoId || !pendingVideoIntervals.length || videoSaveInFlight) return;
+        const duration = Number(videoPlayer.duration);
+        if (!Number.isFinite(duration) || duration <= 0) return;
+        const savedPosition = Number(videoPlayer.currentTime) || 0;
+        const savingVideoId = trackingVideoId;
+        const intervals = pendingVideoIntervals.splice(0, 30).map(function (range) {
+            return { start: range[0], end: range[1] };
+        });
+        videoSaveInFlight = true;
+        try {
+            const response = await fetch(videoEndpoint(savingVideoId), {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getLearningCsrfToken(),
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: JSON.stringify({
+                    duration_seconds: duration,
+                    last_position_seconds: savedPosition,
+                    intervals: intervals
+                })
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || "Progress could not be saved.");
+            if (trackingVideoId === savingVideoId) {
+                paintVideoProgress(data.progress_percentage, data.is_completed
+                    ? "This video has reached the 90% completion requirement."
+                    : "Your watched playback time is being saved. Seeking does not count.", data.is_completed);
+            }
+        } catch (error) {
+            // Return unsaved intervals to the queue so a later save can retry.
+            pendingVideoIntervals = intervals.map(function (range) {
+                return [range.start, range.end];
+            }).concat(pendingVideoIntervals);
+            if (trackingVideoId === savingVideoId) {
+                paintVideoProgress(0, "Progress could not be saved yet. It will retry during playback.", false);
+            }
+        } finally {
+            videoSaveInFlight = false;
+        }
+    }
+
+    function startVideoTrackingSession() {
+        if (videoSaveTimer) window.clearInterval(videoSaveTimer);
+        trackingVideoId = "";
+        lastPlaybackPosition = null;
+        playbackTimerStartedAt = 0;
+        pendingVideoIntervals = [];
+        uniqueWatchedIntervals = [];
+        const activeItem = workspace.querySelector("[data-video-item].active");
+        trackingVideoId = activeItem ? (activeItem.dataset.videoKey || "") : "";
+        const savedIntervals = parseJsonArray(activeItem ? activeItem.dataset.watchedIntervals : "[]");
+        uniqueWatchedIntervals = mergeIntervals(savedIntervals);
+        paintVideoProgress(
+            activeItem ? activeItem.dataset.progressPercent : 0,
+            "90% unique watched coverage is required to complete this video.",
+            activeItem ? activeItem.dataset.progressCompleted === "true" : false
+        );
+        if (headerProgressTitle) headerProgressTitle.textContent = "Video learning progress";
+        if (videoPlayer) {
+            const restorePosition = Math.max(0, Number(activeItem ? activeItem.dataset.lastPosition : 0) || 0);
+            videoPlayer.addEventListener("loadedmetadata", function () {
+                if (restorePosition > 0 && Number.isFinite(videoPlayer.duration)) {
+                    videoPlayer.currentTime = Math.min(restorePosition, Math.max(0, videoPlayer.duration - 0.25));
+                }
+                lastPlaybackPosition = Number(videoPlayer.currentTime) || 0;
+            }, { once: true });
+        }
+        videoSaveTimer = window.setInterval(saveVideoProgress, 5000);
+    }
+
+    if (videoPlayer) {
+        videoPlayer.addEventListener("play", function () {
+            lastPlaybackPosition = Number(videoPlayer.currentTime) || 0;
+            playbackTimerStartedAt = Date.now();
+        });
+        videoPlayer.addEventListener("timeupdate", function () {
+            if (videoPlayer.paused || videoPlayer.seeking || document.hidden) return;
+            const current = Number(videoPlayer.currentTime);
+            if (!Number.isFinite(current)) return;
+            if (lastPlaybackPosition !== null) {
+                const delta = current - lastPlaybackPosition;
+                // Count only plausible real-time playback (normal playback up to 1.5x).
+                if (delta > 0 && delta <= 1.6) addUniqueVideoInterval(current - delta, current);
+            }
+            lastPlaybackPosition = current;
+        });
+        ["pause", "seeking", "waiting", "ended"].forEach(function (eventName) {
+            videoPlayer.addEventListener(eventName, function () {
+                lastPlaybackPosition = Number(videoPlayer.currentTime) || 0;
+                if (eventName !== "waiting") saveVideoProgress();
+            });
+        });
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+                lastPlaybackPosition = null;
+                saveVideoProgress();
+            } else if (videoPlayer && !videoPlayer.paused) {
+                lastPlaybackPosition = Number(videoPlayer.currentTime) || 0;
+            }
+        });
+        window.addEventListener("pagehide", saveVideoProgress);
+    }
+
+    // ---------------------------------------------------------
+    // PDF OPENING + COMPLETION
+    // A PDF is completed only when the student clicks the new-tab link.
+    // Selecting a PDF card alone does not mark it completed.
     // ---------------------------------------------------------
 
-        // PDF SELECTION
-
-    // Keep the preview, thumbnail, open/download links, and both selectors synchronized.
-
     const pdfTitle = workspace.querySelector("#learning-pdf-title");
-
     const pdfDescription = workspace.querySelector("#learning-pdf-description");
-
     const pdfDownload = workspace.querySelector("#learning-pdf-download");
+    const pdfPreviewOpen = workspace.querySelector("#learning-pdf-preview-open");
+    const pdfPreviewImage = workspace.querySelector("#learning-pdf-preview-image");
+    const pdfPageStatus = workspace.querySelector("#learning-pdf-page-status");
+    const pdfProgressEndpointTemplate = "{% url 'track_pdf_progress' 0 %}";
 
-    const pdfOpen = workspace.querySelector("#learning-pdf-open");
+    function pdfEndpoint(pdfId) {
+        return pdfProgressEndpointTemplate.replace(
+            /\/0\/?$/,
+            "/" + encodeURIComponent(pdfId) + "/"
+        );
+    }
 
-    const pdfThumbnail = workspace.querySelector("#learning-pdf-thumbnail");
-
-    const pdfThumbnailFallback = workspace.querySelector("#learning-pdf-thumbnail-fallback");
+    function paintPdfProgress(percent, completed) {
+        const value = Math.max(0, Math.min(100, Number(percent) || 0));
+        if (headerProgressTitle) {
+            headerProgressTitle.textContent = "PDF learning progress";
+        }
+        if (videoProgressBar) {
+            videoProgressBar.style.width = (completed ? 100 : value) + "%";
+        }
+        if (videoProgressLabel) {
+            videoProgressLabel.textContent = completed
+                ? "100% · PDF opened ✓"
+                : Math.floor(value) + "%";
+            videoProgressLabel.classList.toggle("text-emerald-300", !!completed);
+        }
+        if (pdfPageStatus) {
+            pdfPageStatus.textContent = completed
+                ? "PDF opened in a new tab and marked completed."
+                : "Click the PDF thumbnail to open this PDF in a new tab.";
+        }
+    }
 
     function selectPdf(item) {
-
-        if (!item) {
-
-            return;
-
-        }
+        if (!item) return;
 
         const pdfUrl = item.dataset.pdfUrl || "";
-
-        if (!pdfUrl) {
-
-            return;
-
-        }
+        if (!pdfUrl) return;
 
         const pdfName = item.dataset.pdfName || "Chapter PDF";
-
         const pdfDescriptionText =
-
             item.dataset.pdfDescription || "No description has been added for this PDF.";
-
         const pdfKey = item.dataset.pdfKey || "";
 
-        const thumbnailUrl = item.dataset.pdfThumbnail || "";
+        if (pdfTitle) pdfTitle.textContent = pdfName;
+        if (pdfDescription) pdfDescription.textContent = pdfDescriptionText;
 
-        if (pdfTitle) {
-
-            pdfTitle.textContent = pdfName;
-
+        if (pdfPreviewImage) {
+            pdfPreviewImage.src = item.dataset.pdfThumbnail || "";
+            pdfPreviewImage.alt = pdfName + " preview";
         }
-
-        if (pdfDescription) {
-
-            pdfDescription.textContent = pdfDescriptionText;
-
+        if (pdfPreviewOpen) {
+            pdfPreviewOpen.href = pdfUrl;
+            pdfPreviewOpen.setAttribute("aria-label", "Open " + pdfName + " in a new tab");
         }
 
         if (pdfDownload) {
-
             pdfDownload.href = pdfUrl;
-
             pdfDownload.setAttribute("download", "");
-
             pdfDownload.setAttribute("aria-label", "Download " + pdfName);
-
-        }
-
-        if (pdfOpen) {
-
-            pdfOpen.href = pdfUrl;
-
-            pdfOpen.setAttribute("target", "_blank");
-
-            pdfOpen.setAttribute("rel", "noopener noreferrer");
-
-            pdfOpen.setAttribute("aria-label", "Open " + pdfName + " in a new tab");
-
-        }
-
-        if (pdfThumbnail) {
-
-            if (thumbnailUrl) {
-
-                pdfThumbnail.src = thumbnailUrl;
-
-                pdfThumbnail.alt = "Preview of " + pdfName;
-
-                pdfThumbnail.classList.remove("hidden");
-
-                if (pdfThumbnailFallback) {
-
-                    pdfThumbnailFallback.classList.add("hidden");
-
-                }
-
-            } else {
-
-                pdfThumbnail.removeAttribute("src");
-
-                pdfThumbnail.alt = "";
-
-                pdfThumbnail.classList.add("hidden");
-
-                if (pdfThumbnailFallback) {
-
-                    pdfThumbnailFallback.classList.remove("hidden");
-
-                }
-
-            }
-
-            pdfThumbnail.onerror = function () {
-
-                pdfThumbnail.classList.add("hidden");
-
-                if (pdfThumbnailFallback) {
-
-                    pdfThumbnailFallback.classList.remove("hidden");
-
-                }
-
-            };
-
         }
 
         workspace.querySelectorAll("[data-pdf-item]").forEach(function (other) {
-
             const samePdf = pdfKey
-
                 ? other.dataset.pdfKey === pdfKey
-
                 : other === item;
-
             other.classList.toggle("active", samePdf);
-
             other.setAttribute("aria-pressed", String(samePdf));
-
         });
 
         activateTab("pdfs", false);
+        paintPdfProgress(
+            item.dataset.progressPercent || "0",
+            item.dataset.progressCompleted === "true"
+        );
         updateLearningUrl("pdfs", "pdf", pdfKey);
-
     }
 
     workspace.querySelectorAll("[data-pdf-item]").forEach(function (item) {
-
         item.addEventListener("click", function (event) {
-
-            if (event.target.closest("a")) {
-
-                return;
-
-            }
-
+            if (event.target.closest("a")) return;
             selectPdf(item);
-
         });
-
     });
 
-    // Keep keyboard navigation usable for the content tabs.
+    if (pdfPreviewOpen) {
+        pdfPreviewOpen.addEventListener("click", async function () {
+            const selectedPdf = workspace.querySelector("[data-pdf-item].active");
+            if (!selectedPdf) return;
 
-    tabButtons.forEach(function (button) {
+            const pdfId = selectedPdf.dataset.pdfKey;
+            if (!pdfId) return;
 
-        button.addEventListener("keydown", function (event) {
+            // Keep the anchor's normal target="_blank" navigation.
+            // Save completion separately while the browser opens the PDF.
+            try {
+                const response = await fetch(pdfEndpoint(pdfId), {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getLearningCsrfToken(),
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: "{}"
+                });
+                const data = await response.json();
 
-            const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+                if (!response.ok || !data.success || !data.is_completed) {
+                    throw new Error(data.message || "PDF completion could not be saved.");
+                }
 
-            if (!keys.includes(event.key)) {
-
-                return;
-
+                selectedPdf.dataset.progressPercent = "100";
+                selectedPdf.dataset.progressCompleted = "true";
+                paintPdfProgress(100, true);
+            } catch (error) {
+                console.error("PDF open progress error:", error);
+                if (pdfPageStatus) {
+                    pdfPageStatus.textContent =
+                        "The PDF opened, but completion could not be saved. Refresh and try again.";
+                }
             }
-
-            event.preventDefault();
-
-            const buttons = Array.from(tabButtons);
-
-            const currentIndex = buttons.indexOf(button);
-
-            let nextIndex = currentIndex;
-
-            if (event.key === "ArrowRight") {
-
-                nextIndex = (currentIndex + 1) % buttons.length;
-
-            } else if (event.key === "ArrowLeft") {
-
-                nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
-
-            } else if (event.key === "Home") {
-
-                nextIndex = 0;
-
-            } else if (event.key === "End") {
-
-                nextIndex = buttons.length - 1;
-
-            }
-
-            const nextButton = buttons[nextIndex];
-
-            nextButton.focus();
-
-            activateTab(nextButton.dataset.learningTab);
-
         });
-
-    });
-
+    }
 
     // Start the initial learning panel at its true top after the first layout pass.
     requestAnimationFrame(function () {
@@ -3386,8 +3548,8 @@
                 const answered = questionIsAnswered(card);
                 const isCurrent = index === currentQuestion;
                 button.dataset.answered = answered ? "true" : "false";
-                button.classList.toggle("border-cyan-300", isCurrent);
-                button.classList.toggle("bg-cyan-400", isCurrent);
+                button.classList.toggle("border-emerald-300", isCurrent);
+                button.classList.toggle("bg-emerald-400", isCurrent);
                 button.classList.toggle("text-slate-950", isCurrent);
                 button.classList.toggle("border-emerald-400/40", !isCurrent && answered);
                 button.classList.toggle("bg-emerald-400/10", !isCurrent && answered);
@@ -4139,9 +4301,9 @@
             if (!target) return;
             event.preventDefault();
             target.scrollIntoView({ behavior: "smooth", block: "center" });
-            target.classList.add("ring-2", "ring-cyan-400/60");
+            target.classList.add("ring-2", "ring-emerald-400/60");
             window.setTimeout(() => {
-                target.classList.remove("ring-2", "ring-cyan-400/60");
+                target.classList.remove("ring-2", "ring-emerald-400/60");
             }, 1200);
         });
     });

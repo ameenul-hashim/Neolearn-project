@@ -1,0 +1,57 @@
+{% extends "students/base_student.html" %}
+{% block title %}{{ chapter.chapter_name }} Progress | NeoLearner{% endblock %}
+{% block student_content %}
+
+<style>
+.lp-page{color:#e5edf5;max-width:1440px;margin:0 auto;padding:28px 24px 48px}
+.lp-muted{color:#91a4b8}.lp-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6ee7c2;font-weight:800}
+.lp-title{font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.035em;color:#f8fafc;margin:7px 0}
+.lp-card{background:linear-gradient(145deg,rgba(15,31,49,.96),rgba(9,23,38,.96));border:1px solid rgba(148,163,184,.13);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.lp-stat{padding:19px 20px;min-height:112px}.lp-stat-label{font-size:12px;color:#9aafc2;font-weight:600}.lp-stat-value{font-size:27px;font-weight:800;color:#f8fafc;margin-top:8px;line-height:1.1}
+.lp-track{height:9px;border-radius:99px;background:rgba(148,163,184,.15);overflow:hidden}.lp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#67e8f9)}
+.lp-link{color:#a7f3d0;text-decoration:none}.lp-link:hover{color:#a5f3fc}
+.lp-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lp-item{padding:18px 20px;border-bottom:1px solid rgba(148,163,184,.10)}.lp-item:last-child{border-bottom:0}
+.lp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(52,211,153,.2);background:rgba(16,185,129,.09);color:#a7f3d0;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(52,211,153,.28);background:rgba(16,185,129,.12);color:#a7f3d0;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:750;text-decoration:none;transition:.18s}
+.lp-btn:hover{background:rgba(16,185,129,.2);border-color:rgba(52,211,153,.5);color:#d1fae5;transform:translateY(-1px)}
+.lp-empty{padding:34px 22px;text-align:center}.lp-empty-icon{width:52px;height:52px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;background:rgba(16,185,129,.1);color:#6ee7b7;font-size:23px}
+.lp-breadcrumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#8296aa;font-size:12px;margin-bottom:23px}.lp-breadcrumb a{color:#9debd0;text-decoration:none}.lp-breadcrumb a:hover{color:#a5f3fc}
+.lp-section-title{font-size:16px;font-weight:800;color:#f1f5f9}.lp-number{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.lp-page{padding:20px 14px 36px}.lp-item{padding:16px}.lp-row{align-items:flex-start}.lp-stat-value{font-size:24px}}
+</style>
+
+<div class="lp-page">
+  <nav class="lp-breadcrumb"><a href="{% url 'learning_progress' %}">Learning Progress</a><i class="ri-arrow-right-s-line"></i><a href="{% url 'learning_progress_batch' batch.pk %}">{{ batch.batch_name }}</a><i class="ri-arrow-right-s-line"></i><a href="{% url 'learning_progress_subject' batch.pk subject.pk %}">{{ subject.subject_name }}</a><i class="ri-arrow-right-s-line"></i><span>{{ chapter.chapter_name }}</span></nav>
+  <div class="lp-row mb-6"><div><div class="lp-kicker">Chapter details</div><h1 class="lp-title">{{ chapter.chapter_name }}</h1><p class="lp-muted text-sm">{{ subject.subject_name }} · {{ batch.batch_name }}</p></div><a class="lp-btn shrink-0" href="{{ continue_learning_url }}"><i class="ri-play-circle-line"></i> Continue learning</a></div>
+
+  <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="lp-card lp-stat"><div class="lp-stat-label">Chapter completion</div><div class="lp-stat-value">{% if progress_percentage != None %}{{ progress_percentage|floatformat:1 }}%{% else %}—{% endif %}</div><p class="lp-muted text-xs mt-2">{% if has_required_content %}Required items completed{% else %}No required content yet{% endif %}</p></div>
+    <div class="lp-card lp-stat"><div class="lp-stat-label">Completed required items</div><div class="lp-stat-value">{{ completed_total }}<span class="lp-muted text-base"> / {{ required_total }}</span></div><p class="lp-muted text-xs mt-2">{{ remaining_total }} remaining</p></div>
+    <div class="lp-card lp-stat"><div class="lp-stat-label">Quiz pass mark</div><div class="lp-stat-value">{{ quiz_pass_percentage|floatformat:0 }}%</div><p class="lp-muted text-xs mt-2">A submitted attempt must meet this score to complete a quiz.</p></div>
+  </section>
+
+  <div class="space-y-5">
+    <section class="lp-card overflow-hidden">
+      <div class="lp-row p-5 border-b border-white/5"><div><h2 class="lp-section-title"><i class="ri-video-line text-emerald-300 mr-2"></i>Videos</h2><p class="lp-muted text-xs mt-1">Completion requires at least {{ video_completion_percentage|floatformat:0 }}% unique watched coverage.</p></div><span class="lp-chip">{{ completed_video_count }} / {{ video_rows|length }} complete</span></div>
+      {% for row in video_rows %}
+        <div class="lp-item"><div class="lp-row"><div class="min-w-0 flex-1"><div class="text-sm font-bold text-slate-100">{{ row.content.video_name|default:"Course video" }}</div><p class="lp-muted text-xs mt-1">{% if row.is_completed %}Completed{% elif row.progress.status == "in_progress" %}In progress{% else %}Not started{% endif %} · {{ row.progress.progress_percentage|floatformat:1 }}% watched</p></div><span class="lp-chip">{% if row.is_completed %}<i class="ri-check-line"></i> Complete{% else %}{{ row.progress.progress_percentage|floatformat:0 }}%{% endif %}</span></div><div class="lp-track mt-3"><div class="lp-fill" style="width:{{ row.progress.progress_percentage }}%"></div></div></div>
+      {% empty %}<div class="p-5 lp-muted text-sm">No required published videos in this chapter.</div>{% endfor %}
+    </section>
+
+    <section class="lp-card overflow-hidden">
+      <div class="lp-row p-5 border-b border-white/5"><div><h2 class="lp-section-title"><i class="ri-file-pdf-2-line text-cyan-300 mr-2"></i>PDF materials</h2><p class="lp-muted text-xs mt-1">Every page in the current PDF version must be viewed.</p></div><span class="lp-chip">{{ completed_pdf_count }} / {{ pdf_rows|length }} complete</span></div>
+      {% for row in pdf_rows %}
+        <div class="lp-item"><div class="lp-row"><div class="min-w-0 flex-1"><div class="text-sm font-bold text-slate-100">{{ row.content.pdf_name|default:"PDF material" }}</div><p class="lp-muted text-xs mt-1">{{ row.progress.viewed_page_count }} of {{ row.progress.total_pages }} pages viewed</p></div><span class="lp-chip">{% if row.is_completed %}<i class="ri-check-line"></i> Complete{% else %}{{ row.progress.progress_percentage|floatformat:0 }}%{% endif %}</span></div><div class="lp-track mt-3"><div class="lp-fill" style="width:{{ row.progress.progress_percentage }}%"></div></div></div>
+      {% empty %}<div class="p-5 lp-muted text-sm">No required published PDFs in this chapter.</div>{% endfor %}
+    </section>
+
+    <section class="lp-card overflow-hidden">
+      <div class="lp-row p-5 border-b border-white/5"><div><h2 class="lp-section-title"><i class="ri-questionnaire-line text-amber-300 mr-2"></i>Quizzes</h2><p class="lp-muted text-xs mt-1">A submitted attempt scoring at least {{ quiz_pass_percentage|floatformat:0 }}% completes the quiz.</p></div><span class="lp-chip">{{ completed_quiz_count }} / {{ quiz_rows|length }} passed</span></div>
+      {% for row in quiz_rows %}
+        <div class="lp-item"><div class="lp-row"><div class="min-w-0 flex-1"><div class="text-sm font-bold text-slate-100">{{ row.content.quiz_name|default:"Chapter quiz" }}</div><p class="lp-muted text-xs mt-1">{% if row.is_completed %}Passed{% elif row.progress.status == "attempted" %}Attempted · latest score {{ row.progress.latest_score|default:0|floatformat:1 }}%{% else %}Not attempted{% endif %} · {{ row.progress.attempt_count }} submitted attempts</p></div><span class="lp-chip">{% if row.is_completed %}<i class="ri-check-line"></i> Passed{% elif row.progress.status == "attempted" %}Attempted{% else %}Not started{% endif %}</span></div></div>
+      {% empty %}<div class="p-5 lp-muted text-sm">No required published quizzes in this chapter.</div>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

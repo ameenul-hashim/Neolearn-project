@@ -820,15 +820,16 @@ SIDEBAR
                     <span class="soon-pill">SOON</span>
                 </div>
 
-                <div
-                    class="student-nav-link coming-soon-link"
-                    aria-disabled="true"
+                
+                <a
+                    href="{% url 'learning_progress' %}"
                     data-tooltip="Learning Progress"
+                    class="student-nav-link {% if request.resolver_match.url_name == 'learning_progress' or request.resolver_match.url_name == 'learning_progress_batch' or request.resolver_match.url_name == 'learning_progress_subject' or request.resolver_match.url_name == 'learning_progress_chapter' %}active-menu{% endif %}"
                 >
                     <i class="ri-bar-chart-2-line shrink-0"></i>
                     <span class="sidebar-nav-text truncate">Learning Progress</span>
-                    <span class="soon-pill">SOON</span>
-                </div>
+                </a>
+
 
                 <!-- ACCOUNT & SUPPORT -->
                 <div class="nav-label mt-4">Account &amp; Support</div>

@@ -75,7 +75,7 @@ from .helpers import (
 
 from django.shortcuts import get_object_or_404
 from django.core.mail import send_mail
-from admins.models import (Batch,Subject,Coupon,FAQVideo,BatchChangeLog,)
+from admins.models import (Batch,Subject,Coupon,FAQVideo,BatchChangeLog,BatchStudentAccess)
 from django.db import models,transaction
 from teachers.models import (Teacher,TeacherBatch,TeacherSubject,)
 from decimal import Decimal
@@ -784,6 +784,149 @@ def delete_student_view(request, user_id):
 
     return redirect("admin_students")
 
+
+# ==========================================================
+# BATCH-WISE STUDENT MANAGEMENT
+# ==========================================================
+
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+@admin_required
+def batch_student_management_view(request, batch_id):
+    """
+    Show only students with an active purchase for this batch.
+
+    This view is read-only with respect to purchases and payments.
+    BatchStudentAccess is used only to display the separate
+    batch-specific access restriction.
+    """
+
+    batch = get_object_or_404(Batch, pk=batch_id)
+
+    search = request.GET.get("search", "").strip()
+    access_filter = request.GET.get("access", "all").strip().lower()
+    sort = request.GET.get("sort", "newest").strip().lower()
+
+    # Only successfully purchased and currently active enrollments.
+    purchases = (
+        StudentBatchPurchase.objects
+        .filter(
+            batch=batch,
+            status=StudentBatchPurchase.Status.ACTIVE,
+        )
+        .select_related(
+            "student",
+            "order",
+            "order_item",
+        )
+        .order_by("-purchased_at", "-id")
+    )
+
+    if search:
+        purchases = purchases.filter(
+            Q(student__username__icontains=search)
+            | Q(student__email__icontains=search)
+            | Q(student__first_name__icontains=search)
+            | Q(student__last_name__icontains=search)
+            | Q(
+                student__studentprofile__neo_student_id__icontains=search
+            )
+        )
+
+    # Get the blocked student IDs for this batch only.
+    blocked_student_ids = set(
+        BatchStudentAccess.objects.filter(
+            batch=batch,
+            is_blocked=True,
+        ).values_list("student_id", flat=True)
+    )
+
+    # Access filter does not change purchase status.
+    if access_filter == "blocked":
+        purchases = purchases.filter(
+            student_id__in=blocked_student_ids
+        )
+    elif access_filter == "allowed":
+        purchases = purchases.exclude(
+            student_id__in=blocked_student_ids
+        )
+    else:
+        access_filter = "all"
+
+    # Sorting.
+    if sort == "oldest":
+        purchases = purchases.order_by("purchased_at", "id")
+    elif sort == "name_asc":
+        purchases = purchases.order_by(
+            "student__first_name",
+            "student__last_name",
+            "student__username",
+        )
+    elif sort == "name_desc":
+        purchases = purchases.order_by(
+            "-student__first_name",
+            "-student__last_name",
+            "-student__username",
+        )
+    else:
+        sort = "newest"
+        purchases = purchases.order_by("-purchased_at", "-id")
+
+    # Summary counts are independent of the active filters.
+    total_purchased = StudentBatchPurchase.objects.filter(
+        batch=batch,
+        status=StudentBatchPurchase.Status.ACTIVE,
+    ).count()
+
+    blocked_count = BatchStudentAccess.objects.filter(
+        batch=batch,
+        is_blocked=True,
+        student__purchased_batches__batch=batch,
+        student__purchased_batches__status=StudentBatchPurchase.Status.ACTIVE,
+    ).values("student_id").distinct().count()
+
+    allowed_count = max(total_purchased - blocked_count, 0)
+
+    paginator = Paginator(purchases, 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    # Add display-only access status to each purchase row.
+    for purchase in page_obj.object_list:
+        purchase.access_is_blocked = (
+            purchase.student_id in blocked_student_ids
+        )
+
+        profile = getattr(
+            purchase.student,
+            "studentprofile",
+            None,
+        )
+
+        purchase.neo_student_id_display = (
+            getattr(profile, "neo_student_id", "")
+            if profile else ""
+        )
+
+    context = {
+        "batch": batch,
+        "page_obj": page_obj,
+        "purchases": page_obj.object_list,
+        "search": search,
+        "access_filter": access_filter,
+        "sort": sort,
+        "total_purchased": total_purchased,
+        "blocked_count": blocked_count,
+        "allowed_count": allowed_count,
+    }
+
+    return render(
+        request,
+        "admins/batches/batch_student_management.html",
+        context,
+    )
 
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 @admin_required

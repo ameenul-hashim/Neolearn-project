@@ -61,6 +61,8 @@ from .views import (
     batch_subjects,
 
     batch_timeline_view,
+    
+    batch_student_management_view,
 
 
 
@@ -441,7 +443,11 @@ urlpatterns = [
         name="batch_timeline",
     ),
 
-
+    path(
+    "batches/<int:batch_id>/students/",
+    batch_student_management_view,
+    name="batch_student_management",
+    ),
 
     # ==========================================================
 

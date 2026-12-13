@@ -2318,6 +2318,7 @@
         data-chapter-form-errors="{% if chapter_form_errors %}1{% else %}0{% endif %}"
         data-video-create-open="{% if video_create_open %}1{% else %}0{% endif %}"
         data-pdf-create-open="{% if pdf_create_open %}1{% else %}0{% endif %}"
+        data-quiz-create-open="{% if quiz_create_open %}1{% else %}0{% endif %}"
     >
         <span id="courseBuilderSelectedChapterLabel">{% if selected_chapter %}{{ selected_chapter.chapter_order }}. {{ selected_chapter.chapter_name }}{% endif %}</span>
     </div>
@@ -6235,6 +6236,30 @@
                 </div>
 
 
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                    <input type="hidden" name="is_required" value="0">
+                    <label for="video-create-is-required" class="flex cursor-pointer items-start gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                            <i class="ri-checkbox-circle-line text-lg"></i>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-black text-slate-900">Required for course completion</span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">Required videos contribute to chapter, subject and batch completion. Optional videos remain available to students but do not affect the required-completion percentage.</span>
+                            <span class="mt-2 inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-blue-700 shadow-sm">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                        <input
+                            id="video-create-is-required"
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-blue-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-200"
+                            {% if video_form_data.is_required or not video_form_data %}checked{% endif %}>
+                    </label>
+                </div>
+
                 <div>
 
                     <label class="neo-label">
@@ -6468,6 +6493,30 @@
 
                 </div>
 
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                    <input type="hidden" name="is_required" value="0">
+                    <label for="pdf-create-is-required" class="flex cursor-pointer items-start gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                            <i class="ri-checkbox-circle-line text-lg"></i>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-black text-slate-900">Required for course completion</span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">Required PDFs contribute to completion after the student has viewed every page. Optional PDFs remain accessible but are excluded from the required-completion percentage.</span>
+                            <span class="mt-2 inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-blue-700 shadow-sm">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                        <input
+                            id="pdf-create-is-required"
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-blue-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-200"
+                            {% if pdf_form_data.is_required or not pdf_form_data %}checked{% endif %}>
+                    </label>
+                </div>
 
                 <div>
 
@@ -6868,6 +6917,31 @@
                             </div>
 
                         </div>
+
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                    <input type="hidden" name="is_required" value="0">
+                    <label for="quiz-create-is-required" class="flex cursor-pointer items-start gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                            <i class="ri-checkbox-circle-line text-lg"></i>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-black text-slate-900">Required for course completion</span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">Required quizzes count toward chapter, subject and batch completion according to the quiz completion rule. Optional quizzes remain available but are excluded from required-completion calculations.</span>
+                            <span class="mt-2 inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-blue-700 shadow-sm">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                        <input
+                            id="quiz-create-is-required"
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-blue-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-200"
+                            {% if quiz_form_data.is_required or not quiz_form_data %}checked{% endif %}>
+                    </label>
+                </div>
 
                     </div>
                 </section>
@@ -7848,6 +7922,31 @@
                 </div>
 
 
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                    <input type="hidden" name="is_required" value="0">
+                    <label for="video-edit-is-required-{{ video.id }}" class="flex cursor-pointer items-start gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                            <i class="ri-checkbox-circle-line text-lg"></i>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-black text-slate-900">Required for course completion</span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">Required videos count toward chapter, subject and batch completion. Optional videos remain available but do not affect the required-completion percentage.</span>
+                            <span class="mt-2 inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-blue-700 shadow-sm">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                        <input
+                            id="video-edit-is-required-{{ video.id }}"
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-blue-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-200"
+                            {% if video_edit_open_id == video.id %}{% if video_edit_form_data.is_required %}checked{% endif %}{% elif video.is_required %}checked{% endif %}>
+                    </label>
+                </div>
+
+
                 <!-- =================================================
                      VIDEO FILE
                 ================================================= -->
@@ -8220,6 +8319,31 @@
                         {% endif %}
                     </div>
 
+
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                    <input type="hidden" name="is_required" value="0">
+                    <label for="pdf-edit-is-required-{{ pdf.id }}" class="flex cursor-pointer items-start gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                            <i class="ri-checkbox-circle-line text-lg"></i>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-black text-slate-900">Required for course completion</span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">Required PDFs count toward completion after every page has been viewed. Optional PDFs remain accessible but are excluded from required-completion calculations.</span>
+                            <span class="mt-2 inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-blue-700 shadow-sm">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                        <input
+                            id="pdf-edit-is-required-{{ pdf.id }}"
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-blue-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-200"
+                            {% if pdf_edit_open_id == pdf.id %}{% if pdf_edit_form_data.is_required %}checked{% endif %}{% elif pdf.is_required %}checked{% endif %}>
+                    </label>
+                </div>
 
                     <div class="rounded-xl border border-red-100 bg-red-50/50 p-4">
 
@@ -8655,6 +8779,32 @@
                                     <p class="field-error">{{ quiz_edit_form_errors.quiz_description }}</p>
                                 {% endif %}
                             </div>
+
+
+
+                <!-- REQUIRED / OPTIONAL LEARNING CONTENT -->
+                <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                    <input type="hidden" name="is_required" value="0">
+                    <label for="quiz-edit-is-required-{{ quiz.id }}" class="flex cursor-pointer items-start gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                            <i class="ri-checkbox-circle-line text-lg"></i>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-black text-slate-900">Required for course completion</span>
+                            <span class="mt-1 block text-[11px] leading-5 text-slate-600">Required quizzes count toward course completion according to the quiz completion rule. Optional quizzes remain available but are excluded from required-completion calculations.</span>
+                            <span class="mt-2 inline-flex rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-blue-700 shadow-sm">
+                                Checked = Required · Unchecked = Optional
+                            </span>
+                        </span>
+                        <input
+                            id="quiz-edit-is-required-{{ quiz.id }}"
+                            type="checkbox"
+                            name="is_required"
+                            value="1"
+                            class="mt-1 h-5 w-5 shrink-0 rounded border-blue-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-200"
+                            {% if quiz_edit_open_id == quiz.id %}{% if quiz_edit_form_data.is_required %}checked{% endif %}{% elif quiz.is_required %}checked{% endif %}>
+                    </label>
+                </div>
 
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 

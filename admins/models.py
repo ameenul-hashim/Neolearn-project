@@ -964,10 +964,83 @@ class BatchChangeLog(models.Model):
         return f"{self.batch} - {self.field_name} - {self.action}"
 
 
+class BatchStudentAccessLog(models.Model):
+    """
+    Permanent record of batch-specific student access actions.
 
+    Every block and unblock operation creates a separate log.
+    """
 
+    class Action(models.TextChoices):
+        BLOCKED = "blocked", "Blocked"
+        UNBLOCKED = "unblocked", "Unblocked"
 
+    # Related access record.
+    # Nullable so the audit event can remain if its access
+    # record is removed independently.
+    batch_access = models.ForeignKey(
+        BatchStudentAccess,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="history",
+    )
 
+    # Which batch was affected?
+    batch = models.ForeignKey(
+        Batch,
+        on_delete=models.CASCADE,
+        related_name="student_access_logs",
+    )
+
+    # Which student was affected?
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="batch_student_access_logs",
+    )
+
+    # What happened?
+    action = models.CharField(
+        max_length=20,
+        choices=Action.choices,
+        db_index=True,
+    )
+
+    # Reason provided by Admin
+    reason = models.TextField()
+
+    # Admin who performed the action
+    performed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="batch_student_access_actions",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+        indexes = [
+            models.Index(
+                fields=["batch", "student", "-created_at"],
+            ),
+            models.Index(
+                fields=["batch", "action", "-created_at"],
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.student} - {self.batch} - "
+            f"{self.get_action_display()}"
+        )
 
 class BatchFeature(models.Model):
     """A single ordered key feature belonging to a batch."""
