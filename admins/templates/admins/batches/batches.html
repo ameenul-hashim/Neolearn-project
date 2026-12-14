@@ -289,10 +289,15 @@
                                 <i class="ri-user-settings-line text-cyan-700"></i>
                                 Student Management
                             </a>
+                            
+                            
                             <a href="{% url 'batch_timeline' batch.id %}" role="menuitem" data-card-action>
-                            <i class="ri-calendar-timeline-line text-cyan-700"></i>
+                            <i class="ri-calendar-event-line"
+                            style="color: #06b6d4 !important; display: inline-block; margin-right: 8px;"></i>
                             Batch Timeline
                             </a>
+
+
                             <div class="menu-divider"></div>
                             <a href="{% url 'edit_batch' batch.id %}" role="menuitem" data-card-action><i class="ri-edit-line text-cyan-700"></i> Edit Batch</a>
                             <a href="{% url 'delete_batch' batch.id %}" role="menuitem" data-card-action class="menu-danger"><i class="ri-delete-bin-line"></i> Delete Batch</a>

@@ -6025,6 +6025,9 @@ def learning_progress_subject_view(request, batch_id, subject_id):
 # LEARNING PROGRESS - CHAPTER DETAILS
 # ============================================================
 
+
+
+
 @login_required(login_url="signin")
 @cache_control(
     no_cache=True,
@@ -6037,11 +6040,32 @@ def learning_progress_chapter_view(
     subject_id,
     chapter_id,
 ):
+    """
+    Chapter Learning Progress.
+
+    Preserves existing video and PDF progress.
+
+    Supplies student-specific, submitted quiz attempt history
+    and saved answer snapshots for the two quiz review popups.
+
+    Only attempts belonging to the current student and current
+    quiz content version are included in current progress history.
+    """
+
+    # ---------------------------------------------------------
+    # STUDENT ACCESS AND PURCHASE VALIDATION
+    # ---------------------------------------------------------
+
     profile_response = _learning_progress_profile_check(request)
+
     if profile_response is not None:
         return profile_response
 
-    purchase = _get_student_progress_purchase(request, batch_id)
+    purchase = _get_student_progress_purchase(
+        request,
+        batch_id,
+    )
+
     batch = purchase.batch
 
     subject = get_object_or_404(
@@ -6059,10 +6083,16 @@ def learning_progress_chapter_view(
         status="published",
     )
 
-    progress = get_chapter_progress(request.user, chapter)
+    # ---------------------------------------------------------
+    # EXISTING CHAPTER PROGRESS
+    # ---------------------------------------------------------
 
-    # Only published required content is returned by the shared service.
-    # Optional and draft content are deliberately absent from this progress UI.
+    progress = get_chapter_progress(
+        request.user,
+        chapter,
+    )
+
+    # Preserve existing video rows.
     video_rows = [
         {
             "content": row["content"],
@@ -6072,6 +6102,8 @@ def learning_progress_chapter_view(
         }
         for row in progress["videos"]
     ]
+
+    # Preserve existing PDF rows.
     pdf_rows = [
         {
             "content": row["content"],
@@ -6081,15 +6113,349 @@ def learning_progress_chapter_view(
         }
         for row in progress["pdfs"]
     ]
-    quiz_rows = [
-        {
-            "content": row["content"],
-            "is_required": True,
-            "is_completed": row["is_completed"],
-            "progress": row,
-        }
-        for row in progress["quizzes"]
+
+    # ---------------------------------------------------------
+    # QUIZ ATTEMPT HISTORY
+    # ---------------------------------------------------------
+
+    quiz_rows = []
+
+    quiz_progress_rows = progress["quizzes"]
+
+    quiz_objects = [
+        row["content"]
+        for row in quiz_progress_rows
     ]
+
+    quiz_ids = [
+        quiz.pk
+        for quiz in quiz_objects
+    ]
+
+    current_quiz_versions = {
+        quiz.pk: quiz.content_version
+        for quiz in quiz_objects
+    }
+
+    attempts_by_quiz = {
+        quiz_id: []
+        for quiz_id in quiz_ids
+    }
+
+    # ---------------------------------------------------------
+    # LOAD THIS STUDENT'S SUBMITTED ATTEMPTS
+    # ---------------------------------------------------------
+
+    if quiz_ids:
+
+        attempt_queryset = (
+            QuizAttempt.objects
+            .filter(
+                student=request.user,
+                quiz_id__in=quiz_ids,
+                status=QuizAttempt.Status.SUBMITTED,
+            )
+            .prefetch_related(
+                Prefetch(
+                    "answers",
+                    queryset=(
+                        QuizAttemptAnswer.objects
+                        .order_by("pk")
+                    ),
+                    to_attr="review_answers",
+                )
+            )
+            .order_by(
+                "-submitted_at",
+                "-pk",
+            )
+        )
+
+        for attempt in attempt_queryset:
+
+            # -------------------------------------------------
+            # CURRENT QUIZ VERSION VALIDATION
+            # -------------------------------------------------
+
+            current_version = current_quiz_versions.get(
+                attempt.quiz_id
+            )
+
+            if (
+                attempt.quiz_content_version_snapshot
+                != current_version
+            ):
+                continue
+
+            # -------------------------------------------------
+            # SCORE AND PASS RESULT
+            # -------------------------------------------------
+
+            percentage = calculate_quiz_attempt_percentage(
+                attempt
+            )
+
+            is_passed = quiz_attempt_is_passed(
+                attempt
+            )
+
+            answers = getattr(
+                attempt,
+                "review_answers",
+                [],
+            )
+
+            # -------------------------------------------------
+            # QUESTION REVIEW COUNTS
+            # -------------------------------------------------
+
+            correct_count = sum(
+                1
+                for answer in answers
+                if answer.is_correct
+            )
+
+            wrong_count = sum(
+                1
+                for answer in answers
+                if (
+                    answer.selected_option_label
+                    and not answer.is_correct
+                )
+            )
+
+            unanswered_count = sum(
+                1
+                for answer in answers
+                if not answer.selected_option_label
+            )
+
+            total_questions = len(answers)
+
+            # -------------------------------------------------
+            # ATTEMPT DURATION
+            # -------------------------------------------------
+
+            time_taken_seconds = None
+
+            if (
+                attempt.started_at
+                and attempt.submitted_at
+            ):
+                duration = (
+                    attempt.submitted_at
+                    - attempt.started_at
+                )
+
+                time_taken_seconds = max(
+                    int(duration.total_seconds()),
+                    0,
+                )
+
+            # -------------------------------------------------
+            # COMPLETE ATTEMPT DATA
+            # -------------------------------------------------
+
+            attempt_data = {
+                # Original database record.
+                "attempt": attempt,
+                "attempt_id": attempt.pk,
+                "attempt_number": attempt.attempt_number,
+
+                # Result.
+                "status": attempt.status,
+                "is_passed": is_passed,
+
+                # Score.
+                "score": attempt.score,
+                "maximum_marks": attempt.maximum_marks,
+                "percentage": float(percentage),
+
+                # Dates.
+                "started_at": attempt.started_at,
+                "submitted_at": attempt.submitted_at,
+
+                # Duration.
+                "time_taken_seconds": time_taken_seconds,
+
+                # Question counts.
+                "total_questions": total_questions,
+                "correct_count": correct_count,
+                "wrong_count": wrong_count,
+                "unanswered_count": unanswered_count,
+
+                # Saved historical answer records.
+                # Never replace these with current quiz questions.
+                "answers": answers,
+
+                # Attempt configuration snapshots.
+                "quiz_title_snapshot": (
+                    attempt.quiz_title_snapshot
+                ),
+                "quiz_content_version_snapshot": (
+                    attempt.quiz_content_version_snapshot
+                ),
+                "answering_time_minutes_snapshot": (
+                    attempt.answering_time_minutes_snapshot
+                ),
+                "maximum_attempts_snapshot": (
+                    attempt.maximum_attempts_snapshot
+                ),
+                "marks_per_question_snapshot": (
+                    attempt.marks_per_question_snapshot
+                ),
+
+                # Pass requirement.
+                "pass_percentage_required": (
+                    float(QUIZ_PASS_PERCENTAGE)
+                ),
+
+                # Existing result URL.
+                "result_url": reverse(
+                    "student_quiz_result",
+                    kwargs={
+                        "attempt_id": attempt.pk,
+                    },
+                ),
+            }
+
+            attempts_by_quiz.setdefault(
+                attempt.quiz_id,
+                [],
+            ).append(attempt_data)
+
+    # ---------------------------------------------------------
+    # BUILD QUIZ ROWS AND HISTORY SUMMARY
+    # ---------------------------------------------------------
+
+    for row in quiz_progress_rows:
+
+        quiz = row["content"]
+
+        attempts = attempts_by_quiz.get(
+            quiz.pk,
+            [],
+        )
+
+        # Attempts are already ordered newest first.
+        total_attempts = len(attempts)
+
+        passed_attempts = [
+            item
+            for item in attempts
+            if item["is_passed"]
+        ]
+
+        failed_attempts = [
+            item
+            for item in attempts
+            if not item["is_passed"]
+        ]
+
+        # Highest percentage.
+        # If scores tie, the latest attempt remains selected
+        # because the list is already ordered newest first.
+        best_attempt = max(
+            attempts,
+            key=lambda item: item["percentage"],
+            default=None,
+        )
+
+        latest_attempt = (
+            attempts[0]
+            if attempts
+            else None
+        )
+
+        first_attempt = (
+            attempts[-1]
+            if attempts
+            else None
+        )
+
+        # -----------------------------------------------------
+        # QUIZ SUMMARY ROW
+        # -----------------------------------------------------
+
+        quiz_rows.append(
+            {
+                "content": quiz,
+
+                "is_required": True,
+                "is_completed": row["is_completed"],
+                "progress": row,
+
+                # Complete submitted attempt history.
+                "attempts": attempts,
+
+                # Individual attempt references.
+                "first_attempt": first_attempt,
+                "latest_attempt": latest_attempt,
+                "best_attempt": best_attempt,
+
+                # History summary counts.
+                "total_attempts": total_attempts,
+                "passed_attempts": len(passed_attempts),
+                "failed_attempts": len(failed_attempts),
+
+                # Best result.
+                "best_score": (
+                    best_attempt["score"]
+                    if best_attempt
+                    else 0
+                ),
+
+                "best_maximum_marks": (
+                    best_attempt["maximum_marks"]
+                    if best_attempt
+                    else 0
+                ),
+
+                "best_percentage": (
+                    best_attempt["percentage"]
+                    if best_attempt
+                    else 0
+                ),
+
+                # Latest result.
+                "latest_score": (
+                    latest_attempt["score"]
+                    if latest_attempt
+                    else 0
+                ),
+
+                "latest_percentage": (
+                    latest_attempt["percentage"]
+                    if latest_attempt
+                    else 0
+                ),
+
+                # Attempt dates for the history popup.
+                "first_attempt_at": (
+                    first_attempt["started_at"]
+                    if first_attempt
+                    else None
+                ),
+
+                "latest_attempt_at": (
+                    latest_attempt["submitted_at"]
+                    if latest_attempt
+                    else None
+                ),
+
+                # Pass requirement.
+                "pass_percentage_required": (
+                    float(QUIZ_PASS_PERCENTAGE)
+                ),
+
+                # Display condition.
+                "has_attempts": bool(attempts),
+            }
+        )
+
+    # ---------------------------------------------------------
+    # RENDER EXISTING CHAPTER PROGRESS PAGE
+    # ---------------------------------------------------------
 
     return render(
         request,
@@ -6100,27 +6466,59 @@ def learning_progress_chapter_view(
             "subject": subject,
             "chapter": chapter,
 
+            # Existing video and PDF rows.
             "video_rows": video_rows,
             "pdf_rows": pdf_rows,
+
+            # Quiz history and popup data.
             "quiz_rows": quiz_rows,
 
-            "videos": [row["content"] for row in progress["videos"]],
-            "pdfs": [row["content"] for row in progress["pdfs"]],
-            "quizzes": [row["content"] for row in progress["quizzes"]],
+            # Original content collections.
+            "videos": [
+                row["content"]
+                for row in progress["videos"]
+            ],
 
+            "pdfs": [
+                row["content"]
+                for row in progress["pdfs"]
+            ],
+
+            "quizzes": [
+                row["content"]
+                for row in progress["quizzes"]
+            ],
+
+            # Existing chapter progress.
             "required_total": progress["required_total"],
             "completed_total": progress["completed_total"],
             "remaining_total": progress["remaining_total"],
             "progress_percentage": progress["progress_percentage"],
             "has_required_content": progress["has_required_content"],
 
-            "completed_video_count": progress["completed_video_count"],
-            "completed_pdf_count": progress["completed_pdf_count"],
-            "completed_quiz_count": progress["completed_quiz_count"],
+            # Existing activity counts.
+            "completed_video_count": (
+                progress["completed_video_count"]
+            ),
 
-            "quiz_pass_percentage": float(QUIZ_PASS_PERCENTAGE),
-            "video_completion_percentage": float(VIDEO_COMPLETION_PERCENTAGE),
+            "completed_pdf_count": (
+                progress["completed_pdf_count"]
+            ),
 
+            "completed_quiz_count": (
+                progress["completed_quiz_count"]
+            ),
+
+            # Existing completion rules.
+            "quiz_pass_percentage": (
+                float(QUIZ_PASS_PERCENTAGE)
+            ),
+
+            "video_completion_percentage": (
+                float(VIDEO_COMPLETION_PERCENTAGE)
+            ),
+
+            # Existing navigation.
             "continue_learning_url": reverse(
                 "my_learning_chapter",
                 kwargs={
@@ -6131,6 +6529,7 @@ def learning_progress_chapter_view(
             ),
         },
     )
+
 
 # ============================================================
 # STUDENT VIDEO / PDF PROGRESS TRACKING ENDPOINTS

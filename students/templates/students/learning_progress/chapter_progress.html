@@ -3,55 +3,1197 @@
 {% block student_content %}
 
 <style>
-.lp-page{color:#e5edf5;max-width:1440px;margin:0 auto;padding:28px 24px 48px}
-.lp-muted{color:#91a4b8}.lp-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6ee7c2;font-weight:800}
-.lp-title{font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.035em;color:#f8fafc;margin:7px 0}
-.lp-card{background:linear-gradient(145deg,rgba(15,31,49,.96),rgba(9,23,38,.96));border:1px solid rgba(148,163,184,.13);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.14)}
-.lp-stat{padding:19px 20px;min-height:112px}.lp-stat-label{font-size:12px;color:#9aafc2;font-weight:600}.lp-stat-value{font-size:27px;font-weight:800;color:#f8fafc;margin-top:8px;line-height:1.1}
-.lp-track{height:9px;border-radius:99px;background:rgba(148,163,184,.15);overflow:hidden}.lp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#67e8f9)}
-.lp-link{color:#a7f3d0;text-decoration:none}.lp-link:hover{color:#a5f3fc}
-.lp-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.lp-item{padding:18px 20px;border-bottom:1px solid rgba(148,163,184,.10)}.lp-item:last-child{border-bottom:0}
-.lp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(52,211,153,.2);background:rgba(16,185,129,.09);color:#a7f3d0;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700}
-.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(52,211,153,.28);background:rgba(16,185,129,.12);color:#a7f3d0;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:750;text-decoration:none;transition:.18s}
-.lp-btn:hover{background:rgba(16,185,129,.2);border-color:rgba(52,211,153,.5);color:#d1fae5;transform:translateY(-1px)}
-.lp-empty{padding:34px 22px;text-align:center}.lp-empty-icon{width:52px;height:52px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;background:rgba(16,185,129,.1);color:#6ee7b7;font-size:23px}
-.lp-breadcrumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#8296aa;font-size:12px;margin-bottom:23px}.lp-breadcrumb a{color:#9debd0;text-decoration:none}.lp-breadcrumb a:hover{color:#a5f3fc}
-.lp-section-title{font-size:16px;font-weight:800;color:#f1f5f9}.lp-number{font-variant-numeric:tabular-nums}
-@media(max-width:640px){.lp-page{padding:20px 14px 36px}.lp-item{padding:16px}.lp-row{align-items:flex-start}.lp-stat-value{font-size:24px}}
+.lp-page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 5px 12px 16px;
+    color: #e5edf5;
+}
+.lp-muted { color: #91a4b8; }
+.lp-card {
+    background: linear-gradient(145deg, rgba(13,31,48,.97), rgba(5,19,34,.97));
+    border: 1px solid rgba(100,150,180,.19);
+    border-radius: 19px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.15);
+}
+.lp-breadcrumb {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+    margin-bottom:10px;
+    font-size:11px;
+    line-height:1.45;
+    color:#9aafc2;
+}
+.lp-breadcrumb a {
+    color:#35e5c0;
+    text-decoration:none;
+}
+.lp-breadcrumb a:hover { color:#a5f3fc; }
+.lp-kicker {
+    color:#35e5c0;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+}
+.lp-title {
+    color:#f8fafc;
+    font-size:clamp(25px,3vw,34px);
+    line-height:1.2;
+    font-weight:850;
+    letter-spacing:-.035em;
+    margin:7px 0;
+}
+.lp-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+    padding:23px;
+    margin-bottom:20px;
+    background:
+        radial-gradient(circle at 90% 20%,rgba(16,185,129,.15),transparent 32%),
+        linear-gradient(120deg,#062c2b,#082237 75%);
+    border:1px solid rgba(16,210,164,.55);
+    border-radius:21px;
+}
+.lp-header-info { min-width:0; flex:1; }
+.lp-header-meta {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:12px;
+    color:#6ee7d1;
+    font-size:13px;
+    font-weight:650;
+}
+.lp-progress-area {
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding-left:22px;
+    border-left:1px solid rgba(110,231,216,.25);
+}
+.lp-ring {
+    width:91px;
+    height:91px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    background:conic-gradient(#10d6ae var(--progress,0%),rgba(148,163,184,.16) 0);
+    position:relative;
+}
+.lp-ring:before {
+    content:"";
+    position:absolute;
+    inset:8px;
+    background:#082b2c;
+    border-radius:50%;
+}
+.lp-ring span {
+    position:relative;
+    z-index:1;
+    font-size:22px;
+    font-weight:850;
+    color:#f8fafc;
+}
+.lp-ring-caption {
+    color:#d5e8e9;
+    font-size:12px;
+    line-height:1.7;
+}
+.lp-btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:10px 15px;
+    border-radius:11px;
+    border:1px solid rgba(16,210,164,.55);
+    background:rgba(16,185,129,.13);
+    color:#8fffe0;
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+    transition:.2s;
+}
+.lp-btn:hover {
+    color:#fff;
+    background:rgba(16,185,129,.25);
+    transform:translateY(-1px);
+}
+.lp-summary-grid {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:13px;
+    margin-bottom:21px;
+}
+.lp-stat {
+    min-height:115px;
+    padding:17px;
+    position:relative;
+    overflow:hidden;
+}
+.lp-stat:after {
+    content:"";
+    position:absolute;
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    right:-28px;
+    top:-30px;
+    background:var(--glow,rgba(16,185,129,.12));
+}
+.lp-stat-label {
+    color:#a6b9ca;
+    font-size:12px;
+    font-weight:700;
+}
+.lp-stat-value {
+    margin-top:9px;
+    color:#f8fafc;
+    font-size:28px;
+    font-weight:850;
+    line-height:1.1;
+    font-variant-numeric:tabular-nums;
+}
+.lp-stat-value small {
+    color:#91a4b8;
+    font-size:15px;
+    font-weight:650;
+}
+.lp-stat-foot {
+    color:#91a4b8;
+    font-size:11px;
+    margin-top:8px;
+}
+.lp-stat-video { border-color:rgba(16,185,129,.5); --glow:rgba(16,185,129,.18); }
+.lp-stat-pdf { border-color:rgba(14,165,233,.5); --glow:rgba(14,165,233,.18); }
+.lp-stat-quiz { border-color:rgba(192,132,252,.5); --glow:rgba(168,85,247,.18); }
+.lp-stat-required { border-color:rgba(234,179,8,.5); --glow:rgba(234,179,8,.15); }
+.lp-stat-video .lp-stat-value { color:#6ee7b7; }
+.lp-stat-pdf .lp-stat-value { color:#7dd3fc; }
+.lp-stat-quiz .lp-stat-value { color:#d8b4fe; }
+.lp-stat-required .lp-stat-value { color:#facc15; }
+
+.lp-content-card { overflow:hidden; }
+.lp-content-toolbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    padding:17px;
+    border-bottom:1px solid rgba(148,163,184,.13);
+}
+.lp-toolbar-title {
+    color:#f8fafc;
+    font-size:16px;
+    font-weight:850;
+}
+.lp-tabs {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+}
+.lp-tab {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:38px;
+    padding:8px 14px;
+    border:1px solid rgba(148,163,184,.27);
+    background:rgba(15,35,53,.8);
+    color:#cbd5e1;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:750;
+    cursor:pointer;
+    transition:.2s;
+}
+.lp-tab:hover {
+    color:#a5f3fc;
+    border-color:#22d3ee;
+}
+.lp-tab.active {
+    color:#032d2a;
+    border-color:#10d6ae;
+    background:linear-gradient(100deg,#10d6ae,#34e9c2);
+    box-shadow:0 4px 15px rgba(16,185,129,.17);
+}
+.lp-tab-count {
+    font-size:10px;
+    opacity:.8;
+}
+.lp-section-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:17px 19px;
+    border-bottom:1px solid rgba(148,163,184,.11);
+}
+.lp-section-title {
+    color:#f1f5f9;
+    font-size:15px;
+    font-weight:850;
+}
+.lp-section-subtitle {
+    color:#8fa5b9;
+    font-size:11px;
+    margin-top:4px;
+}
+.lp-chip {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:6px 10px;
+    border:1px solid rgba(16,185,129,.3);
+    background:rgba(16,185,129,.1);
+    color:#a7f3d0;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+}
+.lp-content-row {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(148,163,184,.10);
+    transition:background .18s;
+}
+.lp-content-row:last-child { border-bottom:0; }
+.lp-content-row:hover { background:rgba(45,212,191,.045); }
+.lp-content-icon {
+    width:43px;
+    height:43px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    font-size:20px;
+    background:rgba(147,51,234,.18);
+    border:1px solid rgba(192,132,252,.3);
+    color:#d8b4fe;
+}
+.lp-content-icon.pdf {
+    color:#7dd3fc;
+    background:rgba(14,165,233,.13);
+    border-color:rgba(56,189,248,.3);
+}
+.lp-content-icon.quiz {
+    color:#d8b4fe;
+    background:rgba(147,51,234,.18);
+    border-color:rgba(192,132,252,.3);
+}
+.lp-content-info {
+    flex:1;
+    min-width:0;
+}
+.lp-content-name {
+    color:#f1f5f9;
+    font-size:13px;
+    font-weight:800;
+    overflow-wrap:anywhere;
+}
+.lp-content-meta {
+    color:#91a4b8;
+    font-size:11px;
+    margin-top:5px;
+    line-height:1.5;
+}
+.lp-content-progress {
+    width:170px;
+    flex-shrink:0;
+}
+.lp-progress-track {
+    height:8px;
+    border-radius:99px;
+    background:rgba(148,163,184,.17);
+    overflow:hidden;
+}
+.lp-progress-fill {
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg,#10b981,#42e8ca);
+}
+.lp-progress-value {
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:5px;
+    color:#cbd5e1;
+    font-size:11px;
+    font-weight:750;
+}
+.lp-status {
+    min-width:91px;
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    padding:6px 9px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:850;
+    white-space:nowrap;
+    border:1px solid;
+}
+.lp-status.complete {
+    color:#4ade80;
+    border-color:rgba(34,197,94,.45);
+    background:rgba(22,163,74,.12);
+}
+.lp-status.progress {
+    color:#facc15;
+    border-color:rgba(234,179,8,.45);
+    background:rgba(234,179,8,.10);
+}
+.lp-status.pending {
+    color:#cbd5e1;
+    border-color:rgba(148,163,184,.3);
+    background:rgba(148,163,184,.08);
+}
+.lp-status.failed {
+    color:#fca5a5;
+    border-color:rgba(248,113,113,.4);
+    background:rgba(239,68,68,.10);
+}
+.lp-empty {
+    padding:38px 20px;
+    text-align:center;
+}
+.lp-empty-icon {
+    width:50px;
+    height:50px;
+    display:grid;
+    place-items:center;
+    margin:0 auto 13px;
+    border-radius:15px;
+    background:rgba(16,185,129,.12);
+    color:#6ee7b7;
+    font-size:23px;
+}
+.lp-empty-title {
+    color:#e2e8f0;
+    font-size:14px;
+    font-weight:800;
+}
+.lp-empty-text {
+    color:#91a4b8;
+    font-size:12px;
+    margin-top:5px;
+}
+.lp-filter-panel[hidden] { display:none !important; }
+
+/* =========================================================
+   QUIZ ATTEMPT HISTORY AND ANSWER REVIEW
+========================================================= */
+/* =========================================================
+   TWO-LEVEL QUIZ POPUP EXPERIENCE
+   History popup sits above the page; attempt review sits above
+   the history popup. Existing Django data bindings are retained.
+========================================================= */
+/* Compact, layered quiz history and attempt review popups */
+.lp-quiz-details,
+.lp-answer-review {
+    display:none;
+    position:fixed;
+    margin:auto;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    background:linear-gradient(145deg,#0d1f30,#061525);
+    border:1px solid rgba(16,210,164,.48);
+    border-radius:16px;
+    box-shadow:0 0 0 100vmax rgba(1,8,18,.82),0 22px 65px rgba(0,0,0,.55);
+    padding:14px;
+    color:#e5edf5;
+}
+.lp-quiz-details {
+    z-index:12000;
+    inset:7vh 12vw;
+    width:auto;
+    max-width:1050px;
+}
+.lp-answer-review {
+    z-index:12010;
+    inset:4vh 7vw;
+    width:auto;
+    max-width:1150px;
+    background:linear-gradient(145deg,#0b2031,#041322);
+    box-shadow:0 0 0 100vmax rgba(0,0,0,.88),0 22px 75px rgba(0,0,0,.65);
+}
+.lp-quiz-details.open,.lp-answer-review.open { display:block; }
+.lp-popup-heading {
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:sticky;top:-14px;z-index:3;margin:-14px -14px 12px;padding:11px 14px;
+    background:rgba(5,20,34,.97);border-bottom:1px solid rgba(148,163,184,.16);
+}
+.lp-popup-title {color:#f8fafc;font-size:15px;font-weight:850;line-height:1.35;}
+.lp-popup-actions {display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.lp-popup-action {
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:32px;padding:6px 10px;border:1px solid rgba(148,163,184,.3);
+    border-radius:8px;background:rgba(15,35,53,.85);color:#dbeafe;
+    font-size:11px;font-weight:800;cursor:pointer;
+}
+.lp-popup-action.primary {border-color:rgba(16,210,164,.5);background:rgba(16,185,129,.14);color:#6ee7b7;}
+.lp-popup-action.close {width:32px;padding:0;font-size:16px;color:#fda4af;border-color:rgba(248,113,113,.3);}
+.lp-quiz-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 12px;}
+.lp-quiz-stat {min-width:0;padding:9px 10px;border:1px solid rgba(148,163,184,.16);border-radius:10px;background:rgba(15,35,53,.72);}
+.lp-quiz-stat-label {color:#91a4b8;font-size:10px;font-weight:750;}
+.lp-quiz-stat-value {margin-top:4px;color:#f8fafc;font-size:18px;font-weight:850;}
+.lp-attempt-row {display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:7px;padding:9px 10px;border:1px solid rgba(148,163,184,.15);border-radius:10px;background:rgba(15,35,53,.58);}
+.lp-attempt-info {flex:1;min-width:180px;}
+.lp-attempt-title {color:#f1f5f9;font-size:12px;font-weight:850;}
+.lp-attempt-meta {margin-top:4px;color:#91a4b8;font-size:10px;line-height:1.55;}
+.lp-quiz-toggle,.lp-review-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:8px;font-size:10px;font-weight:850;cursor:pointer;transition:.18s;}
+.lp-quiz-toggle {border:1px solid rgba(168,85,247,.4);background:rgba(147,51,234,.12);color:#d8b4fe;}
+.lp-quiz-toggle:hover {background:rgba(147,51,234,.23);color:#fff;}
+.lp-review-btn {border:1px solid rgba(16,210,164,.38);background:rgba(16,185,129,.1);color:#6ee7b7;}
+.lp-review-btn:hover {background:rgba(16,185,129,.2);color:#fff;}
+.lp-answer-filters {display:flex;flex-wrap:wrap;gap:6px;margin:9px 0;}
+.lp-answer-filter {padding:6px 9px;border:1px solid rgba(148,163,184,.25);border-radius:999px;background:rgba(15,35,53,.8);color:#cbd5e1;font-size:10px;font-weight:800;cursor:pointer;}
+.lp-answer-filter.active {color:#032d2a;background:#10d6ae;border-color:#10d6ae;}
+.lp-answer-card {margin-top:8px;padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:9px;background:rgba(15,35,53,.62);}
+.lp-answer-question {margin-bottom:8px;color:#f1f5f9;font-size:12px;font-weight:850;line-height:1.55;}
+.lp-answer-option {display:flex;align-items:flex-start;gap:7px;margin-top:5px;padding:7px 9px;border:1px solid rgba(148,163,184,.14);border-radius:8px;color:#cbd5e1;font-size:11px;line-height:1.5;}
+.lp-answer-option.selected {border-color:rgba(56,189,248,.5);background:rgba(14,165,233,.09);}
+.lp-answer-option.correct {border-color:rgba(34,197,94,.48);background:rgba(22,163,74,.1);color:#86efac;}
+.lp-answer-result {margin-top:8px;padding-top:7px;border-top:1px solid rgba(148,163,184,.13);color:#a6b9ca;font-size:10px;line-height:1.65;}
+.lp-answer-review [hidden],.lp-quiz-details [hidden] {display:none !important;}
+@media(max-width:700px) {
+    .lp-quiz-details {inset:2vh 2vw;padding:10px;border-radius:12px;}
+    .lp-answer-review {inset:1vh 1vw;padding:10px;border-radius:12px;}
+    .lp-popup-heading {top:-10px;margin:-10px -10px 10px;padding:9px 10px;}
+    .lp-popup-title {font-size:13px;}
+    .lp-popup-action {min-height:30px;padding:5px 8px;font-size:10px;}
+    .lp-quiz-summary {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .lp-attempt-row {align-items:flex-start;}
+    .lp-quiz-toggle,.lp-review-btn {width:auto;}
+}
+
+@media(max-width:900px) {
+    .lp-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:640px) {
+    .lp-page { padding:5px 8px 14px; }
+    .lp-header { padding:12px; margin-bottom:9px; }
+    .lp-progress-area {
+        width:100%;
+        border-left:0;
+        border-top:1px solid rgba(110,231,216,.25);
+        padding:15px 0 0;
+    }
+    .lp-summary-grid { gap:7px; margin-bottom:9px; }
+    .lp-stat { padding:10px; min-height:82px; }
+    .lp-stat-value { font-size:24px; }
+    .lp-content-toolbar { align-items:flex-start; }
+    .lp-tabs { width:100%; }
+    .lp-tab { flex:1 1 calc(50% - 8px); }
+    .lp-content-row {
+        flex-wrap:wrap;
+        align-items:flex-start;
+        padding:14px;
+        gap:11px;
+    }
+    .lp-content-icon { width:39px; height:39px; }
+    .lp-content-info { width:calc(100% - 55px); flex:auto; }
+    .lp-content-progress {
+        order:3;
+        width:100%;
+        padding-left:50px;
+    }
+    .lp-content-row > .lp-status {
+        order:2;
+        margin-left:auto;
+    }
+}
+@media(max-width:390px) {
+    .lp-summary-grid { grid-template-columns:1fr 1fr; }
+    .lp-stat-value { font-size:21px; }
+    .lp-tab { font-size:11px; padding:8px 9px; }
+}
 </style>
 
 <div class="lp-page">
-  <nav class="lp-breadcrumb"><a href="{% url 'learning_progress' %}">Learning Progress</a><i class="ri-arrow-right-s-line"></i><a href="{% url 'learning_progress_batch' batch.pk %}">{{ batch.batch_name }}</a><i class="ri-arrow-right-s-line"></i><a href="{% url 'learning_progress_subject' batch.pk subject.pk %}">{{ subject.subject_name }}</a><i class="ri-arrow-right-s-line"></i><span>{{ chapter.chapter_name }}</span></nav>
-  <div class="lp-row mb-6"><div><div class="lp-kicker">Chapter details</div><h1 class="lp-title">{{ chapter.chapter_name }}</h1><p class="lp-muted text-sm">{{ subject.subject_name }} · {{ batch.batch_name }}</p></div><a class="lp-btn shrink-0" href="{{ continue_learning_url }}"><i class="ri-play-circle-line"></i> Continue learning</a></div>
 
-  <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="lp-card lp-stat"><div class="lp-stat-label">Chapter completion</div><div class="lp-stat-value">{% if progress_percentage != None %}{{ progress_percentage|floatformat:1 }}%{% else %}—{% endif %}</div><p class="lp-muted text-xs mt-2">{% if has_required_content %}Required items completed{% else %}No required content yet{% endif %}</p></div>
-    <div class="lp-card lp-stat"><div class="lp-stat-label">Completed required items</div><div class="lp-stat-value">{{ completed_total }}<span class="lp-muted text-base"> / {{ required_total }}</span></div><p class="lp-muted text-xs mt-2">{{ remaining_total }} remaining</p></div>
-    <div class="lp-card lp-stat"><div class="lp-stat-label">Quiz pass mark</div><div class="lp-stat-value">{{ quiz_pass_percentage|floatformat:0 }}%</div><p class="lp-muted text-xs mt-2">A submitted attempt must meet this score to complete a quiz.</p></div>
-  </section>
+    <!-- BREADCRUMB -->
+    <nav class="lp-breadcrumb">
+        <a href="{% url 'learning_progress' %}">Learning Progress</a>
+        <i class="ri-arrow-right-s-line"></i>
+        <a href="{% url 'learning_progress_batch' batch.pk %}">
+            {{ batch.batch_name }}
+        </a>
+        <i class="ri-arrow-right-s-line"></i>
+        <a href="{% url 'learning_progress_subject' batch.pk subject.pk %}">
+            {{ subject.subject_name }}
+        </a>
+        <i class="ri-arrow-right-s-line"></i>
+        <span>{{ chapter.chapter_name }}</span>
+    </nav>
 
-  <div class="space-y-5">
-    <section class="lp-card overflow-hidden">
-      <div class="lp-row p-5 border-b border-white/5"><div><h2 class="lp-section-title"><i class="ri-video-line text-emerald-300 mr-2"></i>Videos</h2><p class="lp-muted text-xs mt-1">Completion requires at least {{ video_completion_percentage|floatformat:0 }}% unique watched coverage.</p></div><span class="lp-chip">{{ completed_video_count }} / {{ video_rows|length }} complete</span></div>
-      {% for row in video_rows %}
-        <div class="lp-item"><div class="lp-row"><div class="min-w-0 flex-1"><div class="text-sm font-bold text-slate-100">{{ row.content.video_name|default:"Course video" }}</div><p class="lp-muted text-xs mt-1">{% if row.is_completed %}Completed{% elif row.progress.status == "in_progress" %}In progress{% else %}Not started{% endif %} · {{ row.progress.progress_percentage|floatformat:1 }}% watched</p></div><span class="lp-chip">{% if row.is_completed %}<i class="ri-check-line"></i> Complete{% else %}{{ row.progress.progress_percentage|floatformat:0 }}%{% endif %}</span></div><div class="lp-track mt-3"><div class="lp-fill" style="width:{{ row.progress.progress_percentage }}%"></div></div></div>
-      {% empty %}<div class="p-5 lp-muted text-sm">No required published videos in this chapter.</div>{% endfor %}
+    <!-- CHAPTER HEADER -->
+    <header class="lp-header">
+        <div class="lp-header-info">
+            <div class="lp-kicker">Chapter learning progress</div>
+            <h1 class="lp-title">{{ chapter.chapter_name }}</h1>
+
+            <div class="lp-header-meta">
+                <span><i class="ri-book-open-line"></i> {{ subject.subject_name }}</span>
+                <span>•</span>
+                <span><i class="ri-stack-line"></i> {{ batch.batch_name }}</span>
+            </div>
+        </div>
+
+        <div class="lp-progress-area">
+            <div class="lp-ring"
+                 style="--progress:{{ progress_percentage|default:0 }}%">
+                <span>{{ progress_percentage|default:0|floatformat:0 }}%</span>
+            </div>
+
+            <div class="lp-ring-caption">
+                <strong>Chapter Progress</strong><br>
+                {{ completed_total }} / {{ required_total }} required<br>
+                items completed
+            </div>
+        </div>
+
+        <a class="lp-btn" href="{{ continue_learning_url }}">
+            <i class="ri-play-circle-line"></i>
+            Continue learning
+        </a>
+    </header>
+
+    <!-- CHAPTER CONTENT COUNTS -->
+    <section class="lp-summary-grid">
+
+        <div class="lp-card lp-stat lp-stat-video">
+            <div class="lp-stat-label">
+                <i class="ri-video-line"></i> Videos
+            </div>
+            <div class="lp-stat-value">
+                {{ completed_video_count }}
+                <small>/ {{ video_rows|length }}</small>
+            </div>
+            <div class="lp-stat-foot">Completed / Total videos</div>
+        </div>
+
+        <div class="lp-card lp-stat lp-stat-pdf">
+            <div class="lp-stat-label">
+                <i class="ri-file-pdf-2-line"></i> PDFs
+            </div>
+            <div class="lp-stat-value">
+                {{ completed_pdf_count }}
+                <small>/ {{ pdf_rows|length }}</small>
+            </div>
+            <div class="lp-stat-foot">Opened / Total PDFs</div>
+        </div>
+
+        <div class="lp-card lp-stat lp-stat-quiz">
+            <div class="lp-stat-label">
+                <i class="ri-questionnaire-line"></i> Quizzes
+            </div>
+            <div class="lp-stat-value">
+                {{ completed_quiz_count }}
+                <small>/ {{ quiz_rows|length }}</small>
+            </div>
+            <div class="lp-stat-foot">Passed / Total quizzes</div>
+        </div>
+
+        <div class="lp-card lp-stat lp-stat-required">
+            <div class="lp-stat-label">
+                <i class="ri-checkbox-circle-line"></i> Required items
+            </div>
+            <div class="lp-stat-value">
+                {{ completed_total }}
+                <small>/ {{ required_total }}</small>
+            </div>
+            <div class="lp-stat-foot">
+                {{ remaining_total }} items remaining
+            </div>
+        </div>
+
     </section>
 
-    <section class="lp-card overflow-hidden">
-      <div class="lp-row p-5 border-b border-white/5"><div><h2 class="lp-section-title"><i class="ri-file-pdf-2-line text-cyan-300 mr-2"></i>PDF materials</h2><p class="lp-muted text-xs mt-1">Every page in the current PDF version must be viewed.</p></div><span class="lp-chip">{{ completed_pdf_count }} / {{ pdf_rows|length }} complete</span></div>
-      {% for row in pdf_rows %}
-        <div class="lp-item"><div class="lp-row"><div class="min-w-0 flex-1"><div class="text-sm font-bold text-slate-100">{{ row.content.pdf_name|default:"PDF material" }}</div><p class="lp-muted text-xs mt-1">{{ row.progress.viewed_page_count }} of {{ row.progress.total_pages }} pages viewed</p></div><span class="lp-chip">{% if row.is_completed %}<i class="ri-check-line"></i> Complete{% else %}{{ row.progress.progress_percentage|floatformat:0 }}%{% endif %}</span></div><div class="lp-track mt-3"><div class="lp-fill" style="width:{{ row.progress.progress_percentage }}%"></div></div></div>
-      {% empty %}<div class="p-5 lp-muted text-sm">No required published PDFs in this chapter.</div>{% endfor %}
+    <!-- CONTENT FILTERS AND LIST -->
+    <section class="lp-card lp-content-card">
+
+        <div class="lp-content-toolbar">
+            <div>
+                <h2 class="lp-toolbar-title">Chapter content</h2>
+                <p class="lp-muted text-xs mt-1">
+                    View your progress by content type.
+                </p>
+            </div>
+
+            <div class="lp-tabs" role="group" aria-label="Filter chapter content">
+                <button type="button" class="lp-tab active"
+                        data-filter="videos" aria-pressed="true">
+                    <i class="ri-video-line"></i> Videos
+                    <span class="lp-tab-count">({{ video_rows|length }})</span>
+                </button>
+                <button type="button" class="lp-tab"
+                        data-filter="pdfs" aria-pressed="false">
+                    <i class="ri-file-pdf-2-line"></i> PDFs
+                    <span class="lp-tab-count">({{ pdf_rows|length }})</span>
+                </button>
+                <button type="button" class="lp-tab"
+                        data-filter="quizzes" aria-pressed="false">
+                    <i class="ri-questionnaire-line"></i> Quizzes
+                    <span class="lp-tab-count">({{ quiz_rows|length }})</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- VIDEOS -->
+        <div class="lp-filter-panel" data-panel="videos">
+
+            <div class="lp-section-heading">
+                <div>
+                    <h3 class="lp-section-title">
+                        <i class="ri-video-line text-emerald-300 mr-2"></i>
+                        Videos
+                    </h3>
+                    <p class="lp-section-subtitle">
+                        Completion requires at least
+                        {{ video_completion_percentage|floatformat:0 }}%
+                        unique watched coverage.
+                    </p>
+                </div>
+
+                <span class="lp-chip">
+                    {{ completed_video_count }} / {{ video_rows|length }} completed
+                </span>
+            </div>
+
+            {% for row in video_rows %}
+                <div class="lp-content-row">
+
+                    <div class="lp-content-icon">
+                        <i class="ri-play-line"></i>
+                    </div>
+
+                    <div class="lp-content-info">
+                        <div class="lp-content-name">
+                            {{ row.content.video_name|default:"Course video" }}
+                        </div>
+
+                        <div class="lp-content-meta">
+                            Video ·
+                            {% if row.progress.status == "completed" %}
+                                Fully completed
+                            {% elif row.progress.status == "in_progress" %}
+                                Currently in progress
+                            {% else %}
+                                Not started
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="lp-content-progress">
+                        <div class="lp-progress-track">
+                            <div class="lp-progress-fill"
+                                 style="width:{{ row.progress.progress_percentage|default:0 }}%">
+                            </div>
+                        </div>
+
+                        <div class="lp-progress-value">
+                            <span>Unique watched coverage</span>
+                            <span>{{ row.progress.progress_percentage|default:0|floatformat:0 }}%</span>
+                        </div>
+                    </div>
+
+                    {% if row.is_completed %}
+                        <span class="lp-status complete">
+                            <i class="ri-check-line"></i> Completed
+                        </span>
+                    {% elif row.progress.status == "in_progress" %}
+                        <span class="lp-status progress">In Progress</span>
+                    {% else %}
+                        <span class="lp-status pending">Not Started</span>
+                    {% endif %}
+
+                </div>
+            {% empty %}
+                <div class="lp-empty">
+                    <div class="lp-empty-icon">
+                        <i class="ri-video-off-line"></i>
+                    </div>
+                    <div class="lp-empty-title">No videos available</div>
+                    <p class="lp-empty-text">
+                        This chapter has no required published videos.
+                    </p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- PDFS -->
+        <div class="lp-filter-panel" data-panel="pdfs">
+
+            <div class="lp-section-heading">
+                <div>
+                    <h3 class="lp-section-title">
+                        <i class="ri-file-pdf-2-line text-sky-300 mr-2"></i>
+                        PDF materials
+                    </h3>
+                    <p class="lp-section-subtitle">
+                        Opening the current published PDF version marks it complete.
+                    </p>
+                </div>
+
+                <span class="lp-chip">
+                    {{ completed_pdf_count }} / {{ pdf_rows|length }} opened
+                </span>
+            </div>
+
+            {% for row in pdf_rows %}
+                <div class="lp-content-row">
+
+                    <div class="lp-content-icon pdf">
+                        <i class="ri-file-pdf-2-line"></i>
+                    </div>
+
+                    <div class="lp-content-info">
+                        <div class="lp-content-name">
+                            {{ row.content.pdf_name|default:"PDF material" }}
+                        </div>
+
+                        <div class="lp-content-meta">
+                            PDF material ·
+                            {% if row.is_completed %}
+                                Opened · Current version
+                            {% else %}
+                                Not opened yet
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="lp-content-progress">
+                        <div class="lp-progress-track">
+                            <div class="lp-progress-fill"
+                                 style="width:{{ row.progress.progress_percentage|default:0 }}%">
+                            </div>
+                        </div>
+
+                        <div class="lp-progress-value">
+                            <span>Reading status</span>
+                            <span>{{ row.progress.progress_percentage|default:0|floatformat:0 }}%</span>
+                        </div>
+                    </div>
+
+                    {% if row.is_completed %}
+                        <span class="lp-status complete">
+                            <i class="ri-check-line"></i> Opened
+                        </span>
+                    {% else %}
+                        <span class="lp-status pending">Not Opened</span>
+                    {% endif %}
+
+                </div>
+            {% empty %}
+                <div class="lp-empty">
+                    <div class="lp-empty-icon">
+                        <i class="ri-file-pdf-line"></i>
+                    </div>
+                    <div class="lp-empty-title">No PDF materials available</div>
+                    <p class="lp-empty-text">
+                        This chapter has no required published PDFs.
+                    </p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- QUIZZES: each quiz contains its own attempt history -->
+        <div class="lp-filter-panel" data-panel="quizzes" hidden>
+
+            <div class="lp-section-heading">
+                <div>
+                    <h3 class="lp-section-title">
+                        <i class="ri-questionnaire-line text-purple-300 mr-2"></i>
+                        Quizzes
+                    </h3>
+                    <p class="lp-section-subtitle">
+                        Open a quiz to see every submitted attempt. Open an individual attempt to review its questions and answers.
+                        A score of {{ quiz_pass_percentage|floatformat:0 }}% or higher is required to pass.
+                    </p>
+                </div>
+                <span class="lp-chip">
+                    {{ completed_quiz_count }} / {{ quiz_rows|length }} passed
+                </span>
+            </div>
+
+            {% for row in quiz_rows %}
+                <div class="lp-content-row">
+                    <div class="lp-content-icon quiz">
+                        <i class="ri-questionnaire-line"></i>
+                    </div>
+
+                    <div class="lp-content-info">
+                        <div class="lp-content-name">
+                            {{ row.content.quiz_name|default:"Chapter quiz" }}
+                        </div>
+                        <div class="lp-content-meta">
+                            {{ row.total_attempts }} submitted attempt{{ row.total_attempts|pluralize }}
+                            · {{ row.passed_attempts }} passed
+                            · {{ row.failed_attempts }} failed
+                        </div>
+                        <div class="lp-content-meta">
+                            {% if row.best_attempt %}
+                                Best result: {{ row.best_score }} / {{ row.best_maximum_marks }} marks
+                                ({{ row.best_percentage|floatformat:1 }}%)
+                            {% else %}
+                                No submitted attempts yet.
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="lp-content-progress">
+                        <div class="lp-progress-track">
+                            <div class="lp-progress-fill"
+                                 style="width:{% if row.is_completed %}100{% else %}0{% endif %}%"></div>
+                        </div>
+                        <div class="lp-progress-value">
+                            <span>Quiz completion</span>
+                            <span>{% if row.is_completed %}Passed{% elif row.total_attempts %}Not passed{% else %}Not attempted{% endif %}</span>
+                        </div>
+                    </div>
+
+                    {% if row.is_completed %}
+                        <span class="lp-status complete"><i class="ri-check-line"></i> Passed</span>
+                    {% elif row.total_attempts %}
+                        <span class="lp-status failed">Not Passed</span>
+                    {% else %}
+                        <span class="lp-status pending">Not Attempted</span>
+                    {% endif %}
+
+                    <button type="button"
+                            class="lp-quiz-toggle"
+                            data-quiz-toggle="quiz-details-{{ row.content.pk }}"
+                            aria-expanded="false"
+                            aria-controls="quiz-details-{{ row.content.pk }}">
+                        <i class="ri-history-line"></i> View Attempts
+                    </button>
+
+                    <!-- This quiz's complete attempt list -->
+                    <div class="lp-quiz-details" id="quiz-details-{{ row.content.pk }}">
+                        <div class="lp-popup-heading">
+                            <div class="lp-popup-title">{{ row.content.quiz_name|default:"Quiz" }} — Attempt History</div>
+                            <div class="lp-popup-actions">
+                                <button type="button" class="lp-popup-action close" data-close-history="quiz-details-{{ row.content.pk }}" aria-label="Close attempt history">×</button>
+                            </div>
+                        </div>
+
+                        <div class="lp-quiz-summary">
+                            <div class="lp-quiz-stat">
+                                <div class="lp-quiz-stat-label">Total attempts</div>
+                                <div class="lp-quiz-stat-value">{{ row.total_attempts }}</div>
+                            </div>
+                            <div class="lp-quiz-stat">
+                                <div class="lp-quiz-stat-label">Passed</div>
+                                <div class="lp-quiz-stat-value" style="color:#4ade80">{{ row.passed_attempts }}</div>
+                            </div>
+                            <div class="lp-quiz-stat">
+                                <div class="lp-quiz-stat-label">Failed</div>
+                                <div class="lp-quiz-stat-value" style="color:#fca5a5">{{ row.failed_attempts }}</div>
+                            </div>
+                            <div class="lp-quiz-stat">
+                                <div class="lp-quiz-stat-label">Best percentage</div>
+                                <div class="lp-quiz-stat-value">
+                                    {% if row.best_attempt %}{{ row.best_percentage|floatformat:1 }}%{% else %}—{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lp-section-title">All submitted attempts</div>
+                        {% for item in row.attempts %}
+                            <div class="lp-attempt-row">
+                                <div class="lp-attempt-info">
+                                    <div class="lp-attempt-title">Attempt {{ item.attempt_number }}</div>
+                                    <div class="lp-attempt-meta">
+                                        Submitted:
+                                        {% if item.submitted_at %}{{ item.submitted_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}
+                                        <br>
+                                        Score: {{ item.score }} / {{ item.maximum_marks }} marks
+                                        · {{ item.percentage|floatformat:1 }}%
+                                        <br>
+                                        {{ item.total_questions }} questions
+                                        · {{ item.correct_count }} correct
+                                        · {{ item.wrong_count }} wrong
+                                        · {{ item.unanswered_count }} unanswered
+                                    </div>
+                                </div>
+
+                                {% if item.is_passed %}
+                                    <span class="lp-status complete">Passed</span>
+                                {% else %}
+                                    <span class="lp-status failed">Failed</span>
+                                {% endif %}
+
+                                <button type="button"
+                                        class="lp-review-btn"
+                                        data-review-toggle="attempt-review-{{ item.attempt_id }}"
+                                        aria-expanded="false"
+                                        aria-controls="attempt-review-{{ item.attempt_id }}">
+                                    <i class="ri-file-search-line"></i> View Attempt Details
+                                </button>
+
+                                <!-- Individual attempt detail; opened independently -->
+                                <div class="lp-answer-review" id="attempt-review-{{ item.attempt_id }}">
+                                    <div class="lp-popup-heading">
+                                        <div class="lp-popup-title">Attempt {{ item.attempt_number }} — Answer Review</div>
+                                        <div class="lp-popup-actions">
+                                            <button type="button" class="lp-popup-action primary" data-back-history="quiz-details-{{ row.content.pk }}"><i class="ri-arrow-left-line"></i> Back</button>
+                                            <button type="button" class="lp-popup-action close" data-close-review="attempt-review-{{ item.attempt_id }}" aria-label="Close attempt details">×</button>
+                                        </div>
+                                    </div>
+                                    <div class="lp-attempt-meta">
+                                        Quiz: {{ item.attempt.quiz_title_snapshot }}
+                                        <br>
+                                        Started: {% if item.started_at %}{{ item.started_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}
+                                        <br>
+                                        Submitted: {% if item.submitted_at %}{{ item.submitted_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}
+                                        <br>
+                                        Time allowed: {{ item.attempt.answering_time_minutes_snapshot }} minutes
+                                        · Maximum attempts setting: {{ item.attempt.maximum_attempts_snapshot }}
+                                        <br>
+                                        Marks per question: {{ item.attempt.marks_per_question_snapshot }}
+                                        · Quiz version: {{ item.attempt.quiz_content_version_snapshot }}
+                                        <br>
+                                        Final score: {{ item.score }} / {{ item.maximum_marks }} marks ({{ item.percentage|floatformat:1 }}%)
+                                    </div>
+
+                                    <div class="lp-answer-filters" data-answer-filter-group>
+                                        <button type="button" class="lp-answer-filter active" data-answer-filter="all">All ({{ item.total_questions }})</button>
+                                        <button type="button" class="lp-answer-filter" data-answer-filter="correct">Correct ({{ item.correct_count }})</button>
+                                        <button type="button" class="lp-answer-filter" data-answer-filter="wrong">Wrong ({{ item.wrong_count }})</button>
+                                        <button type="button" class="lp-answer-filter" data-answer-filter="unanswered">Unanswered ({{ item.unanswered_count }})</button>
+                                    </div>
+
+                                    {% for answer in item.answers %}
+                                        <article class="lp-answer-card"
+                                                 data-answer-status="{% if not answer.selected_option_label %}unanswered{% elif answer.is_correct %}correct{% else %}wrong{% endif %}">
+                                            <div class="lp-answer-question">
+                                                Question {{ forloop.counter }}. {{ answer.question_text_snapshot }}
+                                            </div>
+
+                                            {% for option in answer.options_snapshot %}
+                                                <div class="lp-answer-option{% if option.label == answer.selected_option_label %} selected{% endif %}{% if option.label == answer.correct_option_label_snapshot %} correct{% endif %}">
+                                                    <strong>{{ option.label }}.</strong>
+                                                    <span>{{ option.text }}</span>
+                                                    {% if option.label == answer.selected_option_label %}
+                                                        <span>— Your answer</span>
+                                                    {% endif %}
+                                                    {% if option.label == answer.correct_option_label_snapshot %}
+                                                        <span>— Correct answer</span>
+                                                    {% endif %}
+                                                </div>
+                                            {% empty %}
+                                                <div class="lp-content-meta">No option snapshot was saved for this question.</div>
+                                            {% endfor %}
+
+                                            <div class="lp-answer-result">
+                                                {% if not answer.selected_option_label %}
+                                                    <span style="color:#facc15"><i class="ri-information-line"></i> Not answered</span>
+                                                {% elif answer.is_correct %}
+                                                    <span style="color:#4ade80"><i class="ri-check-circle-line"></i> Correct answer</span>
+                                                {% else %}
+                                                    <span style="color:#fca5a5"><i class="ri-close-circle-line"></i> Incorrect answer</span>
+                                                {% endif %}
+                                                <br>
+                                                Your selected answer: {{ answer.selected_option_text_snapshot|default:"Not answered" }}
+                                                <br>
+                                                Correct option: {{ answer.correct_option_label_snapshot }}
+                                                <br>
+                                                Marks awarded: {{ answer.marks_awarded }}
+                                                <br>
+                                                Answer saved: {% if answer.answered_at %}{{ answer.answered_at|date:"d M Y, h:i A" }}{% else %}Not answered{% endif %}
+                                            </div>
+                                        </article>
+                                    {% empty %}
+                                        <div class="lp-empty">
+                                            <div class="lp-empty-title">No saved answer records</div>
+                                            <p class="lp-empty-text">This attempt has no answer snapshots available to review.</p>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="lp-empty">
+                                <div class="lp-empty-icon"><i class="ri-history-line"></i></div>
+                                <div class="lp-empty-title">No submitted attempts yet</div>
+                                <p class="lp-empty-text">Once you submit this quiz, each attempt will appear here separately.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="lp-empty">
+                    <div class="lp-empty-icon"><i class="ri-questionnaire-line"></i></div>
+                    <div class="lp-empty-title">No quizzes available</div>
+                    <p class="lp-empty-text">This chapter has no required published quizzes.</p>
+                </div>
+            {% endfor %}
+        </div>
+
     </section>
 
-    <section class="lp-card overflow-hidden">
-      <div class="lp-row p-5 border-b border-white/5"><div><h2 class="lp-section-title"><i class="ri-questionnaire-line text-amber-300 mr-2"></i>Quizzes</h2><p class="lp-muted text-xs mt-1">A submitted attempt scoring at least {{ quiz_pass_percentage|floatformat:0 }}% completes the quiz.</p></div><span class="lp-chip">{{ completed_quiz_count }} / {{ quiz_rows|length }} passed</span></div>
-      {% for row in quiz_rows %}
-        <div class="lp-item"><div class="lp-row"><div class="min-w-0 flex-1"><div class="text-sm font-bold text-slate-100">{{ row.content.quiz_name|default:"Chapter quiz" }}</div><p class="lp-muted text-xs mt-1">{% if row.is_completed %}Passed{% elif row.progress.status == "attempted" %}Attempted · latest score {{ row.progress.latest_score|default:0|floatformat:1 }}%{% else %}Not attempted{% endif %} · {{ row.progress.attempt_count }} submitted attempts</p></div><span class="lp-chip">{% if row.is_completed %}<i class="ri-check-line"></i> Passed{% elif row.progress.status == "attempted" %}Attempted{% else %}Not started{% endif %}</span></div></div>
-      {% empty %}<div class="p-5 lp-muted text-sm">No required published quizzes in this chapter.</div>{% endfor %}
-    </section>
-  </div>
+    {% if not has_required_content %}
+        <div class="lp-card mt-5 p-5 text-center">
+            <i class="ri-information-line text-emerald-300 text-2xl"></i>
+            <p class="text-sm font-bold text-slate-200 mt-2">
+                No required learning items in this chapter yet.
+            </p>
+            <p class="lp-muted text-xs mt-1">
+                Published required videos, PDFs and quizzes will appear here.
+            </p>
+        </div>
+    {% endif %}
+
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = document.querySelectorAll(".lp-tab");
+    const panels = document.querySelectorAll(".lp-filter-panel");
+
+    // Main content navigation: Videos is the default panel.
+    function activatePanel(name) {
+        tabs.forEach(function (tab) {
+            const active = tab.dataset.filter === name;
+            tab.classList.toggle("active", active);
+            tab.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        panels.forEach(function (panel) {
+            panel.hidden = panel.dataset.panel !== name;
+        });
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            activatePanel(tab.dataset.filter);
+        });
+    });
+    activatePanel("videos");
+
+    // Open and close the quiz history popup.
+    document.querySelectorAll("[data-quiz-toggle]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const target = document.getElementById(button.dataset.quizToggle);
+            if (!target) return;
+            target.classList.add("open");
+            button.setAttribute("aria-expanded", "true");
+            document.body.style.overflow = "hidden";
+        });
+    });
+
+    document.querySelectorAll("[data-close-history]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const history = document.getElementById(button.dataset.closeHistory);
+            if (!history) return;
+            history.querySelectorAll(".lp-answer-review.open").forEach(function (review) {
+                review.classList.remove("open");
+            });
+            history.classList.remove("open");
+            const trigger = document.querySelector('[data-quiz-toggle="' + button.dataset.closeHistory + '"]');
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+            document.body.style.overflow = "";
+        });
+    });
+
+    // Open one attempt detail above its history popup.
+    document.querySelectorAll("[data-review-toggle]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const target = document.getElementById(button.dataset.reviewToggle);
+            if (!target) return;
+            target.classList.add("open");
+            button.setAttribute("aria-expanded", "true");
+            document.body.style.overflow = "hidden";
+        });
+    });
+
+    // Back returns to the same history popup; Close closes only attempt details.
+    document.querySelectorAll("[data-back-history]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const history = document.getElementById(button.dataset.backHistory);
+            if (!history) return;
+            history.querySelectorAll(".lp-answer-review.open").forEach(function (review) {
+                review.classList.remove("open");
+                const trigger = document.querySelector('[data-review-toggle="' + review.id + '"]');
+                if (trigger) trigger.setAttribute("aria-expanded", "false");
+            });
+            history.classList.add("open");
+            document.body.style.overflow = "hidden";
+        });
+    });
+
+    document.querySelectorAll("[data-close-review]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const review = document.getElementById(button.dataset.closeReview);
+            if (!review) return;
+            review.classList.remove("open");
+            const trigger = document.querySelector('[data-review-toggle="' + button.dataset.closeReview + '"]');
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+            document.body.style.overflow = "hidden";
+        });
+    });
+
+    // Escape closes the topmost popup first.
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        const openReview = document.querySelector(".lp-answer-review.open");
+        if (openReview) {
+            openReview.classList.remove("open");
+            const trigger = document.querySelector('[data-review-toggle="' + openReview.id + '"]');
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+            document.body.style.overflow = "hidden";
+            return;
+        }
+        const openHistory = document.querySelector(".lp-quiz-details.open");
+        if (openHistory) {
+            openHistory.classList.remove("open");
+            const trigger = document.querySelector('[data-quiz-toggle="' + openHistory.id + '"]');
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+            document.body.style.overflow = "";
+        }
+    });
+
+    // Filter questions within the selected attempt only.
+    document.querySelectorAll("[data-answer-filter-group]").forEach(function (group) {
+        const review = group.closest(".lp-answer-review");
+        if (!review) return;
+
+        const filterButtons = group.querySelectorAll("[data-answer-filter]");
+        const answerCards = review.querySelectorAll("[data-answer-status]");
+
+        filterButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                const filter = button.dataset.answerFilter;
+
+                filterButtons.forEach(function (candidate) {
+                    candidate.classList.toggle("active", candidate === button);
+                });
+
+                answerCards.forEach(function (card) {
+                    card.hidden = filter !== "all" && card.dataset.answerStatus !== filter;
+                });
+            });
+        });
+    });
+});
+</script>
+
 {% endblock %}
