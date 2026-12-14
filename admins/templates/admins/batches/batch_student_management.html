@@ -1,0 +1,211 @@
+{% extends "admins/admin_base.html" %}
+{% block title %}Student Management - {{ batch.batch_name }}{% endblock %}
+
+{% block admin_content %}
+<style>
+#batchStudentManagement{color:#e2e8f0;font-size:13px}
+#batchStudentManagement .sm-panel{background:rgba(4,16,31,.94);border:1px solid #17344b;border-radius:15px}
+#batchStudentManagement .sm-stat{min-height:88px;padding:14px 16px}
+#batchStudentManagement .sm-input{width:100%;height:38px;border:1px solid #233b50;border-radius:10px;background:#081729;color:#e2e8f0;padding:0 11px;font-size:12px;outline:none}
+#batchStudentManagement .sm-input:focus{border-color:#06b6d4;box-shadow:0 0 0 2px #06b6d41c}
+#batchStudentManagement .sm-input option{background:#081729}
+#batchStudentManagement .sm-table{border-collapse:collapse}
+#batchStudentManagement .sm-table th{background:#0d1a2a;color:#9aabc0;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.045em;white-space:nowrap}
+#batchStudentManagement .sm-table td{border-top:1px solid #172a3d;vertical-align:middle}
+#batchStudentManagement .sm-table tbody tr:hover{background:#06243855}
+#batchStudentManagement .sm-avatar{width:36px;height:36px;flex:0 0 36px;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid #16758a;background:linear-gradient(135deg,#164e63,#0f172a);color:#67e8f9;font-size:12px;font-weight:800}
+#batchStudentManagement .sm-avatar img{width:100%;height:100%;object-fit:cover}
+#batchStudentManagement .sm-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+#batchStudentManagement .sm-allowed{color:#6ee7b7;background:#064e3b66;border:1px solid #05966955}
+#batchStudentManagement .sm-blocked{color:#fda4af;background:#88133755;border:1px solid #e11d4855}
+#batchStudentManagement .sm-action{width:32px;height:31px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #294257;background:#0a1929;font-size:15px;transition:.18s}
+#batchStudentManagement .sm-action:hover{background:#083047;border-color:#06b6d4;transform:translateY(-1px)}
+#batchStudentManagement .sm-action-view{color:#22d3ee;border-color:#087b91}
+#batchStudentManagement .sm-action-attendance{color:#cbd5e1}
+#batchStudentManagement .sm-action-block{color:#4ade80;border-color:#15803d}
+#batchStudentManagement .sm-action-unblock{color:#fb7185;border-color:#be123c}
+#batchStudentManagement .sm-page{min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid #294257;border-radius:8px;color:#cbd5e1;font-size:11px;font-weight:700}
+#batchStudentManagement .sm-page.current{background:#06b6d4;border-color:#06b6d4;color:#00131e}
+#batchStudentManagement .sm-batch-image{width:124px;height:70px;flex:0 0 124px;overflow:hidden;border-radius:10px;border:1px solid #176078;background:#0b263a;display:flex;align-items:center;justify-content:center}
+#batchStudentManagement .sm-batch-image img{width:100%;height:100%;object-fit:cover}
+@media(max-width:640px){#batchStudentManagement .sm-stat{min-height:80px}#batchStudentManagement .sm-batch-image{width:92px;height:60px;flex-basis:92px}}
+</style>
+
+<div id="batchStudentManagement" class="mx-auto w-full max-w-[1600px] space-y-4 pb-6">
+
+    <nav class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+        <a href="{% url 'admin_batches' %}" class="text-cyan-400 hover:text-cyan-300"><i class="ri-home-5-line"></i></a>
+        <i class="ri-arrow-right-s-line"></i>
+        <a href="{% url 'admin_batches' %}" class="hover:text-cyan-300">Batches</a>
+        <i class="ri-arrow-right-s-line"></i>
+        <span class="max-w-[220px] truncate">{{ batch.batch_name }}</span>
+        <i class="ri-arrow-right-s-line"></i>
+        <span class="font-semibold text-white">Student Management</span>
+    </nav>
+
+    <section class="flex items-center gap-3">
+        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
+            <i class="ri-team-line text-2xl"></i>
+        </div>
+        <div class="min-w-0">
+            <h1 class="text-2xl font-black tracking-tight text-white">Student Management</h1>
+            <p class="mt-1 text-xs text-slate-400">Manage students who purchased this batch, their access and learning progress.</p>
+        </div>
+    </section>
+
+    <!-- Batch information: use the exact fields from admins.models.Batch. -->
+    <section class="sm-panel flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex min-w-0 items-center gap-3">
+            <div class="sm-batch-image">
+                {% if batch.batch_thumbnail %}
+                    <img src="{{ batch.batch_thumbnail.url }}" alt="{{ batch.batch_name }}">
+                {% else %}
+                    <i class="ri-book-open-line text-3xl text-cyan-300"></i>
+                {% endif %}
+            </div>
+            <div class="min-w-0">
+                <h2 class="truncate text-base font-extrabold text-white">{{ batch.batch_name }}</h2>
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
+                    <span class="inline-flex items-center gap-1"><i class="ri-calendar-line text-cyan-400"></i>
+                        {% if batch.course_duration_years %}{{ batch.course_duration_years }} year{{ batch.course_duration_years|pluralize }}{% endif %}
+                        {% if batch.course_duration_years and batch.course_duration_months %} {% endif %}
+                        {% if batch.course_duration_months %}{{ batch.course_duration_months }} month{{ batch.course_duration_months|pluralize }}{% endif %}
+                        {% if not batch.course_duration_years and not batch.course_duration_months %}Duration not set{% endif %}
+                    </span>
+                    {% if batch.course_language %}
+                    <span><i class="ri-translate-2 text-cyan-400"></i> {{ batch.get_course_language_display }}</span>
+                    {% endif %}
+                    {% if batch.learning_level %}
+                    <span><i class="ri-bar-chart-line text-cyan-400"></i> {{ batch.get_learning_level_display }}</span>
+                    {% endif %}
+                    <span><i class="ri-user-line text-cyan-400"></i> {{ batch_teacher_count }} Teacher{{ batch_teacher_count|pluralize }}</span>
+                </div>
+            </div>
+        </div>
+        <span class="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-3 py-2.5 text-[11px] font-bold text-cyan-300">
+            <i class="ri-stack-line"></i> Batch-wise Management
+        </span>
+    </section>
+
+    <!-- Four compact summary cards; counts are calculated by the view. -->
+    <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="sm-panel sm-stat flex items-center justify-between gap-3">
+            <div><p class="text-[11px] font-bold text-slate-400">Total Purchases</p><p class="mt-1 text-2xl font-black text-white">{{ total_purchased }}</p><p class="mt-0.5 text-[10px] text-slate-500">Students who purchased this batch</p></div>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-cyan-300"><i class="ri-team-line text-xl"></i></span>
+        </article>
+        <article class="sm-panel sm-stat flex items-center justify-between gap-3">
+            <div><p class="text-[11px] font-bold text-slate-400">Access Allowed</p><p class="mt-1 text-2xl font-black text-emerald-300">{{ allowed_count }}</p><p class="mt-0.5 text-[10px] text-slate-500">Students can access this batch</p></div>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-emerald-300"><i class="ri-check-line text-2xl"></i></span>
+        </article>
+        <article class="sm-panel sm-stat flex items-center justify-between gap-3">
+            <div><p class="text-[11px] font-bold text-slate-400">Access Blocked</p><p class="mt-1 text-2xl font-black text-rose-300">{{ blocked_count }}</p><p class="mt-0.5 text-[10px] text-slate-500">Students restricted from this batch</p></div>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rose-400/15 text-rose-300"><i class="ri-lock-line text-xl"></i></span>
+        </article>
+        <article class="sm-panel sm-stat flex items-center justify-between gap-3">
+            <div><p class="text-[11px] font-bold text-slate-400">Teachers Assigned</p><p class="mt-1 text-2xl font-black text-amber-300">{{ batch_teacher_count }}</p><p class="mt-0.5 text-[10px] text-slate-500">Teachers handling this batch</p></div>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-300"><i class="ri-team-line text-xl"></i></span>
+        </article>
+    </section>
+
+    <section class="sm-panel overflow-hidden">
+        <header class="flex flex-col justify-between gap-2 border-b border-white/[.07] px-4 py-3 sm:flex-row sm:items-center">
+            <div>
+                <h2 class="flex items-center gap-2 text-base font-extrabold text-white"><i class="ri-group-line text-lg text-cyan-400"></i> Purchased Students ({{ page_obj.paginator.count }})</h2>
+                <p class="mt-0.5 text-[11px] text-slate-400">List of students who purchased {{ batch.batch_name }}.</p>
+            </div>
+            <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-white/10 bg-white/[.035] px-3 py-1.5 text-[11px] text-slate-400"><i class="ri-user-line text-cyan-400"></i><strong class="text-white">{{ page_obj.paginator.count }}</strong> Students</span>
+        </header>
+
+        <form method="get" class="grid grid-cols-1 gap-2.5 border-b border-white/[.07] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_170px_180px_auto_auto] xl:items-end">
+            <label class="block min-w-0">
+                <span class="mb-1.5 block text-[9px] font-extrabold uppercase tracking-wider text-slate-500">Search students</span>
+                <span class="relative block"><i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i><input class="sm-input pl-9" type="search" name="search" value="{{ search }}" placeholder="Search name, email or NeoLearner ID..."></span>
+            </label>
+            <label class="block"><span class="mb-1.5 block text-[9px] font-extrabold uppercase tracking-wider text-slate-500">Access status</span>
+                <select class="sm-input" name="access">
+                    <option value="all" {% if access_filter == "all" %}selected{% endif %}>All students</option>
+                    <option value="allowed" {% if access_filter == "allowed" %}selected{% endif %}>Access allowed</option>
+                    <option value="blocked" {% if access_filter == "blocked" %}selected{% endif %}>Access blocked</option>
+                </select>
+            </label>
+            <label class="block"><span class="mb-1.5 block text-[9px] font-extrabold uppercase tracking-wider text-slate-500">Sort students</span>
+                <select class="sm-input" name="sort">
+                    <option value="newest" {% if sort == "newest" %}selected{% endif %}>Latest purchase</option>
+                    <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest purchase</option>
+                    <option value="name_asc" {% if sort == "name_asc" %}selected{% endif %}>Name A–Z</option>
+                    <option value="name_desc" {% if sort == "name_desc" %}selected{% endif %}>Name Z–A</option>
+                </select>
+            </label>
+            <button type="submit" class="inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 text-[11px] font-extrabold text-white hover:bg-cyan-500"><i class="ri-filter-3-line"></i> Filter</button>
+            <a href="{% url 'batch_student_management' batch.id %}" class="inline-flex h-[38px] items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[.035] px-4 text-[11px] font-bold text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300"><i class="ri-refresh-line"></i> Reset</a>
+        </form>
+
+        <div class="overflow-x-auto">
+            <table class="sm-table w-full min-w-[980px] text-left">
+                <thead><tr>
+                    <th class="px-4 py-3">#</th><th class="px-4 py-3">Student</th><th class="px-4 py-3">NeoLearner ID</th><th class="px-4 py-3">Contact</th><th class="px-4 py-3">Purchase Date</th><th class="px-4 py-3">Access</th><th class="px-4 py-3 text-center">Actions</th>
+                </tr></thead>
+                <tbody>
+                {% for purchase in purchases %}
+                    <tr>
+                        <td class="px-4 py-3 text-[11px] font-bold text-slate-500">{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="sm-avatar">
+                                    {% if purchase.student_profile_image %}
+                                        <img src="{{ purchase.student_profile_image }}" alt="{{ purchase.student.get_full_name|default:purchase.student.username }}" loading="lazy">
+                                    {% else %}
+                                        {{ purchase.student.first_name|default:purchase.student.username|default:"S"|slice:":1"|upper }}
+                                    {% endif %}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="max-w-[210px] truncate text-xs font-bold text-slate-100">{{ purchase.student.get_full_name|default:purchase.student.username }}</p>
+                                    <p class="mt-0.5 max-w-[210px] truncate text-[10px] text-slate-500">{{ purchase.student.email|default:"No email available" }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3"><span class="inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/[.07] px-2.5 py-1 text-[9px] font-extrabold text-cyan-300">{{ purchase.neo_student_id_display|default:"—" }}</span></td>
+                        <td class="px-4 py-3 text-[11px] text-slate-300">{% if purchase.student_phone %}<span class="inline-flex items-center gap-1.5"><i class="ri-phone-line text-cyan-400"></i>{{ purchase.student_phone }}</span>{% else %}<span class="text-slate-500">Not provided</span>{% endif %}</td>
+                        <td class="px-4 py-3">
+                            {% if purchase.purchased_at %}<p class="text-[11px] font-semibold text-slate-300"><i class="ri-calendar-line mr-1 text-cyan-400"></i>{{ purchase.purchased_at|date:"d M Y" }}</p><p class="mt-0.5 text-[9px] text-slate-500">{{ purchase.purchased_at|date:"h:i A" }}</p>{% else %}<span class="text-[11px] text-slate-500">—</span>{% endif %}
+                        </td>
+                        <td class="px-4 py-3">{% if purchase.access_is_blocked %}<span class="sm-status sm-blocked"><i class="ri-lock-line"></i> Blocked</span>{% else %}<span class="sm-status sm-allowed"><i class="ri-checkbox-circle-line"></i> Allowed</span>{% endif %}</td>
+                        <td class="px-4 py-3"><div class="flex items-center justify-center gap-1.5">
+                            <!-- Details route will be connected in the next step. -->
+                            <button type="button" title="Student Details" aria-label="Student Details" class="sm-action sm-action-view"><i class="ri-eye-line"></i></button>
+                            <button type="button" title="Live Attendance" aria-label="Live Attendance" class="sm-action sm-action-attendance"><i class="ri-calendar-check-line"></i></button>
+                            {% if purchase.access_is_blocked %}<button type="button" title="Unblock student" aria-label="Unblock student" class="sm-action sm-action-unblock"><i class="ri-lock-unlock-line"></i></button>{% else %}<button type="button" title="Block student" aria-label="Block student" class="sm-action sm-action-block"><i class="ri-lock-line"></i></button>{% endif %}
+                        </div></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="px-4 py-14 text-center">
+                        <div class="mx-auto grid h-12 w-12 place-items-center rounded-xl border border-white/10 bg-white/[.035]"><i class="ri-user-search-line text-2xl text-slate-500"></i></div>
+                        <h3 class="mt-3 text-sm font-extrabold text-slate-200">No purchased students found</h3>
+                        <p class="mt-1 text-[11px] text-slate-500">No students match the current search or filters.</p>
+                    </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="flex flex-col justify-between gap-3 border-t border-white/[.07] px-4 py-3 sm:flex-row sm:items-center">
+            <div><p class="text-[11px] font-bold text-slate-300">Showing {{ page_obj.start_index|default:0 }}–{{ page_obj.end_index|default:0 }} of {{ page_obj.paginator.count }} students</p><p class="mt-0.5 text-[9px] text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p></div>
+            {% if page_obj.has_other_pages %}
+            <nav class="flex flex-wrap items-center gap-1.5" aria-label="Student pagination">
+                {% if page_obj.has_previous %}<a class="sm-page" href="?search={{ search|urlencode }}&access={{ access_filter|urlencode }}&sort={{ sort|urlencode }}&page={{ page_obj.previous_page_number }}"><i class="ri-arrow-left-s-line"></i></a>{% endif %}
+                {% for page_number in page_obj.paginator.page_range %}
+                    {% if page_number == page_obj.number %}<span class="sm-page current">{{ page_number }}</span>
+                    {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}<a class="sm-page" href="?search={{ search|urlencode }}&access={{ access_filter|urlencode }}&sort={{ sort|urlencode }}&page={{ page_number }}">{{ page_number }}</a>{% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}<a class="sm-page" href="?search={{ search|urlencode }}&access={{ access_filter|urlencode }}&sort={{ sort|urlencode }}&page={{ page_obj.next_page_number }}"><i class="ri-arrow-right-s-line"></i></a>{% endif %}
+            </nav>
+            {% endif %}
+        </footer>
+    </section>
+
+    <aside class="flex items-start gap-2.5 rounded-xl border border-cyan-400/15 bg-cyan-400/[.035] p-3">
+        <i class="ri-information-line mt-0.5 text-base text-cyan-400"></i>
+        <div><p class="text-[11px] font-extrabold text-cyan-200">Batch-specific student management</p><p class="mt-0.5 text-[10px] leading-5 text-slate-400">A restriction for this batch must not affect a student's access to other purchased batches.</p></div>
+    </aside>
+</div>
+{% endblock admin_content %}

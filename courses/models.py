@@ -362,6 +362,20 @@ class ChapterVideo(models.Model):
     )
 
     # --------------------------------------------------------
+    # LEARNING PROGRESS SETTINGS
+    # --------------------------------------------------------
+
+    is_required = models.BooleanField(
+        default=True,
+        help_text="Required videos count towards student learning progress.",
+    )
+
+    content_version = models.PositiveIntegerField(
+        default=1,
+        help_text="Version of the actual video learning material.",
+    )
+
+    # --------------------------------------------------------
     # ORIGINAL CREATOR
     # --------------------------------------------------------
 
@@ -617,6 +631,20 @@ class ChapterPDF(models.Model):
     )
 
     # --------------------------------------------------------
+    # LEARNING PROGRESS SETTINGS
+    # --------------------------------------------------------
+
+    is_required = models.BooleanField(
+        default=True,
+        help_text="Required PDFs count towards student learning progress.",
+    )
+
+    content_version = models.PositiveIntegerField(
+        default=1,
+        help_text="Version of the actual PDF learning material.",
+    )
+
+    # --------------------------------------------------------
     # ORIGINAL CREATOR
     # --------------------------------------------------------
 
@@ -860,6 +888,20 @@ class ChapterQuiz(models.Model):
         max_length=15,
         choices=STATUS_CHOICES,
         default="draft",
+    )
+
+    # --------------------------------------------------------
+    # LEARNING PROGRESS SETTINGS
+    # --------------------------------------------------------
+
+    is_required = models.BooleanField(
+        default=True,
+        help_text="Required quizzes count towards student learning progress.",
+    )
+
+    content_version = models.PositiveIntegerField(
+        default=1,
+        help_text="Version of the quiz learning content.",
     )
 
     # --------------------------------------------------------

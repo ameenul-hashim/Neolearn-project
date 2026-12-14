@@ -1,0 +1,121 @@
+{% extends "students/base_student.html" %}
+{% block title %}{{ subject.subject_name }} Progress | NeoLearner{% endblock %}
+{% block student_content %}
+<style>
+.lp-page{width:100%;max-width:1440px;margin:0 auto;padding:5px 16px 40px;color:#e5edf5}
+.lp-muted{color:#91a4b8}
+.lp-breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;color:#91a4b8;font-size:12px}
+.lp-breadcrumb a{color:#6ee7c2;text-decoration:none}.lp-breadcrumb a:hover{color:#a5f3fc}
+.lp-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px) minmax(250px,.62fr);align-items:center;gap:22px;min-height:170px;margin-bottom:17px;padding:22px 25px;overflow:hidden;border:1px solid rgba(16,185,129,.42);border-radius:21px;background:radial-gradient(circle at 92% -18%,rgba(16,185,129,.16) 0 125px,transparent 126px),linear-gradient(112deg,#064438,#064b3e 54%,#07372f);box-shadow:0 14px 34px rgba(0,0,0,.16)}
+.lp-hero-image{width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(167,243,208,.3);border-radius:15px;background:rgba(2,20,27,.35);box-shadow:0 8px 22px rgba(0,0,0,.2)}.lp-hero-image img{display:block;width:100%;height:100%;object-fit:cover}.lp-hero-image-fallback{display:grid;width:100%;height:100%;min-height:90px;place-items:center;color:#6ee7c2;font-size:36px;background:linear-gradient(145deg,rgba(16,185,129,.18),rgba(8,47,73,.65))}
+.lp-kicker{color:#6ee7c2;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.lp-title{margin:7px 0 5px;color:#f8fafc;font-size:clamp(26px,3vw,38px);font-weight:900;letter-spacing:-.04em;line-height:1.12}
+.lp-batch{display:flex;align-items:center;gap:8px;margin-top:9px;color:#d1fae5;font-size:14px;font-weight:750}.lp-batch i{color:#6ee7c2;font-size:19px}
+.lp-desc{margin-top:8px;color:#b9e7d8;font-size:12px;line-height:1.55}
+.lp-hero-progress{display:flex;align-items:center;justify-content:center;gap:16px;padding-left:23px;border-left:1px solid rgba(167,243,208,.25)}
+.lp-ring{--progress:0%;position:relative;display:grid;flex:0 0 112px;width:112px;height:112px;place-items:center;border-radius:50%;background:conic-gradient(#10d6a0 var(--progress),rgba(148,163,184,.20) var(--progress))}
+.lp-ring:before{position:absolute;inset:8px;border:1px solid rgba(110,231,183,.12);border-radius:50%;background:#073b33;content:""}
+.lp-ring-value{position:relative;color:#f8fafc;font-size:23px;font-weight:900;font-variant-numeric:tabular-nums}
+.lp-ring-label{color:#f0fdf4;font-size:13px;font-weight:850}.lp-ring-detail{margin-top:5px;color:#b9e7d8;font-size:11px;line-height:1.45}
+.lp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:20px}
+.lp-stat{--b:rgba(45,212,191,.34);--l:#99f6e4;--n:#8fcfc5;display:flex;align-items:flex-start;gap:10px;min-width:0;min-height:105px;padding:14px 12px;border:1px solid var(--b);border-radius:15px;background:linear-gradient(145deg,#093034,#071d28)}
+.lp-stat:nth-child(2){--b:rgba(167,139,250,.38);--l:#ddd6fe;--n:#bdb0e8;background:linear-gradient(145deg,#2d204e,#191631)}
+.lp-stat:nth-child(3){--b:rgba(251,191,36,.38);--l:#fde68a;--n:#d9bd7d;background:linear-gradient(145deg,#412b11,#261d13)}
+.lp-stat:nth-child(4){--b:rgba(56,189,248,.38);--l:#bae6fd;--n:#91c3d8;background:linear-gradient(145deg,#0c2b46,#081b31)}
+.lp-stat:nth-child(5){--b:rgba(52,211,153,.38);--l:#a7f3d0;--n:#91c9b3;background:linear-gradient(145deg,#08372b,#072322)}
+.lp-stat-icon{display:grid;flex:0 0 40px;width:40px;height:40px;place-items:center;border:1px solid var(--b);border-radius:11px;background:rgba(255,255,255,.045);color:var(--l);font-size:19px}
+.lp-stat-body{min-width:0}.lp-stat-label{color:var(--l);font-size:10px;font-weight:800;line-height:1.35}
+.lp-stat-value{margin-top:7px;color:#f8fafc;font-size:clamp(19px,2vw,25px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lp-stat-note{margin-top:6px;color:var(--n);font-size:9px;line-height:1.35}
+.lp-section{overflow:hidden;border:1px solid rgba(56,189,248,.19);border-radius:19px;background:linear-gradient(145deg,#0a1d2e,#061423);box-shadow:0 12px 30px rgba(0,0,0,.13)}
+.lp-section-head{display:flex;align-items:center;gap:10px;padding:17px 19px;border-bottom:1px solid rgba(148,163,184,.12)}
+.lp-section-icon{color:#10d6a0;font-size:21px}.lp-section-title{color:#f1f5f9;font-size:16px;font-weight:850}.lp-count{color:#6ee7c2;font-size:12px;font-weight:850}
+.lp-chapter-list{display:grid;gap:9px;padding:11px}
+.lp-chapter{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(160px,.7fr) minmax(150px,.8fr) 16px;align-items:center;gap:15px;min-width:0;padding:15px 16px;border:1px solid rgba(100,145,177,.2);border-radius:14px;background:linear-gradient(145deg,#0d2336,#08192a);color:inherit;text-decoration:none;transition:.18s}
+.lp-chapter:hover,.lp-chapter:focus-visible{border-color:rgba(52,211,153,.48);background:linear-gradient(145deg,#09352e,#082325);transform:translateY(-1px);outline:none}
+.lp-chapter-main{min-width:0}.lp-chapter-name{color:#f1f5f9;font-size:13px;font-weight:850;line-height:1.4;overflow-wrap:anywhere}
+.lp-resources{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;color:#a9bdce;font-size:10px}
+.lp-resources span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lp-resources i{color:#6ee7c2;font-size:13px}
+.lp-completion{display:flex;align-items:center;justify-content:center;gap:7px;padding-left:10px;border-left:1px solid rgba(148,163,184,.16);color:#a7f3d0;font-size:11px;font-weight:750;white-space:nowrap}.lp-completion i{color:#34d399;font-size:15px}
+.lp-ch-progress{min-width:0}.lp-progress-value{display:flex;justify-content:flex-end;margin-bottom:7px;color:#f8fafc;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.lp-track{height:8px;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.18)}.lp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#059669,#10b981,#6ee7c2)}
+.lp-arrow{color:#6ee7c2;font-size:20px;transition:transform .18s}.lp-chapter:hover .lp-arrow{transform:translateX(3px);color:#a5f3fc}
+.lp-empty{padding:38px 20px;text-align:center}.lp-empty-icon{display:grid;width:54px;height:54px;margin:0 auto 13px;place-items:center;border:1px solid rgba(52,211,153,.2);border-radius:16px;background:rgba(16,185,129,.09);color:#6ee7c2;font-size:24px}
+.lp-empty-title{color:#f1f5f9;font-size:15px;font-weight:850}.lp-empty-text{margin-top:6px;color:#91a4b8;font-size:12px;line-height:1.5}
+@media(max-width:1120px){.lp-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.lp-page{padding:5px 12px 30px}.lp-hero{grid-template-columns:minmax(0,1fr) 150px;gap:16px;padding:18px}.lp-hero-image{grid-column:2;grid-row:1}.lp-hero-progress{grid-column:1 / -1;justify-content:flex-start;padding:15px 0 0;border-left:0;border-top:1px solid rgba(167,243,208,.25)}.lp-ring{flex-basis:92px;width:92px;height:92px}.lp-ring-value{font-size:20px}.lp-chapter{grid-template-columns:minmax(0,1fr) 14px;gap:10px}.lp-completion,.lp-ch-progress{grid-column:1}.lp-completion{justify-content:flex-start;padding:0;border:0}.lp-progress-value{justify-content:flex-start}.lp-arrow{grid-column:2;grid-row:1 / span 3;align-self:center}}
+@media(max-width:560px){.lp-page{padding:4px 9px 25px}.lp-breadcrumb{gap:6px;margin-bottom:10px;font-size:10px}.lp-hero{grid-template-columns:1fr;padding:15px;border-radius:16px}.lp-hero-image{grid-column:1;grid-row:auto;max-width:220px}.lp-title{font-size:27px}.lp-batch{font-size:12px}.lp-desc{font-size:11px}.lp-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lp-stat{min-height:88px;padding:10px 9px;gap:8px}.lp-stat-icon{flex-basis:34px;width:34px;height:34px;font-size:16px}.lp-stat-label{font-size:9px}.lp-stat-value{font-size:19px}.lp-stat-note{font-size:8px}.lp-section-head{padding:14px}.lp-chapter-list{padding:8px}.lp-chapter{padding:12px}.lp-chapter-name{font-size:12px}.lp-resources{gap:6px 9px;font-size:9px}.lp-completion{font-size:10px}}
+@media(max-width:360px){.lp-stats{grid-template-columns:1fr}.lp-stat{min-height:74px}.lp-hero-progress{gap:12px}.lp-ring{flex-basis:82px;width:82px;height:82px}}
+</style>
+
+<div class="lp-page">
+  <nav class="lp-breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'learning_progress' %}">Learning Progress</a>
+    <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+    <a href="{% url 'learning_progress_batch' batch.pk %}">{{ batch.batch_name }}</a>
+    <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+    <span>{{ subject.subject_name }}</span>
+  </nav>
+
+  <header class="lp-hero">
+    <div>
+      <div class="lp-kicker">Subject progress</div>
+      <h1 class="lp-title">{{ subject.subject_name }}</h1>
+      <div class="lp-batch"><i class="ri-stack-line" aria-hidden="true"></i>{{ batch.batch_name }}</div>
+      <p class="lp-desc">Track your chapter-wise learning progress, including videos, PDFs and quizzes.</p>
+    </div>
+    <div class="lp-hero-image" aria-label="{{ subject.subject_name }} thumbnail">
+      {% if subject.subject_thumbnail %}
+        <img src="{{ subject.subject_thumbnail.url }}" alt="{{ subject.subject_name }}" loading="lazy">
+      {% else %}
+        <div class="lp-hero-image-fallback"><i class="ri-book-open-line" aria-hidden="true"></i></div>
+      {% endif %}
+    </div>
+    <div class="lp-hero-progress">
+      <div class="lp-ring" style="--progress:{% if progress_percentage != None %}{{ progress_percentage }}{% else %}0{% endif %}%;" role="img" aria-label="Subject progress {% if progress_percentage != None %}{{ progress_percentage|floatformat:1 }}{% else %}0{% endif %} percent">
+        <span class="lp-ring-value">{% if progress_percentage != None %}{{ progress_percentage|floatformat:1 }}%{% else %}0.0%{% endif %}</span>
+      </div>
+      <div>
+        <div class="lp-ring-label">Subject Progress</div>
+        <div class="lp-ring-detail">{{ completed_total|default:0 }} / {{ required_total|default:0 }} required items completed</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="lp-stats" aria-label="Subject learning statistics">
+    <article class="lp-stat"><div class="lp-stat-icon"><i class="ri-book-open-line"></i></div><div class="lp-stat-body"><div class="lp-stat-label">Total Chapters</div><div class="lp-stat-value">{{ chapter_count|default:0 }}</div><div class="lp-stat-note">Published in this subject</div></div></article>
+    <article class="lp-stat"><div class="lp-stat-icon"><i class="ri-file-list-3-line"></i></div><div class="lp-stat-body"><div class="lp-stat-label">Quizzes Completed</div><div class="lp-stat-value">{{ completed_quizzes|default:0 }} / {{ total_published_quizzes|default:0 }}</div><div class="lp-stat-note">Completed / total published quizzes</div></div></article>
+    <article class="lp-stat"><div class="lp-stat-icon"><i class="ri-play-circle-line"></i></div><div class="lp-stat-body"><div class="lp-stat-label">Videos Completed</div><div class="lp-stat-value">{{ completed_videos|default:0 }} / {{ total_published_videos|default:0 }}</div><div class="lp-stat-note">Completed / total published videos</div></div></article>
+    <article class="lp-stat"><div class="lp-stat-icon"><i class="ri-file-pdf-2-line"></i></div><div class="lp-stat-body"><div class="lp-stat-label">PDFs Completed</div><div class="lp-stat-value">{{ completed_pdfs|default:0 }} / {{ total_published_pdfs|default:0 }}</div><div class="lp-stat-note">Completed / total published PDFs</div></div></article>
+    <article class="lp-stat"><div class="lp-stat-icon"><i class="ri-shield-check-line"></i></div><div class="lp-stat-body"><div class="lp-stat-label">Completed Required Items</div><div class="lp-stat-value">{{ completed_total|default:0 }} / {{ required_total|default:0 }}</div><div class="lp-stat-note">{{ remaining_total|default:0 }} required items remaining</div></div></article>
+  </section>
+
+  <section class="lp-section" aria-labelledby="lp-chapter-heading">
+    <div class="lp-section-head"><i class="ri-stack-line lp-section-icon" aria-hidden="true"></i><h2 class="lp-section-title" id="lp-chapter-heading">Chapters in this Subject</h2><span class="lp-count">({{ chapter_count|default:0 }})</span></div>
+    {% for row in chapter_rows %}
+      <div class="lp-chapter-list">
+        <a class="lp-chapter" href="{% url 'learning_progress_chapter' batch.pk subject.pk row.chapter.pk %}" aria-label="Open chapter {{ row.chapter.chapter_name }}">
+          <div class="lp-chapter-main">
+            <div class="lp-chapter-name">{{ row.chapter.chapter_name }}</div>
+            <div class="lp-resources">
+              <span><i class="ri-play-circle-line"></i>{{ row.video_count|default:0 }} Videos</span>
+              <span><i class="ri-file-pdf-2-line"></i>{{ row.pdf_count|default:0 }} PDFs</span>
+              <span><i class="ri-file-list-3-line"></i>{{ row.quiz_count|default:0 }} Quizzes</span>
+            </div>
+          </div>
+          <div class="lp-completion"><i class="ri-checkbox-circle-line"></i><span>{{ row.completed_total|default:0 }} / {{ row.required_total|default:0 }} Items</span></div>
+          <div class="lp-ch-progress">
+            <div class="lp-progress-value">{% if row.progress_percentage != None %}{{ row.progress_percentage|floatformat:1 }}%{% else %}0.0%{% endif %}</div>
+            <div class="lp-track" role="progressbar" aria-label="{{ row.chapter.chapter_name }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{% if row.progress_percentage != None %}{{ row.progress_percentage|floatformat:0 }}{% else %}0{% endif %}">
+              <div class="lp-fill" style="width:{% if row.progress_percentage != None %}{{ row.progress_percentage }}{% else %}0{% endif %}%"></div>
+            </div>
+          </div>
+          <i class="ri-arrow-right-s-line lp-arrow" aria-hidden="true"></i>
+        </a>
+      </div>
+    {% empty %}
+      <div class="lp-empty"><div class="lp-empty-icon"><i class="ri-book-2-line"></i></div><h3 class="lp-empty-title">No published chapters yet</h3><p class="lp-empty-text">Published chapters will appear here when they become available in this subject.</p></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

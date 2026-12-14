@@ -29,6 +29,7 @@ urlpatterns = [
     path("orders/",include("orders.urls")),
     path("live-classes/", include("live_classes.urls")),
     path("discussions/", include("discussions.urls")),
+    path("classroom/", include("live_classroom.urls")),
 
 ]
 

@@ -1,3 +1,7 @@
+
+import secrets
+import string
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -6,6 +10,12 @@ from django.utils import timezone
 
 from admins.models import Batch, Subject, Teacher
 from courses.models import CourseChapter
+
+
+def generate_slot_id():
+    characters = string.ascii_lowercase + string.digits
+    code = "".join(secrets.choice(characters) for _ in range(7))
+    return f"NEO-SLOT-{code}"
 
 
 class LiveClassStatus(models.TextChoices):
@@ -122,6 +132,15 @@ class BatchScheduleRule(models.Model):
 
 
 class LiveClass(models.Model):
+    # Public-facing Slot ID. The original numeric primary key remains unchanged.
+    slot_id = models.CharField(
+        max_length=20,
+        unique=True,
+        null=False,
+        blank=False,
+        editable=False,
+    )
+
     batch = models.ForeignKey(
         Batch,
         on_delete=models.PROTECT,
@@ -190,6 +209,22 @@ class LiveClass(models.Model):
                 name="live_class_end_after_start",
             ),
         ]
+
+    def save(self, *args, **kwargs):
+        if not self.slot_id:
+            while True:
+                candidate = generate_slot_id()
+
+                if not LiveClass.objects.filter(slot_id=candidate).exists():
+                    self.slot_id = candidate
+                    break
+
+            # Ensure slot_id is also saved when save() receives update_fields.
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"slot_id"}
+
+        super().save(*args, **kwargs)
 
     def clean(self):
         super().clean()

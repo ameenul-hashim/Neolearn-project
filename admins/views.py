@@ -75,7 +75,7 @@ from .helpers import (
 
 from django.shortcuts import get_object_or_404
 from django.core.mail import send_mail
-from admins.models import (Batch,Subject,Coupon,FAQVideo)
+from admins.models import (Batch,Subject,Coupon,FAQVideo,BatchChangeLog,BatchStudentAccess)
 from django.db import models,transaction
 from teachers.models import (Teacher,TeacherBatch,TeacherSubject,)
 from decimal import Decimal
@@ -785,6 +785,149 @@ def delete_student_view(request, user_id):
     return redirect("admin_students")
 
 
+# ==========================================================
+# BATCH-WISE STUDENT MANAGEMENT
+# ==========================================================
+
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+@admin_required
+def batch_student_management_view(request, batch_id):
+    """
+    Show only students with an active purchase for this batch.
+
+    This view is read-only with respect to purchases and payments.
+    BatchStudentAccess is used only to display the separate
+    batch-specific access restriction.
+    """
+
+    batch = get_object_or_404(Batch, pk=batch_id)
+
+    search = request.GET.get("search", "").strip()
+    access_filter = request.GET.get("access", "all").strip().lower()
+    sort = request.GET.get("sort", "newest").strip().lower()
+
+    # Only successfully purchased and currently active enrollments.
+    purchases = (
+        StudentBatchPurchase.objects
+        .filter(
+            batch=batch,
+            status=StudentBatchPurchase.Status.ACTIVE,
+        )
+        .select_related(
+            "student",
+            "order",
+            "order_item",
+        )
+        .order_by("-purchased_at", "-id")
+    )
+
+    if search:
+        purchases = purchases.filter(
+            Q(student__username__icontains=search)
+            | Q(student__email__icontains=search)
+            | Q(student__first_name__icontains=search)
+            | Q(student__last_name__icontains=search)
+            | Q(
+                student__studentprofile__neo_student_id__icontains=search
+            )
+        )
+
+    # Get the blocked student IDs for this batch only.
+    blocked_student_ids = set(
+        BatchStudentAccess.objects.filter(
+            batch=batch,
+            is_blocked=True,
+        ).values_list("student_id", flat=True)
+    )
+
+    # Access filter does not change purchase status.
+    if access_filter == "blocked":
+        purchases = purchases.filter(
+            student_id__in=blocked_student_ids
+        )
+    elif access_filter == "allowed":
+        purchases = purchases.exclude(
+            student_id__in=blocked_student_ids
+        )
+    else:
+        access_filter = "all"
+
+    # Sorting.
+    if sort == "oldest":
+        purchases = purchases.order_by("purchased_at", "id")
+    elif sort == "name_asc":
+        purchases = purchases.order_by(
+            "student__first_name",
+            "student__last_name",
+            "student__username",
+        )
+    elif sort == "name_desc":
+        purchases = purchases.order_by(
+            "-student__first_name",
+            "-student__last_name",
+            "-student__username",
+        )
+    else:
+        sort = "newest"
+        purchases = purchases.order_by("-purchased_at", "-id")
+
+    # Summary counts are independent of the active filters.
+    total_purchased = StudentBatchPurchase.objects.filter(
+        batch=batch,
+        status=StudentBatchPurchase.Status.ACTIVE,
+    ).count()
+
+    blocked_count = BatchStudentAccess.objects.filter(
+        batch=batch,
+        is_blocked=True,
+        student__purchased_batches__batch=batch,
+        student__purchased_batches__status=StudentBatchPurchase.Status.ACTIVE,
+    ).values("student_id").distinct().count()
+
+    allowed_count = max(total_purchased - blocked_count, 0)
+
+    paginator = Paginator(purchases, 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    # Add display-only access status to each purchase row.
+    for purchase in page_obj.object_list:
+        purchase.access_is_blocked = (
+            purchase.student_id in blocked_student_ids
+        )
+
+        profile = getattr(
+            purchase.student,
+            "studentprofile",
+            None,
+        )
+
+        purchase.neo_student_id_display = (
+            getattr(profile, "neo_student_id", "")
+            if profile else ""
+        )
+
+    context = {
+        "batch": batch,
+        "page_obj": page_obj,
+        "purchases": page_obj.object_list,
+        "search": search,
+        "access_filter": access_filter,
+        "sort": sort,
+        "total_purchased": total_purchased,
+        "blocked_count": blocked_count,
+        "allowed_count": allowed_count,
+    }
+
+    return render(
+        request,
+        "admins/batches/batch_student_management.html",
+        context,
+    )
+
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 @admin_required
 def admin_batches_view(request):
@@ -1093,7 +1236,7 @@ def create_batch_view(request):
 
         try:
             cleaned_data = validate_create_batch(request)
-            create_batch(cleaned_data)
+            create_batch(cleaned_data,changed_by=request.user)
 
             messages.success(request, "Batch created successfully.")
 
@@ -1232,6 +1375,7 @@ def edit_batch_view(request, batch_id):
             update_batch(
                 batch=batch,
                 cleaned_data=cleaned_data,
+                changed_by=request.user,
             )
 
             messages.success(request, "Batch updated successfully.")
@@ -1295,6 +1439,138 @@ def edit_batch_view(request, batch_id):
     return render(
         request,
         "admins/batches/edit_batch.html",
+        context,
+    )
+
+# ==========================================================
+# BATCH TIMELINE
+# ==========================================================
+
+
+# ==========================================================
+# BATCH TIMELINE
+# ==========================================================
+
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+@admin_required
+def batch_timeline_view(request, batch_id):
+
+    batch = get_object_or_404(
+        Batch,
+        pk=batch_id,
+    )
+
+    logs_queryset = (
+        BatchChangeLog.objects
+        .filter(batch=batch)
+        .select_related("changed_by")
+        .order_by("-changed_at", "-pk")
+    )
+
+    # ------------------------------------------------------
+    # GROUP FIELD LOGS INTO TIMELINE EVENTS
+    # One event_id represents one create/edit save operation.
+    # ------------------------------------------------------
+
+    grouped_events = {}
+
+    for log in logs_queryset:
+
+        # Older or manually created records without an event_id
+        # must remain separate events.
+        event_key = (
+            log.event_id
+            if log.event_id is not None
+            else f"legacy-{log.pk}"
+        )
+
+        if event_key not in grouped_events:
+            grouped_events[event_key] = {
+                "event_id": log.event_id,
+                "action": log.action,
+                "changed_at": log.changed_at,
+                "changed_by": log.changed_by,
+                "fields": [],
+            }
+
+        event = grouped_events[event_key]
+
+        # Keep the latest timestamp for the grouped event.
+        if log.changed_at > event["changed_at"]:
+            event["changed_at"] = log.changed_at
+
+        # --------------------------------------------------
+        # READABLE FIELD LABELS AND CHOICE VALUES
+        # --------------------------------------------------
+
+        try:
+            model_field = Batch._meta.get_field(
+                log.field_name
+            )
+
+            log.display_field_name = (
+                model_field.verbose_name.title()
+            )
+
+            if model_field.choices:
+                choices = dict(model_field.flatchoices)
+
+                log.old_value = choices.get(
+                    log.old_value,
+                    log.old_value,
+                )
+
+                log.new_value = choices.get(
+                    log.new_value,
+                    log.new_value,
+                )
+
+        except Exception:
+            log.display_field_name = (
+                log.field_name.replace("_", " ").title()
+            )
+
+        event["fields"].append(log)
+
+    # ------------------------------------------------------
+    # SORT EVENTS: NEWEST FIRST
+    # ------------------------------------------------------
+
+    events = sorted(
+        grouped_events.values(),
+        key=lambda event: event["changed_at"],
+        reverse=True,
+    )
+
+    # ------------------------------------------------------
+    # PAGINATION
+    # 30 complete events per page, not individual fields.
+    # ------------------------------------------------------
+
+    paginator = Paginator(events, 30)
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
+
+    # ------------------------------------------------------
+    # TEMPLATE CONTEXT
+    # ------------------------------------------------------
+
+    context = {
+        "batch": batch,
+        "page_obj": page_obj,
+        "events": page_obj.object_list,
+        "total_events": paginator.count,
+    }
+
+    return render(
+        request,
+        "admins/batches/batch_timeline.html",
         context,
     )
 

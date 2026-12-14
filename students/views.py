@@ -1,4 +1,7 @@
 import re
+import json
+from decimal import Decimal
+from admins.models import BatchStudentAccess
 from PIL import Image, UnidentifiedImageError
 from django.utils.dateparse import parse_date
 from django.contrib.auth import (
@@ -9,6 +12,7 @@ from django.core.validators import validate_email
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.http import JsonResponse
 from django.db.models import Q, Count, Prefetch
@@ -57,6 +61,8 @@ from .models import (
     CartCoupon,
     QuizAttempt,
     QuizAttemptAnswer,
+    StudentVideoProgress,
+    StudentPDFProgress,
 )
 
 from live_classes.models import LiveClass
@@ -77,6 +83,19 @@ from .models import (
     StudentWishlist,
     Cart,
     CartItem,
+)
+
+from .progress_services import (
+    get_chapter_progress,
+    get_subject_progress,
+    get_batch_progress,
+    get_student_overall_progress,
+    calculate_quiz_attempt_percentage,
+    quiz_attempt_is_passed,
+    calculate_video_progress,
+    calculate_pdf_progress,
+    _get_published_batch_activity_counts,
+    _get_published_subject_activity_counts,
 )
 
 
@@ -2502,6 +2521,54 @@ def my_learning_subject_view(request, batch_id, subject_id):
 
 
 # ============================================================
+# STUDENT LEARNING PROGRESS HELPERS
+# ============================================================
+
+QUIZ_PASS_PERCENTAGE = 60.0
+VIDEO_COMPLETION_PERCENTAGE = 90.0
+
+
+def _quiz_attempt_percentage(attempt):
+    """Use the shared quiz score calculation."""
+    return calculate_quiz_attempt_percentage(attempt)
+
+
+def _quiz_attempt_is_passed(attempt):
+    """Use the shared submitted-attempt and pass-threshold rule."""
+    return quiz_attempt_is_passed(attempt)
+
+
+def _build_chapter_learning_progress(student, chapter, videos, pdfs, quizzes):
+    """
+    Compatibility adapter for the existing My Learning chapter page.
+
+    Completion itself is delegated to progress_services.py so My Learning
+    and the Learning Progress screens use exactly the same rules.
+    Published optional content remains available to the My Learning page,
+    but it is not counted as required progress.
+    """
+    from .progress_services import get_chapter_progress
+
+    progress = get_chapter_progress(student, chapter)
+
+    published_total = len(videos) + len(pdfs) + len(quizzes)
+    required_total = progress["required_total"]
+
+    return {
+        "published_total": published_total,
+        "required_total": required_total,
+        "optional_published_total": max(published_total - required_total, 0),
+        "completed_total": progress["completed_total"],
+        "remaining_required_total": progress["remaining_total"],
+        "progress_percentage": progress["progress_percentage"],
+        "completed_video_ids": progress["completed_video_ids"],
+        "completed_pdf_ids": progress["completed_pdf_ids"],
+        "passed_quiz_ids": progress["passed_quiz_ids"],
+        "quiz_pass_percentage": QUIZ_PASS_PERCENTAGE,
+    }
+
+
+# ============================================================
 # MY LEARNING - CHAPTER CONTENT
 # ============================================================
 
@@ -2551,21 +2618,102 @@ def my_learning_chapter_view(request, batch_id, subject_id, chapter_id):
     )
 
     # LOAD PUBLISHED CHAPTER CONTENT
-    videos = ChapterVideo.objects.filter(
-        chapter=chapter,
-        status="published",
-    ).order_by("video_order", "pk")
+    # Materialize these querysets once so the exact same published items are
+    # used for progress aggregation, restoration, and template rendering.
+    videos = list(
+        ChapterVideo.objects.filter(
+            chapter=chapter,
+            status="published",
+        ).order_by("video_order", "pk")
+    )
 
-    pdfs = ChapterPDF.objects.filter(
-        chapter=chapter,
-        status="published",
-    ).order_by("pdf_order", "pk")
+    pdfs = list(
+        ChapterPDF.objects.filter(
+            chapter=chapter,
+            status="published",
+        ).order_by("pdf_order", "pk")
+    )
+
+    # RESTORE SAVED PROGRESS FOR THE CURRENT CONTENT VERSION ONLY.
+    # Older progress records remain historical and must not be displayed
+    # as progress for a replacement video or PDF.
+    video_progress_by_id = {}
+    video_ids = [video.pk for video in videos]
+
+    if video_ids:
+        saved_video_progress = (
+            StudentVideoProgress.objects.filter(
+                student=request.user,
+                video_id__in=video_ids,
+            )
+            .order_by("-last_watched_at", "-pk")
+        )
+
+        for progress in saved_video_progress:
+            video = next(
+                (item for item in videos if item.pk == progress.video_id),
+                None,
+            )
+            if video is None:
+                continue
+
+            current_version = max(int(video.content_version or 1), 1)
+            if progress.content_version != current_version:
+                continue
+
+            # Keep the newest matching record if legacy duplicate rows exist.
+            if video.pk not in video_progress_by_id:
+                video_progress_by_id[video.pk] = progress
+
+    pdf_progress_by_id = {}
+    pdf_ids = [pdf.pk for pdf in pdfs]
+
+    if pdf_ids:
+        saved_pdf_progress = (
+            StudentPDFProgress.objects.filter(
+                student=request.user,
+                pdf_id__in=pdf_ids,
+            )
+            .order_by("-last_opened_at", "-pk")
+        )
+
+        for progress in saved_pdf_progress:
+            pdf = next(
+                (item for item in pdfs if item.pk == progress.pdf_id),
+                None,
+            )
+            if pdf is None:
+                continue
+
+            current_version = max(int(pdf.content_version or 1), 1)
+            if progress.content_version != current_version:
+                continue
+
+            # Keep the newest matching record if legacy duplicate rows exist.
+            if pdf.pk not in pdf_progress_by_id:
+                pdf_progress_by_id[pdf.pk] = progress
+
+    # Attach the saved record to each content object for simple template use.
+    for video in videos:
+        video.student_progress = video_progress_by_id.get(video.pk)
+
+    for pdf in pdfs:
+        pdf.student_progress = pdf_progress_by_id.get(pdf.pk)
 
     quizzes = list(
         ChapterQuiz.objects.filter(
             chapter=chapter,
             status="published",
         ).order_by("quiz_order", "pk")
+    )
+
+    # Only published required items contribute to chapter progress.
+    chapter_learning_progress = _build_chapter_learning_progress(
+        request.user,
+        chapter,
+        videos,
+        pdfs,
+        quizzes,
     )
 
     # CLOSE EXPIRED ATTEMPTS. Timed-out attempts consume the limit.
@@ -2610,11 +2758,30 @@ def my_learning_chapter_view(request, batch_id, subject_id, chapter_id):
             ],
         ).count()
 
+        passed_attempts = QuizAttempt.objects.filter(
+            student=request.user,
+            quiz=quiz,
+            quiz_content_version_snapshot=quiz.content_version,
+            status=QuizAttempt.Status.SUBMITTED,
+        ).only("maximum_marks", "score", "status")
+
+        best_percentage = max(
+            (
+                _quiz_attempt_percentage(attempt)
+                for attempt in passed_attempts
+            ),
+            default=0.0,
+        )
+        is_passed = quiz.pk in chapter_learning_progress["passed_quiz_ids"]
+
         quiz_cards.append(
             {
                 "quiz": quiz,
                 "active_attempt": active_quiz_attempts.get(quiz.pk),
                 "attempts_used": attempts_used,
+                "is_passed": is_passed,
+                "best_percentage": best_percentage,
+                "pass_percentage_required": QUIZ_PASS_PERCENTAGE,
             }
         )
 
@@ -2624,6 +2791,7 @@ def my_learning_chapter_view(request, batch_id, subject_id, chapter_id):
     quiz_mode = "list"
     remaining_seconds = 0
     quiz_percentage = 0
+    quiz_attempt_passed = False
 
     # OPEN A SPECIFIC ATTEMPT OR RESULT
     attempt_id = request.GET.get("attempt", "").strip()
@@ -2674,12 +2842,9 @@ def my_learning_chapter_view(request, batch_id, subject_id, chapter_id):
         else:
             quiz_mode = "result"
             if quiz_attempt.maximum_marks:
-                quiz_percentage = round(
-                    float(quiz_attempt.score or 0)
-                    / float(quiz_attempt.maximum_marks)
-                    * 100,
-                    2,
-                )
+                quiz_percentage = _quiz_attempt_percentage(quiz_attempt)
+
+            quiz_attempt_passed = _quiz_attempt_is_passed(quiz_attempt)
 
     # --------------------------------------------------------
     # CHAPTER LIVE CLASSES
@@ -2781,6 +2946,8 @@ def my_learning_chapter_view(request, batch_id, subject_id, chapter_id):
             "chapter": chapter,
             "videos": videos,
             "pdfs": pdfs,
+            "video_progress_by_id": video_progress_by_id,
+            "pdf_progress_by_id": pdf_progress_by_id,
             "quizzes": quizzes,
             "quiz_cards": quiz_cards,
             "active_quiz_attempts": active_quiz_attempts,
@@ -2789,6 +2956,9 @@ def my_learning_chapter_view(request, batch_id, subject_id, chapter_id):
             "quiz_mode": quiz_mode,
             "remaining_seconds": remaining_seconds,
             "quiz_percentage": quiz_percentage,
+            "quiz_attempt_passed": quiz_attempt_passed,
+            "quiz_pass_percentage": QUIZ_PASS_PERCENTAGE,
+            "chapter_learning_progress": chapter_learning_progress,
             "chapter_live_classes": chapter_live_classes,
             "chapter_live_class_counts": chapter_live_class_counts,
         },
@@ -3903,6 +4073,7 @@ def start_quiz_view(request, batch_id, subject_id, chapter_id, quiz_id):
             student=request.user,
             quiz=quiz,
             quiz_title_snapshot=quiz.quiz_name,
+            quiz_content_version_snapshot=quiz.content_version,
             attempt_number=previous_attempt_records + 1,
             answering_time_minutes_snapshot=quiz.answering_time,
             maximum_attempts_snapshot=quiz.maximum_attempts,
@@ -5598,3 +5769,1117 @@ def student_my_profile_view(request):
         "students/profile/my_profile.html",
         page_context(),
     )
+    
+
+# ============================================================
+# LEARNING PROGRESS - SHARED ACCESS AND CALCULATION HELPERS
+# ============================================================
+
+def _learning_progress_profile_check(request):
+    """
+    Apply the same profile-completion and student-role restrictions
+    used by My Learning.
+    """
+    profile_response = _student_learning_profile_gate(
+        request,
+        json_response=False,
+    )
+
+    if profile_response is not None:
+        return profile_response
+
+    if not is_student_user(request.user):
+        messages.error(
+            request,
+            "Please use the student login area to access learning progress.",
+        )
+        return redirect("signin")
+
+    return None
+
+
+def _get_student_progress_purchase(request, batch_id):
+    """
+    Return only this student's active, unblocked purchase for this batch.
+    A block applies to this batch only.
+    """
+    blocked_batch_ids = BatchStudentAccess.objects.filter(
+        student=request.user,
+        is_blocked=True,
+    ).values_list("batch_id", flat=True)
+
+    return get_object_or_404(
+        StudentBatchPurchase.objects.select_related("batch").filter(
+            student=request.user,
+            batch_id=batch_id,
+            status=StudentBatchPurchase.Status.ACTIVE,
+        ).exclude(
+            batch_id__in=blocked_batch_ids,
+        )
+    )
+
+
+def _get_chapter_progress_data(student, chapter):
+    """
+    Adapter for templates that need the content objects as well as progress.
+    The service returns only published, required content, by design.
+    """
+    progress = get_chapter_progress(student, chapter)
+
+    videos = [row["content"] for row in progress["videos"]]
+    pdfs = [row["content"] for row in progress["pdfs"]]
+    quizzes = [row["content"] for row in progress["quizzes"]]
+
+    return {
+        "videos": videos,
+        "pdfs": pdfs,
+        "quizzes": quizzes,
+        "progress": progress,
+    }
+
+
+def _get_published_batch_subjects(batch):
+    return Subject.objects.filter(
+        batch=batch,
+        subject_status="published",
+    ).order_by("pk")
+
+
+def _get_published_subject_chapters(batch, subject):
+    return CourseChapter.objects.filter(
+        batch=batch,
+        subject=subject,
+        status="published",
+    ).order_by("chapter_order", "pk")
+
+
+# ============================================================
+# LEARNING PROGRESS - MAIN DASHBOARD
+# ============================================================
+
+@login_required(login_url="signin")
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+def learning_progress_view(request):
+    profile_response = _learning_progress_profile_check(request)
+    if profile_response is not None:
+        return profile_response
+
+    data = get_student_overall_progress(request.user)
+    purchases = data["purchases"]
+
+    return render(
+        request,
+        "students/learning_progress/dashboard.html",
+        {
+            "batch_rows": data["batch_rows"],
+            "purchased_batches": purchases,
+            "batch_count": data["batch_count"],
+
+            "overall_progress": data["progress_percentage"],
+            "overall_required_total": data["required_total"],
+            "overall_completed_total": data["completed_total"],
+            "overall_remaining_total": data["remaining_total"],
+
+            # These totals come from ALL published content (required + optional).
+            # The legacy context names are retained so existing templates continue
+            # to work without a redesign.
+            "total_required_videos": data["video_count"],
+            "total_completed_videos": data["completed_video_count"],
+            "total_required_pdfs": data["pdf_count"],
+            "total_completed_pdfs": data["completed_pdf_count"],
+            "total_required_quizzes": data["quiz_count"],
+            "total_completed_quizzes": data["completed_quiz_count"],
+
+            # Clear aliases for the actual meaning of the dashboard totals.
+            "total_published_videos": data["video_count"],
+            "total_watched_videos": data["completed_video_count"],
+            "total_published_pdfs": data["pdf_count"],
+            "total_studied_pdfs": data["completed_pdf_count"],
+            "total_published_quizzes": data["quiz_count"],
+            # Distinct quizzes attempted: multiple attempts on one quiz count once.
+            "total_attempted_quizzes": data["attempted_quiz_count"],
+            "total_passed_quizzes": data["completed_quiz_count"],
+
+            "quiz_attempt_count": data["quiz_attempt_count"],
+            "passed_quiz_attempt_count": data["passed_quiz_attempt_count"],
+            "failed_quiz_attempt_count": data["failed_quiz_attempt_count"],
+
+            "has_required_content": data["has_required_content"],
+        },
+    )
+
+
+# ============================================================
+# LEARNING PROGRESS - BATCH SUBJECTS
+# ============================================================
+
+@login_required(login_url="signin")
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+def learning_progress_batch_view(request, batch_id):
+    profile_response = _learning_progress_profile_check(request)
+    if profile_response is not None:
+        return profile_response
+
+    purchase = _get_student_progress_purchase(request, batch_id)
+    batch = purchase.batch
+
+    # Required published content determines the batch completion percentage.
+    progress = get_batch_progress(request.user, batch)
+
+    # Activity totals include all published content, required and optional.
+    activity = _get_published_batch_activity_counts(request.user, batch)
+
+    return render(
+        request,
+        "students/learning_progress/batch_progress.html",
+        {
+            "batch": batch,
+            "purchase": purchase,
+
+            "subject_rows": progress["subject_rows"],
+            "subject_count": progress["subject_count"],
+
+            "required_total": progress["required_total"],
+            "completed_total": progress["completed_total"],
+            "remaining_total": progress["remaining_total"],
+            "progress_percentage": progress["progress_percentage"],
+            "has_required_content": progress["has_required_content"],
+
+            "total_published_videos": activity["video_count"],
+            "completed_videos": activity["completed_video_count"],
+            "total_published_pdfs": activity["pdf_count"],
+            "completed_pdfs": activity["completed_pdf_count"],
+            "total_published_quizzes": activity["quiz_count"],
+        },
+    )
+
+
+# ============================================================
+# LEARNING PROGRESS - SUBJECT CHAPTERS
+# ============================================================
+
+@login_required(login_url="signin")
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+def learning_progress_subject_view(request, batch_id, subject_id):
+    profile_response = _learning_progress_profile_check(request)
+    if profile_response is not None:
+        return profile_response
+
+    purchase = _get_student_progress_purchase(request, batch_id)
+    batch = purchase.batch
+
+    subject = get_object_or_404(
+        Subject,
+        pk=subject_id,
+        batch=batch,
+        subject_status="published",
+    )
+
+    data = get_subject_progress(request.user, batch, subject)
+
+    # Subject summary cards count ALL published content (required + optional).
+    # Subject completion percentage still uses required published content only.
+    activity = _get_published_subject_activity_counts(
+        request.user,
+        batch,
+        subject,
+    )
+
+    return render(
+        request,
+        "students/learning_progress/subject_progress.html",
+        {
+            "batch": batch,
+            "subject": subject,
+            "chapter_rows": data["chapter_rows"],
+            "chapter_count": data["chapter_count"],
+            "required_total": data["required_total"],
+            "completed_total": data["completed_total"],
+            "remaining_total": data["remaining_total"],
+            "progress_percentage": data["progress_percentage"],
+            "has_required_content": data["has_required_content"],
+
+            "total_published_videos": activity["video_count"],
+            "completed_videos": activity["completed_video_count"],
+            "total_published_pdfs": activity["pdf_count"],
+            "completed_pdfs": activity["completed_pdf_count"],
+            "total_published_quizzes": activity["quiz_count"],
+            "completed_quizzes": activity["completed_quiz_count"],
+        },
+    )
+
+
+# ============================================================
+# LEARNING PROGRESS - CHAPTER DETAILS
+# ============================================================
+
+
+
+
+@login_required(login_url="signin")
+@cache_control(
+    no_cache=True,
+    must_revalidate=True,
+    no_store=True,
+)
+def learning_progress_chapter_view(
+    request,
+    batch_id,
+    subject_id,
+    chapter_id,
+):
+    """
+    Chapter Learning Progress.
+
+    Preserves existing video and PDF progress.
+
+    Supplies student-specific, submitted quiz attempt history
+    and saved answer snapshots for the two quiz review popups.
+
+    Only attempts belonging to the current student and current
+    quiz content version are included in current progress history.
+    """
+
+    # ---------------------------------------------------------
+    # STUDENT ACCESS AND PURCHASE VALIDATION
+    # ---------------------------------------------------------
+
+    profile_response = _learning_progress_profile_check(request)
+
+    if profile_response is not None:
+        return profile_response
+
+    purchase = _get_student_progress_purchase(
+        request,
+        batch_id,
+    )
+
+    batch = purchase.batch
+
+    subject = get_object_or_404(
+        Subject,
+        pk=subject_id,
+        batch=batch,
+        subject_status="published",
+    )
+
+    chapter = get_object_or_404(
+        CourseChapter,
+        pk=chapter_id,
+        batch=batch,
+        subject=subject,
+        status="published",
+    )
+
+    # ---------------------------------------------------------
+    # EXISTING CHAPTER PROGRESS
+    # ---------------------------------------------------------
+
+    progress = get_chapter_progress(
+        request.user,
+        chapter,
+    )
+
+    # Preserve existing video rows.
+    video_rows = [
+        {
+            "content": row["content"],
+            "is_required": True,
+            "is_completed": row["is_completed"],
+            "progress": row,
+        }
+        for row in progress["videos"]
+    ]
+
+    # Preserve existing PDF rows.
+    pdf_rows = [
+        {
+            "content": row["content"],
+            "is_required": True,
+            "is_completed": row["is_completed"],
+            "progress": row,
+        }
+        for row in progress["pdfs"]
+    ]
+
+    # ---------------------------------------------------------
+    # QUIZ ATTEMPT HISTORY
+    # ---------------------------------------------------------
+
+    quiz_rows = []
+
+    quiz_progress_rows = progress["quizzes"]
+
+    quiz_objects = [
+        row["content"]
+        for row in quiz_progress_rows
+    ]
+
+    quiz_ids = [
+        quiz.pk
+        for quiz in quiz_objects
+    ]
+
+    current_quiz_versions = {
+        quiz.pk: quiz.content_version
+        for quiz in quiz_objects
+    }
+
+    attempts_by_quiz = {
+        quiz_id: []
+        for quiz_id in quiz_ids
+    }
+
+    # ---------------------------------------------------------
+    # LOAD THIS STUDENT'S SUBMITTED ATTEMPTS
+    # ---------------------------------------------------------
+
+    if quiz_ids:
+
+        attempt_queryset = (
+            QuizAttempt.objects
+            .filter(
+                student=request.user,
+                quiz_id__in=quiz_ids,
+                status=QuizAttempt.Status.SUBMITTED,
+            )
+            .prefetch_related(
+                Prefetch(
+                    "answers",
+                    queryset=(
+                        QuizAttemptAnswer.objects
+                        .order_by("pk")
+                    ),
+                    to_attr="review_answers",
+                )
+            )
+            .order_by(
+                "-submitted_at",
+                "-pk",
+            )
+        )
+
+        for attempt in attempt_queryset:
+
+            # -------------------------------------------------
+            # CURRENT QUIZ VERSION VALIDATION
+            # -------------------------------------------------
+
+            current_version = current_quiz_versions.get(
+                attempt.quiz_id
+            )
+
+            if (
+                attempt.quiz_content_version_snapshot
+                != current_version
+            ):
+                continue
+
+            # -------------------------------------------------
+            # SCORE AND PASS RESULT
+            # -------------------------------------------------
+
+            percentage = calculate_quiz_attempt_percentage(
+                attempt
+            )
+
+            is_passed = quiz_attempt_is_passed(
+                attempt
+            )
+
+            answers = getattr(
+                attempt,
+                "review_answers",
+                [],
+            )
+
+            # -------------------------------------------------
+            # QUESTION REVIEW COUNTS
+            # -------------------------------------------------
+
+            correct_count = sum(
+                1
+                for answer in answers
+                if answer.is_correct
+            )
+
+            wrong_count = sum(
+                1
+                for answer in answers
+                if (
+                    answer.selected_option_label
+                    and not answer.is_correct
+                )
+            )
+
+            unanswered_count = sum(
+                1
+                for answer in answers
+                if not answer.selected_option_label
+            )
+
+            total_questions = len(answers)
+
+            # -------------------------------------------------
+            # ATTEMPT DURATION
+            # -------------------------------------------------
+
+            time_taken_seconds = None
+
+            if (
+                attempt.started_at
+                and attempt.submitted_at
+            ):
+                duration = (
+                    attempt.submitted_at
+                    - attempt.started_at
+                )
+
+                time_taken_seconds = max(
+                    int(duration.total_seconds()),
+                    0,
+                )
+
+            # -------------------------------------------------
+            # COMPLETE ATTEMPT DATA
+            # -------------------------------------------------
+
+            attempt_data = {
+                # Original database record.
+                "attempt": attempt,
+                "attempt_id": attempt.pk,
+                "attempt_number": attempt.attempt_number,
+
+                # Result.
+                "status": attempt.status,
+                "is_passed": is_passed,
+
+                # Score.
+                "score": attempt.score,
+                "maximum_marks": attempt.maximum_marks,
+                "percentage": float(percentage),
+
+                # Dates.
+                "started_at": attempt.started_at,
+                "submitted_at": attempt.submitted_at,
+
+                # Duration.
+                "time_taken_seconds": time_taken_seconds,
+
+                # Question counts.
+                "total_questions": total_questions,
+                "correct_count": correct_count,
+                "wrong_count": wrong_count,
+                "unanswered_count": unanswered_count,
+
+                # Saved historical answer records.
+                # Never replace these with current quiz questions.
+                "answers": answers,
+
+                # Attempt configuration snapshots.
+                "quiz_title_snapshot": (
+                    attempt.quiz_title_snapshot
+                ),
+                "quiz_content_version_snapshot": (
+                    attempt.quiz_content_version_snapshot
+                ),
+                "answering_time_minutes_snapshot": (
+                    attempt.answering_time_minutes_snapshot
+                ),
+                "maximum_attempts_snapshot": (
+                    attempt.maximum_attempts_snapshot
+                ),
+                "marks_per_question_snapshot": (
+                    attempt.marks_per_question_snapshot
+                ),
+
+                # Pass requirement.
+                "pass_percentage_required": (
+                    float(QUIZ_PASS_PERCENTAGE)
+                ),
+
+                # Existing result URL.
+                "result_url": reverse(
+                    "student_quiz_result",
+                    kwargs={
+                        "attempt_id": attempt.pk,
+                    },
+                ),
+            }
+
+            attempts_by_quiz.setdefault(
+                attempt.quiz_id,
+                [],
+            ).append(attempt_data)
+
+    # ---------------------------------------------------------
+    # BUILD QUIZ ROWS AND HISTORY SUMMARY
+    # ---------------------------------------------------------
+
+    for row in quiz_progress_rows:
+
+        quiz = row["content"]
+
+        attempts = attempts_by_quiz.get(
+            quiz.pk,
+            [],
+        )
+
+        # Attempts are already ordered newest first.
+        total_attempts = len(attempts)
+
+        passed_attempts = [
+            item
+            for item in attempts
+            if item["is_passed"]
+        ]
+
+        failed_attempts = [
+            item
+            for item in attempts
+            if not item["is_passed"]
+        ]
+
+        # Highest percentage.
+        # If scores tie, the latest attempt remains selected
+        # because the list is already ordered newest first.
+        best_attempt = max(
+            attempts,
+            key=lambda item: item["percentage"],
+            default=None,
+        )
+
+        latest_attempt = (
+            attempts[0]
+            if attempts
+            else None
+        )
+
+        first_attempt = (
+            attempts[-1]
+            if attempts
+            else None
+        )
+
+        # -----------------------------------------------------
+        # QUIZ SUMMARY ROW
+        # -----------------------------------------------------
+
+        quiz_rows.append(
+            {
+                "content": quiz,
+
+                "is_required": True,
+                "is_completed": row["is_completed"],
+                "progress": row,
+
+                # Complete submitted attempt history.
+                "attempts": attempts,
+
+                # Individual attempt references.
+                "first_attempt": first_attempt,
+                "latest_attempt": latest_attempt,
+                "best_attempt": best_attempt,
+
+                # History summary counts.
+                "total_attempts": total_attempts,
+                "passed_attempts": len(passed_attempts),
+                "failed_attempts": len(failed_attempts),
+
+                # Best result.
+                "best_score": (
+                    best_attempt["score"]
+                    if best_attempt
+                    else 0
+                ),
+
+                "best_maximum_marks": (
+                    best_attempt["maximum_marks"]
+                    if best_attempt
+                    else 0
+                ),
+
+                "best_percentage": (
+                    best_attempt["percentage"]
+                    if best_attempt
+                    else 0
+                ),
+
+                # Latest result.
+                "latest_score": (
+                    latest_attempt["score"]
+                    if latest_attempt
+                    else 0
+                ),
+
+                "latest_percentage": (
+                    latest_attempt["percentage"]
+                    if latest_attempt
+                    else 0
+                ),
+
+                # Attempt dates for the history popup.
+                "first_attempt_at": (
+                    first_attempt["started_at"]
+                    if first_attempt
+                    else None
+                ),
+
+                "latest_attempt_at": (
+                    latest_attempt["submitted_at"]
+                    if latest_attempt
+                    else None
+                ),
+
+                # Pass requirement.
+                "pass_percentage_required": (
+                    float(QUIZ_PASS_PERCENTAGE)
+                ),
+
+                # Display condition.
+                "has_attempts": bool(attempts),
+            }
+        )
+
+    # ---------------------------------------------------------
+    # RENDER EXISTING CHAPTER PROGRESS PAGE
+    # ---------------------------------------------------------
+
+    return render(
+        request,
+        "students/learning_progress/chapter_progress.html",
+        {
+            "batch": batch,
+            "purchase": purchase,
+            "subject": subject,
+            "chapter": chapter,
+
+            # Existing video and PDF rows.
+            "video_rows": video_rows,
+            "pdf_rows": pdf_rows,
+
+            # Quiz history and popup data.
+            "quiz_rows": quiz_rows,
+
+            # Original content collections.
+            "videos": [
+                row["content"]
+                for row in progress["videos"]
+            ],
+
+            "pdfs": [
+                row["content"]
+                for row in progress["pdfs"]
+            ],
+
+            "quizzes": [
+                row["content"]
+                for row in progress["quizzes"]
+            ],
+
+            # Existing chapter progress.
+            "required_total": progress["required_total"],
+            "completed_total": progress["completed_total"],
+            "remaining_total": progress["remaining_total"],
+            "progress_percentage": progress["progress_percentage"],
+            "has_required_content": progress["has_required_content"],
+
+            # Existing activity counts.
+            "completed_video_count": (
+                progress["completed_video_count"]
+            ),
+
+            "completed_pdf_count": (
+                progress["completed_pdf_count"]
+            ),
+
+            "completed_quiz_count": (
+                progress["completed_quiz_count"]
+            ),
+
+            # Existing completion rules.
+            "quiz_pass_percentage": (
+                float(QUIZ_PASS_PERCENTAGE)
+            ),
+
+            "video_completion_percentage": (
+                float(VIDEO_COMPLETION_PERCENTAGE)
+            ),
+
+            # Existing navigation.
+            "continue_learning_url": reverse(
+                "my_learning_chapter",
+                kwargs={
+                    "batch_id": batch.pk,
+                    "subject_id": subject.pk,
+                    "chapter_id": chapter.pk,
+                },
+            ),
+        },
+    )
+
+
+# ============================================================
+# STUDENT VIDEO / PDF PROGRESS TRACKING ENDPOINTS
+# ============================================================
+
+def _tracking_json_error(message, status=400, **extra):
+    payload = {
+        "success": False,
+        "message": message,
+    }
+    payload.update(extra)
+    return JsonResponse(payload, status=status)
+
+
+def _tracking_request_payload(request):
+    """
+    Accept either a JSON body or normal form-encoded POST data.
+    """
+    content_type = (request.content_type or "").lower()
+
+    if "application/json" in content_type:
+        try:
+            payload = json.loads(request.body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return None
+
+        return payload if isinstance(payload, dict) else None
+
+    return request.POST
+
+
+def _get_tracking_student_chapter(request, chapter_id):
+    """
+    Reuse the same profile gate, student-role rule and active/unblocked
+    batch-purchase rule used by the Learning Progress pages.
+    """
+    if not is_student_user(request.user):
+        return None, _tracking_json_error(
+            "Student access required.",
+            status=403,
+        )
+
+    profile_response = _student_learning_profile_gate(
+        request,
+        json_response=True,
+    )
+    if profile_response is not None:
+        return None, profile_response
+
+    chapter = get_object_or_404(
+        CourseChapter.objects.select_related("batch", "subject"),
+        pk=chapter_id,
+        status="published",
+        subject__subject_status="published",
+    )
+
+    purchase = _get_student_progress_purchase(
+        request,
+        chapter.batch_id,
+    )
+
+    return (purchase, chapter), None
+
+
+def _normalise_video_intervals(raw_intervals, duration_seconds):
+    """
+    Validate short playback intervals before they are added to the
+    student's unique watched coverage.
+
+    The browser should submit small intervals (normally 5 seconds) only
+    while the video is genuinely playing, visible and not seeking.
+    """
+    if not isinstance(raw_intervals, list) or not raw_intervals:
+        return None
+
+    if len(raw_intervals) > 30:
+        return None
+
+    cleaned = []
+
+    for item in raw_intervals:
+        if not isinstance(item, dict):
+            return None
+
+        try:
+            start = float(item.get("start"))
+            end = float(item.get("end"))
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+        if start < 0 or end <= start:
+            return None
+
+        # A single browser report must represent only a short interval.
+        if end - start > 10.5:
+            return None
+
+        if end > duration_seconds + 1:
+            return None
+
+        start = max(0.0, min(start, float(duration_seconds)))
+        end = max(0.0, min(end, float(duration_seconds)))
+
+        if end <= start:
+            return None
+
+        cleaned.append({
+            "start": round(start, 2),
+            "end": round(end, 2),
+        })
+
+    return cleaned
+
+
+@login_required(login_url="signin")
+@require_POST
+@cache_control(no_cache=True, must_revalidate=True, no_store=True)
+def track_video_progress_view(request, video_id):
+    """
+    Save actual playback intervals for one published video belonging to
+    a batch the current student actively owns and is not blocked from.
+
+    The endpoint does not trust a posted completion flag or percentage.
+    Completion is recalculated from unique watched intervals server-side.
+    """
+    if not is_student_user(request.user):
+        return _tracking_json_error(
+            "Student access required.",
+            status=403,
+        )
+
+    payload = _tracking_request_payload(request)
+    if payload is None:
+        return _tracking_json_error("Invalid tracking payload.")
+
+    video = get_object_or_404(
+        ChapterVideo.objects.select_related(
+            "chapter",
+            "chapter__batch",
+            "chapter__subject",
+        ),
+        pk=video_id,
+        status="published",
+        chapter__status="published",
+        chapter__subject__subject_status="published",
+    )
+
+    purchase_result, gate_response = _get_tracking_student_chapter(
+        request,
+        video.chapter_id,
+    )
+    if gate_response is not None:
+        return gate_response
+
+    # The chapter lookup above and the purchase check bind the content to
+    # the student's own active, unblocked batch purchase.
+    try:
+        reported_duration = int(payload.get("duration_seconds"))
+    except (TypeError, ValueError, OverflowError):
+        return _tracking_json_error("A valid video duration is required.")
+
+    if reported_duration <= 0 or reported_duration > 86400:
+        return _tracking_json_error("The video duration is invalid.")
+
+    intervals = _normalise_video_intervals(
+        payload.get("intervals"),
+        reported_duration,
+    )
+    if intervals is None:
+        return _tracking_json_error("Invalid playback intervals.")
+
+    try:
+        last_position = int(payload.get("last_position_seconds", 0))
+    except (TypeError, ValueError, OverflowError):
+        last_position = 0
+
+    last_position = max(0, min(last_position, reported_duration))
+
+    now = timezone.now()
+    current_version = max(int(video.content_version or 1), 1)
+
+    with transaction.atomic():
+        progress, created = StudentVideoProgress.objects.select_for_update().get_or_create(
+            student=request.user,
+            video=video,
+            content_version=current_version,
+            defaults={
+                "video_name_snapshot": video.video_name,
+                "chapter_id_snapshot": video.chapter_id,
+                "chapter_name_snapshot": video.chapter.chapter_name,
+                "duration_seconds": reported_duration,
+                "last_position_seconds": last_position,
+                "watched_intervals": intervals,
+                "first_watched_at": now,
+                "last_watched_at": now,
+            },
+        )
+
+        if not created:
+            if progress.duration_seconds <= 0:
+                progress.duration_seconds = reported_duration
+            elif abs(progress.duration_seconds - reported_duration) > 2:
+                return _tracking_json_error(
+                    "The video duration changed. Reload the lesson and try again.",
+                    status=409,
+                )
+
+            existing = (
+                progress.watched_intervals
+                if isinstance(progress.watched_intervals, list)
+                else []
+            )
+            progress.watched_intervals = existing + intervals
+            progress.video_name_snapshot = video.video_name
+            progress.chapter_id_snapshot = video.chapter_id
+            progress.chapter_name_snapshot = video.chapter.chapter_name
+            progress.last_position_seconds = last_position
+            progress.last_watched_at = now
+            if not progress.first_watched_at:
+                progress.first_watched_at = now
+
+        calculated = calculate_video_progress(progress)
+        progress.watched_seconds = calculated["watched_seconds"]
+        progress.progress_percentage = Decimal(
+            str(calculated["progress_percentage"])
+        )
+        progress.status = calculated["status"]
+
+        if calculated["is_completed"]:
+            if not progress.completed_at:
+                progress.completed_at = now
+        else:
+            progress.completed_at = None
+
+        progress.save()
+
+    return JsonResponse({
+        "success": True,
+        "video_id": video.pk,
+        "content_version": current_version,
+        "watched_seconds": calculated["watched_seconds"],
+        "duration_seconds": progress.duration_seconds,
+        "progress_percentage": calculated["progress_percentage"],
+        "is_completed": calculated["is_completed"],
+        "status": calculated["status"],
+    })
+
+
+@login_required(login_url="signin")
+@require_POST
+@cache_control(no_cache=True, must_revalidate=True, no_store=True)
+def track_pdf_progress_view(request, pdf_id):
+    """
+    Mark the current PDF version completed when the student clicks its
+    thumbnail preview link to open the PDF in a new browser tab.
+
+    PDF page counts, page visibility, and reading duration are not used.
+    Selecting a PDF card or downloading the file does not complete it.
+    """
+    if not is_student_user(request.user):
+        return _tracking_json_error(
+            "Student access required.",
+            status=403,
+        )
+
+    pdf = get_object_or_404(
+        ChapterPDF.objects.select_related(
+            "chapter",
+            "chapter__batch",
+            "chapter__subject",
+        ),
+        pk=pdf_id,
+        status="published",
+        chapter__status="published",
+        chapter__subject__subject_status="published",
+    )
+
+    # Keep the same purchase, batch-access, and profile-completion gates
+    # used by the existing learning progress endpoints.
+    purchase_result, gate_response = _get_tracking_student_chapter(
+        request,
+        pdf.chapter_id,
+    )
+    if gate_response is not None:
+        return gate_response
+
+    if not pdf.pdf_file:
+        return _tracking_json_error(
+            "This PDF is currently unavailable.",
+            status=404,
+        )
+
+    now = timezone.now()
+    current_version = max(int(pdf.content_version or 1), 1)
+
+    with transaction.atomic():
+        progress, created = (
+            StudentPDFProgress.objects.select_for_update().get_or_create(
+                student=request.user,
+                pdf=pdf,
+                content_version=current_version,
+                defaults={
+                    "pdf_name_snapshot": pdf.pdf_name,
+                    "chapter_id_snapshot": pdf.chapter_id,
+                    "chapter_name_snapshot": pdf.chapter.chapter_name,
+                    "total_pages": 0,
+                    "viewed_pages": [],
+                    "last_viewed_page": 0,
+                    "progress_percentage": Decimal("100.00"),
+                    "status": StudentPDFProgress.Status.COMPLETED,
+                    "first_opened_at": now,
+                    "last_opened_at": now,
+                    "completed_at": now,
+                },
+            )
+        )
+
+        if not created:
+            progress.pdf_name_snapshot = pdf.pdf_name
+            progress.chapter_id_snapshot = pdf.chapter_id
+            progress.chapter_name_snapshot = pdf.chapter.chapter_name
+
+            if not progress.first_opened_at:
+                progress.first_opened_at = now
+
+            progress.last_opened_at = now
+            progress.progress_percentage = Decimal("100.00")
+            progress.status = StudentPDFProgress.Status.COMPLETED
+
+            if not progress.completed_at:
+                progress.completed_at = now
+
+            progress.save(update_fields=[
+                "pdf_name_snapshot",
+                "chapter_id_snapshot",
+                "chapter_name_snapshot",
+                "first_opened_at",
+                "last_opened_at",
+                "progress_percentage",
+                "status",
+                "completed_at",
+                "updated_at",
+            ])
+
+    return JsonResponse({
+        "success": True,
+        "pdf_id": pdf.pk,
+        "content_version": current_version,
+        "progress_percentage": 100.0,
+        "is_completed": True,
+        "status": "completed",
+        "message": "PDF open recorded and marked completed.",
+    })

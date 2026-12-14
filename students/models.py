@@ -5,7 +5,8 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 
 from admins.models import Batch
-from courses.models import ChapterQuiz, QuizQuestion
+from courses.models import ChapterQuiz, QuizQuestion,ChapterVideo, ChapterPDF
+
 
 
 # ============================================================
@@ -461,6 +462,13 @@ class QuizAttempt(models.Model):
         max_length=100,
     )
 
+    # Version of the quiz learning content when this attempt began.
+    # This preserves the relationship between an attempt and the
+    # exact quiz version the student answered.
+    quiz_content_version_snapshot = models.PositiveIntegerField(
+        default=1,
+    )
+
     # --------------------------------------------------------
     # ATTEMPT NUMBER AND STATUS
     # --------------------------------------------------------
@@ -700,4 +708,239 @@ class QuizAttemptAnswer(models.Model):
         return (
             f"Attempt {self.attempt_id} - "
             f"Question {self.question_snapshot_key}"
+        )
+        
+# ============================================================
+# STUDENT VIDEO LEARNING PROGRESS
+# ============================================================
+
+class StudentVideoProgress(models.Model):
+
+    class Status(models.TextChoices):
+        NOT_STARTED = "not_started", "Not Started"
+        IN_PROGRESS = "in_progress", "In Progress"
+        COMPLETED = "completed", "Completed"
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="video_learning_progress",
+    )
+
+    # SET_NULL preserves the record if a video is deleted.
+    video = models.ForeignKey(
+        ChapterVideo,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="student_progress_records",
+    )
+
+    # Historical content information.
+    video_name_snapshot = models.CharField(max_length=100)
+    chapter_id_snapshot = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+    )
+    chapter_name_snapshot = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    # Incremented when the actual uploaded video file is replaced.
+    content_version = models.PositiveIntegerField(default=1)
+
+    # Video duration snapshot in seconds.
+    duration_seconds = models.PositiveIntegerField(default=0)
+
+    # Playback tracking.
+    last_position_seconds = models.PositiveIntegerField(default=0)
+    watched_seconds = models.PositiveIntegerField(default=0)
+
+    # Watched intervals, maintained by the playback service.
+    # Example: [{"start": 0, "end": 30}, {"start": 30, "end": 60}]
+    watched_intervals = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    progress_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=0,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NOT_STARTED,
+        db_index=True,
+    )
+
+    first_watched_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    last_watched_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "student_video_progress"
+
+        ordering = ["-last_watched_at", "-id"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "student",
+                    "video",
+                    "content_version",
+                ],
+                condition=Q(video__isnull=False),
+                name="unique_student_video_version_progress",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["student", "status"],
+                name="stu_video_progress_status_idx",
+            ),
+            models.Index(
+                fields=["video", "status"],
+                name="video_progress_status_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.student.username} - "
+            f"{self.video_name_snapshot} - "
+            f"{self.progress_percentage}%"
+        )
+
+# ============================================================
+# STUDENT PDF LEARNING PROGRESS
+# ============================================================
+
+class StudentPDFProgress(models.Model):
+
+    class Status(models.TextChoices):
+        NOT_OPENED = "not_opened", "Not Opened"
+        OPENED = "opened", "Opened"
+        COMPLETED = "completed", "Completed"
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="pdf_learning_progress",
+    )
+
+    pdf = models.ForeignKey(
+        ChapterPDF,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="student_progress_records",
+    )
+
+    pdf_name_snapshot = models.CharField(max_length=100)
+
+    chapter_id_snapshot = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+    )
+
+    chapter_name_snapshot = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    # Version of the actual PDF file. Incremented when the PDF
+    # material is replaced, not when its title or description changes.
+    content_version = models.PositiveIntegerField(
+        default=1,
+    )
+
+    # Page-count snapshot for this PDF version.
+    total_pages = models.PositiveIntegerField(
+        default=0,
+    )
+
+    # Unique page numbers viewed by the student, e.g. [1, 2, 3].
+    # The tracking service must validate and deduplicate these values.
+    viewed_pages = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    # Last page reached by the student; 0 means not yet opened.
+    last_viewed_page = models.PositiveIntegerField(
+        default=0,
+    )
+
+    progress_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=0,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NOT_OPENED,
+        db_index=True,
+    )
+
+    first_opened_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    last_opened_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "student_pdf_progress"
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student", "pdf", "content_version"],
+                condition=Q(pdf__isnull=False),
+                name="unique_student_pdf_version_progress",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["student", "status"],
+                name="stu_pdf_progress_status_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.student.username} - "
+            f"{self.pdf_name_snapshot}"
         )

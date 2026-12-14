@@ -1,3 +1,4 @@
+
 from django.urls import path
 
 from .views import (
@@ -32,6 +33,16 @@ from .views import (
     # Student Teachers
     student_my_teachers_view,
     student_teacher_profile_view,
+
+    # Learning Progress
+    learning_progress_view,
+    learning_progress_batch_view,
+    learning_progress_subject_view,
+    learning_progress_chapter_view,
+
+    # Video and PDF Progress Tracking
+    track_video_progress_view,
+    track_pdf_progress_view,
 )
 
 urlpatterns = [
@@ -70,6 +81,7 @@ urlpatterns = [
         name="student_my_profile",
     ),
 
+    # Marketplace
     path("marketplace/", marketplace_view, name="marketplace"),
     path(
         "marketplace/<int:batch_id>/",
@@ -77,6 +89,7 @@ urlpatterns = [
         name="marketplace_detail",
     ),
 
+    # Wishlist
     path("wishlist/", wishlist_view, name="wishlist"),
     path(
         "wishlist/toggle/<int:batch_id>/",
@@ -85,6 +98,7 @@ urlpatterns = [
     ),
     path("wishlist/count/", wishlist_count_view, name="wishlist_count"),
 
+    # Cart
     path("cart/", cart_view, name="cart"),
     path(
         "cart/add/<int:batch_id>/",
@@ -108,6 +122,7 @@ urlpatterns = [
         name="remove_coupon",
     ),
 
+    # My Learning
     path("my-learning/", my_learning_view, name="my_learning"),
     path(
         "my-learning/<int:batch_id>/",
@@ -145,6 +160,7 @@ urlpatterns = [
         name="student_quiz_result",
     ),
 
+    # Orders
     path("orders/", order_history_view, name="order_history"),
     path(
         "orders/<str:order_number>/",
@@ -152,9 +168,54 @@ urlpatterns = [
         name="order_details",
     ),
 
+    # Help Videos
     path(
         "help-videos/",
         student_help_videos_view,
         name="student_help_videos",
+    ),
+
+    # =========================================================
+    # LEARNING PROGRESS
+    # =========================================================
+
+    path(
+        "learning-progress/",
+        learning_progress_view,
+        name="learning_progress",
+    ),
+
+    path(
+        "learning-progress/batch/<int:batch_id>/",
+        learning_progress_batch_view,
+        name="learning_progress_batch",
+    ),
+
+    path(
+        "learning-progress/batch/<int:batch_id>/subject/<int:subject_id>/",
+        learning_progress_subject_view,
+        name="learning_progress_subject",
+    ),
+
+    path(
+        "learning-progress/batch/<int:batch_id>/subject/<int:subject_id>/chapter/<int:chapter_id>/",
+        learning_progress_chapter_view,
+        name="learning_progress_chapter",
+    ),
+
+    # =========================================================
+    # VIDEO AND PDF PROGRESS TRACKING
+    # =========================================================
+
+    path(
+        "learning-progress/track/video/<int:video_id>/",
+        track_video_progress_view,
+        name="track_video_progress",
+    ),
+
+    path(
+        "learning-progress/track/pdf/<int:pdf_id>/",
+        track_pdf_progress_view,
+        name="track_pdf_progress",
     ),
 ]
