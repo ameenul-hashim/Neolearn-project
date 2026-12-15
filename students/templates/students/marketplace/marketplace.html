@@ -6,14 +6,34 @@
 {% block student_content %}
 <div class="nl-marketplace">
 
-    <!-- Banner: keep this image in students/static/students/images/marketplace-banner.png -->
-    <section class="nl-marketplace-banner" aria-label="NeoLearner Marketplace">
-        <img
-            src="{% static 'students/images/marketplace-banner.png' %}"
-            alt="Discover Your Next Skill — NeoLearner"
-            class="nl-marketplace-banner-image"
-            fetchpriority="high"
-        >
+    <!-- NeoLearner banner carousel: five independent slides; original banner dimensions/layout retained -->
+    <section class="nl-marketplace-banner nl-banner-carousel" aria-label="NeoLearner Marketplace banners" data-interval="5000">
+        <div class="nl-banner-track">
+            <div class="nl-banner-slide is-active" aria-hidden="false">
+                <img src="{% static 'students/images/marketplace-banner-slide-1.png' %}" alt="Discover Your Next Skill with NeoLearner" class="nl-marketplace-banner-image" fetchpriority="high" loading="eager" decoding="sync">
+            </div>
+            <div class="nl-banner-slide" aria-hidden="true">
+                <img src="{% static 'students/images/marketplace-banner-slide-2.png' %}" alt="NeoLearner limited time learning offer" class="nl-marketplace-banner-image" loading="eager" decoding="async">
+            </div>
+            <div class="nl-banner-slide" aria-hidden="true">
+                <img src="{% static 'students/images/marketplace-banner-slide-3.png' %}" alt="Live classes with expert teachers on NeoLearner" class="nl-marketplace-banner-image" loading="eager" decoding="async">
+            </div>
+            <div class="nl-banner-slide" aria-hidden="true">
+                <img src="{% static 'students/images/marketplace-banner-slide-4.png' %}" alt="Learn anytime anywhere with NeoLearner" class="nl-marketplace-banner-image" loading="eager" decoding="async">
+            </div>
+            <div class="nl-banner-slide" aria-hidden="true">
+                <img src="{% static 'students/images/marketplace-banner-slide-5.png' %}" alt="Live interactive classes on NeoLearner" class="nl-marketplace-banner-image" loading="eager" decoding="async">
+            </div>
+        </div>
+        <button type="button" class="nl-banner-arrow nl-banner-prev" aria-label="Previous banner"><i class="ri-arrow-left-s-line"></i></button>
+        <button type="button" class="nl-banner-arrow nl-banner-next" aria-label="Next banner"><i class="ri-arrow-right-s-line"></i></button>
+        <div class="nl-banner-dots" aria-label="Choose banner slide">
+            <button type="button" class="nl-banner-dot is-active" aria-label="Show banner 1" aria-current="true"></button>
+            <button type="button" class="nl-banner-dot" aria-label="Show banner 2"></button>
+            <button type="button" class="nl-banner-dot" aria-label="Show banner 3"></button>
+            <button type="button" class="nl-banner-dot" aria-label="Show banner 4"></button>
+            <button type="button" class="nl-banner-dot" aria-label="Show banner 5"></button>
+        </div>
     </section>
 
     <!-- Search and filter controls -->
@@ -97,7 +117,7 @@
                 <div class="nl-batch-card-media">
                     <a href="{% url 'marketplace_detail' batch.id %}" class="nl-batch-image-link" aria-label="View {{ batch.batch_name }}">
                         {% if batch.batch_thumbnail %}
-                            <img src="{{ batch.batch_thumbnail.url }}" alt="{{ batch.batch_name }}" loading="lazy">
+                            <img src="{{ batch.batch_thumbnail.url }}" alt="{{ batch.batch_name }}" loading="lazy" decoding="async" fetchpriority="low">
                         {% else %}
                             <div class="nl-no-image"><i class="ri-graduation-cap-line"></i></div>
                         {% endif %}
@@ -305,6 +325,32 @@
     height:100%;
     max-width:100%;
 }
+/* Banner carousel: retain the original banner size; keep both slides visible during movement. */
+.nl-banner-carousel{isolation:isolate}
+.nl-banner-track{position:absolute;inset:0;overflow:hidden;background:#eaf6f1}
+.nl-banner-slide{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(0);will-change:transform;}
+.nl-banner-slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:2}
+.nl-banner-slide.is-entering-from-left,
+.nl-banner-slide.is-entering-from-right{opacity:1;visibility:visible;pointer-events:auto;z-index:4}
+.nl-banner-slide.is-leaving-to-left,
+.nl-banner-slide.is-leaving-to-right{opacity:1;visibility:visible;pointer-events:none;z-index:3}
+.nl-banner-slide.is-entering-from-left{animation:nlBannerEnterFromLeft .72s cubic-bezier(.22,.75,.25,1) both}
+.nl-banner-slide.is-entering-from-right{animation:nlBannerEnterFromRight .72s cubic-bezier(.22,.75,.25,1) both}
+.nl-banner-slide.is-leaving-to-left{animation:nlBannerLeaveToLeft .72s cubic-bezier(.22,.75,.25,1) both}
+.nl-banner-slide.is-leaving-to-right{animation:nlBannerLeaveToRight .72s cubic-bezier(.22,.75,.25,1) both}
+.nl-banner-slide .nl-marketplace-banner-image{object-fit:fill}
+@keyframes nlBannerEnterFromLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes nlBannerEnterFromRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes nlBannerLeaveToLeft{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes nlBannerLeaveToRight{from{transform:translateX(0)}to{transform:translateX(100%)}}
+.nl-banner-arrow{position:absolute;z-index:6;top:50%;transform:translateY(-50%);width:34px;height:34px;border:1px solid rgba(255,255,255,.42);border-radius:50%;background:rgba(4,18,30,.55);color:#fff;display:grid;place-items:center;font-size:23px;cursor:pointer;backdrop-filter:blur(5px);opacity:.82;transition:background .2s,opacity .2s}
+.nl-banner-arrow:hover{background:#059669;opacity:1}
+.nl-banner-prev{left:12px}.nl-banner-next{right:12px}
+.nl-banner-dots{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:20px;background:rgba(3,15,27,.48);backdrop-filter:blur(5px)}
+.nl-banner-dot{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.58);cursor:pointer;transition:width .2s,background .2s}
+.nl-banner-dot.is-active{width:19px;border-radius:8px;background:#10d69a}
+@media(max-width:560px){.nl-banner-arrow{width:27px;height:27px;font-size:19px}.nl-banner-prev{left:6px}.nl-banner-next{right:6px}.nl-banner-dots{bottom:5px;gap:5px;padding:4px 7px}.nl-banner-dot{width:5px;height:5px}.nl-banner-dot.is-active{width:14px}}
+@media(prefers-reduced-motion:reduce){.nl-banner-slide.is-entering-from-left,.nl-banner-slide.is-entering-from-right,.nl-banner-slide.is-leaving-to-left,.nl-banner-slide.is-leaving-to-right{animation-duration:.01ms}}
 .nl-marketplace-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .nl-search-form{height:48px;display:flex;align-items:center;position:relative;min-width:0;border:1px solid #26384d;border-radius:12px;background:#111b2b}
 .nl-search-form:focus-within{border-color:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.12)}
@@ -327,10 +373,13 @@
 .nl-marketplace-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
 .nl-batch-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(16,185,129,.34);border-radius:14px;background:#fff;color:#0f172a;box-shadow:0 3px 13px rgba(0,0,0,.13);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .nl-batch-card:hover{transform:translateY(-3px);border-color:#10b981;box-shadow:0 9px 24px rgba(16,185,129,.18)}
-.nl-batch-card-media{height:clamp(112px,11vw,158px);position:relative;overflow:hidden;background:#071426}
-.nl-batch-image-link{display:block;width:100%;height:100%}
-.nl-batch-image-link img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.nl-batch-card-media{height:clamp(112px,11vw,158px);position:relative;overflow:hidden;background:#edf5f2}
+.nl-batch-image-link{display:block;width:100%;height:100%;position:relative;overflow:hidden;background:linear-gradient(110deg,#edf5f2 8%,#f8fbfa 18%,#e5f0ec 33%,#edf5f2 48%);background-size:220% 100%;animation:nlThumbnailShimmer 1.35s linear infinite}
+.nl-batch-image-link img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;background:#edf5f2;transition:transform .35s ease}
+.nl-batch-image-link img.is-thumbnail-loaded{animation:none}
 .nl-batch-card:hover .nl-batch-image-link img{transform:scale(1.035)}
+@keyframes nlThumbnailShimmer{to{background-position-x:-220%}}
+@media(prefers-reduced-motion:reduce){.nl-batch-image-link{animation:none;background:#edf5f2}}
 .nl-no-image{width:100%;height:100%;display:grid;place-items:center;background:#e2e8f0;color:#64748b;font-size:42px}
 .nl-card-status{position:absolute;top:9px;left:9px;display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:850;box-shadow:0 2px 7px rgba(0,0,0,.16)}
 .nl-card-status.is-buy-now{background:#d1fae5;color:#065f46}
@@ -338,7 +387,8 @@
 .nl-card-status.is-coming{background:#fef3c7;color:#92400e}
 .nl-card-status.is-closed{background:#fee2e2;color:#991b1b}
 .nl-card-status.is-new{background:#d1fae5;color:#065f46}
-.nl-wishlist-form{position:absolute;top:8px;right:8px}
+.nl-wishlist-form{position:absolute;top:8px;right:8px;z-index:5;margin:0}
+.nl-wishlist-button{position:relative;z-index:6}
 .nl-wishlist-button{width:34px;height:34px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(15,23,42,.48);color:white;display:grid;place-items:center;font-size:17px;backdrop-filter:blur(7px);cursor:pointer}
 .nl-wishlist-button:hover,.nl-wishlist-button .is-wishlisted{color:#fb7185}
 .nl-batch-card-body{display:flex;flex:1;flex-direction:column;gap:8px;padding:10px 11px 8px}
@@ -449,6 +499,113 @@
         searchInput.value = '';
         searchInput.form?.submit();
     });
+    // Thumbnail loading: retain the card layout and show a light placeholder instead of a black block.
+    document.querySelectorAll('.nl-batch-image-link img').forEach(function (image) {
+        if (image.complete && image.naturalWidth > 0) {
+            image.classList.add('is-thumbnail-loaded');
+        } else {
+            image.addEventListener('load', function () {
+                image.classList.add('is-thumbnail-loaded');
+            }, { once: true });
+            image.addEventListener('error', function () {
+                image.style.display = 'none';
+                const link = image.closest('.nl-batch-image-link');
+                if (link && !link.querySelector('.nl-no-image')) {
+                    const fallback = document.createElement('div');
+                    fallback.className = 'nl-no-image';
+                    fallback.innerHTML = '<i class="ri-image-line" aria-hidden="true"></i>';
+                    link.appendChild(fallback);
+                }
+            }, { once: true });
+        }
+    });
+
+    // Five-slide banner carousel: change every 3 seconds; alternate movement direction.
+    const banner = document.querySelector('.nl-banner-carousel');
+    if (banner) {
+        const slides = Array.from(banner.querySelectorAll('.nl-banner-slide'));
+        const dots = Array.from(banner.querySelectorAll('.nl-banner-dot'));
+        const previous = banner.querySelector('.nl-banner-prev');
+        const next = banner.querySelector('.nl-banner-next');
+        let current = 0;
+        let direction = 'left';
+        let timer = null;
+        let transitionTimer = null;
+        let touchStartX = 0;
+        const interval = Number(banner.dataset.interval) || 5000;
+        let transitioning = false;
+
+        function preloadSlide(index) {
+            const image = slides[index]?.querySelector('img');
+            if (!image) return Promise.resolve(false);
+            if (image.complete && image.naturalWidth > 0) return Promise.resolve(true);
+            image.loading = 'eager';
+            image.fetchPriority = 'high';
+            return new Promise(resolve => {
+                const done = () => resolve(image.naturalWidth > 0);
+                image.addEventListener('load', done, { once: true });
+                image.addEventListener('error', done, { once: true });
+                if (!image.src) image.src = image.dataset.src || '';
+            });
+        }
+
+        async function showSlide(target, manual = false) {
+            if (transitioning || target === current || target < 0 || target >= slides.length) return;
+            const ready = await preloadSlide(target);
+            if (!ready) return;
+            transitioning = true;
+            const outgoing = slides[current];
+            const incoming = slides[target];
+            const enterClass = direction === 'left' ? 'is-entering-from-left' : 'is-entering-from-right';
+            const leaveClass = direction === 'left' ? 'is-leaving-to-right' : 'is-leaving-to-left';
+
+            // Keep the outgoing slide visible beneath the incoming slide; this prevents a green/blank flash.
+            outgoing.classList.remove('is-active');
+            outgoing.classList.add(leaveClass);
+            incoming.classList.add('is-active', enterClass);
+            incoming.setAttribute('aria-hidden', 'false');
+            outgoing.setAttribute('aria-hidden', 'true');
+
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('is-active', index === target);
+                if (index === target) dot.setAttribute('aria-current', 'true');
+                else dot.removeAttribute('aria-current');
+            });
+
+            current = target;
+            direction = direction === 'left' ? 'right' : 'left';
+            if (transitionTimer) window.clearTimeout(transitionTimer);
+            transitionTimer = window.setTimeout(() => {
+                outgoing.classList.remove(leaveClass);
+                incoming.classList.remove(enterClass);
+                transitioning = false;
+                preloadSlide((current + 1) % slides.length);
+            }, 760);
+            if (manual) restartTimer();
+        }
+
+        function advance() { showSlide((current + 1) % slides.length); }
+        function restartTimer() {
+            if (timer) window.clearInterval(timer);
+            timer = window.setInterval(advance, interval);
+        }
+        previous?.addEventListener('click', () => showSlide((current - 1 + slides.length) % slides.length, true));
+        next?.addEventListener('click', () => showSlide((current + 1) % slides.length, true));
+        dots.forEach((dot, index) => dot.addEventListener('click', () => showSlide(index, true)));
+        banner.addEventListener('mouseenter', () => { if (timer) window.clearInterval(timer); });
+        banner.addEventListener('mouseleave', restartTimer);
+        banner.addEventListener('focusin', () => { if (timer) window.clearInterval(timer); });
+        banner.addEventListener('focusout', restartTimer);
+        banner.addEventListener('touchstart', event => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
+        banner.addEventListener('touchend', event => {
+            const delta = event.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(delta) > 45) {
+                showSlide(delta < 0 ? (current + 1) % slides.length : (current - 1 + slides.length) % slides.length, true);
+            }
+        }, { passive: true });
+        preloadSlide(1);
+        restartTimer();
+    }
 })();
 </script>
 {% endblock %}

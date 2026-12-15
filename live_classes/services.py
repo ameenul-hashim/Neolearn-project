@@ -654,6 +654,12 @@ def cancel_live_class(
 # REQUEST LIVE CLASS CANCELLATION
 # ============================================================
 
+
+
+# ============================================================
+# REQUEST LIVE CLASS CANCELLATION
+# ============================================================
+
 @transaction.atomic
 def request_live_class_cancellation(
     *,
@@ -726,6 +732,11 @@ def request_live_class_cancellation(
 # ============================================================
 
 
+
+# ============================================================
+# REVIEW A CANCELLATION REQUEST
+# ============================================================
+
 @transaction.atomic
 def review_live_class_cancellation(
     *,
@@ -737,13 +748,21 @@ def review_live_class_cancellation(
     """
     Review a teacher cancellation request.
 
+    Both approval and rejection require an Admin review note.
     Approval cancels the class.
-    Rejection requires an Admin explanation and
-    leaves the class confirmed.
+    Rejection leaves the class confirmed.
     """
 
     if not getattr(reviewed_by, "is_authenticated", False):
         _raise_error("Authentication is required.")
+
+    review_note = (review_note or "").strip()
+
+    if not review_note:
+        _raise_error(
+            "Please provide an Admin review note before approving "
+            "or rejecting this cancellation request."
+        )
 
     request_record = (
         CancellationRequest.objects
@@ -777,29 +796,16 @@ def review_live_class_cancellation(
             "through this request."
         )
 
-    # Prepare and validate the Admin's review explanation.
-    review_note = (review_note or "").strip()
-
-    # Rejection must always include an explanation.
-    if not approve and not review_note:
-        _raise_error(
-            "Please provide a reason for rejecting this cancellation request."
-        )
-
     if approve:
-        # Admin approves: cancel the existing class.
         live_class.status = LiveClassStatus.CANCELLED
         live_class.save(
             update_fields=["status", "updated_at"]
         )
 
         request_record.status = CancellationStatus.APPROVED
-
     else:
-        # Admin rejects: class remains Confirmed.
         request_record.status = CancellationStatus.REJECTED
 
-    # Save Admin review details.
     request_record.reviewed_by = reviewed_by
     request_record.review_note = review_note
     request_record.reviewed_at = timezone.now()

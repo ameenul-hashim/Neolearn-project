@@ -19,6 +19,7 @@ from .views import (
     admin_cancellation_requests_view,
     admin_live_now_view,
     admin_start_live_class_view,
+    admin_cancellation_history_view,
 )
 
 app_name = "live_classes"
@@ -52,4 +53,7 @@ urlpatterns = [
     # ADMIN: UPCOMING CLASSES
     path("admin/upcoming/", admin_upcoming_classes_view, name="admin_upcoming_classes"),
     path("admin/class/<int:class_id>/cancel/", admin_cancel_live_class_view, name="admin_cancel_live_class"),
+    
+    # ADMIN: CANCELLATION HISTORY
+    path("admin/cancellation-history/",admin_cancellation_history_view,name="admin_cancellation_history"),
 ]

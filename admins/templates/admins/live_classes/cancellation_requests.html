@@ -13,23 +13,46 @@
 .cr-stat-number{color:#fff;font-size:25px;font-weight:800;line-height:1.15}
 .cr-muted{color:#94a3b8;font-size:10px;line-height:1.5}
 .cr-label{display:block;margin-bottom:5px;color:#cbd5e1;font-size:11px;font-weight:700}
-.cancellation-page textarea{display:block;width:100%;min-height:66px;padding:9px 10px;color:#e2e8f0;background:#071b30;border:1px solid #164e70;border-radius:7px;outline:none;font-family:inherit;font-size:12px;resize:vertical}
-.cancellation-page textarea:focus{border-color:#06b6d4;box-shadow:0 0 0 2px rgba(6,182,212,.12)}
-.cr-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:8px 13px;border:1px solid transparent;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;transition:.15s ease}
+.cr-control{width:100%;min-height:38px;padding:8px 10px;color:#e2e8f0;background:#071b30;border:1px solid #164e70;border-radius:7px;outline:none;font-family:inherit;font-size:12px}
+.cr-control:focus,.cr-modal textarea:focus{border-color:#06b6d4;box-shadow:0 0 0 2px rgba(6,182,212,.12)}
+.cr-control option{background:#071b30;color:#e2e8f0}
+.cr-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 11px;border:1px solid transparent;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer;transition:.15s ease;white-space:nowrap}
 .cr-btn-approve{color:#022c22;background:linear-gradient(90deg,#6ee7b7,#34d399);border-color:#34d399}
 .cr-btn-approve:hover{background:#a7f3d0}
 .cr-btn-reject{color:#fff1f2;background:rgba(159,18,57,.28);border-color:rgba(251,113,133,.5)}
 .cr-btn-reject:hover{background:rgba(190,18,60,.48);border-color:#fb7185}
+.cr-btn-neutral{color:#dbeafe;background:#0b2942;border-color:#164e70}
+.cr-btn-neutral:hover{border-color:#38bdf8;color:#fff}
 .cr-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:800;white-space:nowrap}
 .cr-pending{color:#fcd34d;background:rgba(120,53,15,.28);border:1px solid rgba(245,158,11,.3)}
-.cr-approved{color:#6ee7b7;background:rgba(6,78,59,.28);border:1px solid rgba(16,185,129,.3)}
-.cr-rejected{color:#fda4af;background:rgba(136,19,55,.25);border:1px solid rgba(244,63,94,.3)}
-.cr-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
-.cr-detail-label{display:block;margin-bottom:3px;color:#7dd3fc;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
-.cr-detail-value{color:#e2e8f0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 .cr-reason{padding:11px 12px;color:#dbeafe;background:rgba(2,14,27,.55);border:1px solid rgba(14,116,180,.25);border-radius:8px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .cr-empty{padding:34px 18px;text-align:center;border:1px dashed rgba(56,189,248,.25);border-radius:10px;background:rgba(2,14,27,.35)}
-@media(max-width:640px){.cr-detail-grid{grid-template-columns:minmax(0,1fr)}.cr-stat-number{font-size:21px}}
+.cr-error{display:none;margin-top:6px;color:#fda4af;font-size:10px;line-height:1.45}
+.cr-error.is-visible{display:block}
+.cr-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px}
+.cr-page-link{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:32px;padding:6px 10px;border:1px solid #164e70;border-radius:7px;background:#071b30;color:#cbd5e1;font-size:11px;font-weight:700}
+.cr-page-link:hover{border-color:#06b6d4;color:#fff}
+.cr-page-link.is-current{background:#0e7490;border-color:#22d3ee;color:#fff}
+.cr-page-link.is-disabled{opacity:.4;pointer-events:none}
+.cr-list-head,.cr-list-row{display:grid;grid-template-columns:minmax(130px,1.05fr) minmax(130px,1.1fr) minmax(150px,1.25fr) minmax(145px,1fr) minmax(210px,1.35fr);gap:12px;align-items:center}
+.cr-list-head{padding:10px 15px;color:#7dd3fc;font-size:9px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;background:rgba(3,15,28,.72);border-bottom:1px solid rgba(14,116,180,.28)}
+.cr-list-row{padding:13px 15px;border-bottom:1px solid rgba(14,116,180,.16)}
+.cr-list-row:last-child{border-bottom:0}
+.cr-cell{min-width:0;overflow-wrap:anywhere}
+.cr-cell-main{color:#f1f5f9;font-size:11px;font-weight:800;line-height:1.45}
+.cr-cell-sub{margin-top:3px;color:#94a3b8;font-size:10px;line-height:1.45}
+.cr-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cr-modal-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,7,18,.8);backdrop-filter:blur(5px)}
+.cr-modal-backdrop.is-open{display:flex}
+.cr-modal{width:min(100%,560px);max-height:min(88vh,760px);overflow:auto;padding:20px;border:1px solid rgba(56,189,248,.35);border-radius:14px;background:linear-gradient(145deg,#08243a,#031321);box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.cr-modal-title{color:#fff;font-size:16px;font-weight:900}
+.cr-modal textarea{display:block;width:100%;min-height:100px;padding:10px;color:#e2e8f0;background:#071b30;border:1px solid #164e70;border-radius:8px;outline:none;font-family:inherit;font-size:12px;resize:vertical}
+.cr-modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cr-detail-item{min-width:0;padding:10px 11px;border:1px solid rgba(14,116,180,.22);border-radius:8px;background:rgba(2,14,27,.45)}
+.cr-detail-label{display:block;margin-bottom:4px;color:#7dd3fc;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}
+.cr-detail-value{color:#e2e8f0;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:900px){.cr-list-head{display:none}.cr-list-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cr-actions{grid-column:1/-1;padding-top:4px}}
+@media(max-width:520px){.cr-list-row{grid-template-columns:minmax(0,1fr)}.cr-actions{grid-column:auto}.cr-modal-grid{grid-template-columns:minmax(0,1fr)}.cr-stat-number{font-size:21px}}
 </style>
 {% endblock %}
 
@@ -45,108 +68,234 @@
                 <p class="mt-1 text-xs sm:text-sm text-slate-400">Review teacher-submitted requests to cancel scheduled live classes.</p>
             </div>
         </div>
-        <a href="{% url 'live_classes:admin_live_schedule' %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-800 bg-slate-950/60 px-3 py-2 text-xs font-bold text-slate-200 hover:border-cyan-500 hover:text-white">
-            <i class="ri-calendar-line"></i> Live Schedule
-        </a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'live_classes:admin_cancellation_history' %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-800 bg-slate-950/60 px-3 py-2 text-xs font-bold text-slate-200 hover:border-cyan-500 hover:text-white"><i class="ri-history-line"></i> Request History</a>
+            <a href="{% url 'live_classes:admin_live_schedule' %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-800 bg-slate-950/60 px-3 py-2 text-xs font-bold text-slate-200 hover:border-cyan-500 hover:text-white"><i class="ri-calendar-line"></i> Live Schedule</a>
+        </div>
     </header>
 
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <div class="cr-stat">
-            <div class="cr-stat-icon bg-amber-500/15 text-amber-300"><i class="ri-time-line"></i></div>
-            <div class="min-w-0"><p class="text-[11px] text-amber-200">Pending Requests</p><p class="cr-stat-number">{{ pending_cancellation_requests|length }}</p><p class="cr-muted">Waiting for admin review</p></div>
-        </div>
-        <div class="cr-stat" style="border-color:rgba(16,185,129,.25);background:linear-gradient(135deg,#063b35,#041625)">
-            <div class="cr-stat-icon bg-emerald-500/15 text-emerald-300"><i class="ri-checkbox-circle-line"></i></div>
-            <div class="min-w-0"><p class="text-[11px] text-emerald-200">Approved</p><p class="cr-stat-number">{{ approved_cancellation_count|default:"0" }}</p><p class="cr-muted">Requests approved</p></div>
-        </div>
-        <div class="cr-stat" style="border-color:rgba(244,63,94,.25);background:linear-gradient(135deg,#451528,#041625)">
-            <div class="cr-stat-icon bg-rose-500/15 text-rose-300"><i class="ri-close-circle-line"></i></div>
-            <div class="min-w-0"><p class="text-[11px] text-rose-200">Rejected</p><p class="cr-stat-number">{{ rejected_cancellation_count|default:"0" }}</p><p class="cr-muted">Requests rejected</p></div>
-        </div>
+        <div class="cr-stat"><div class="cr-stat-icon bg-amber-500/15 text-amber-300"><i class="ri-time-line"></i></div><div class="min-w-0"><p class="text-[11px] text-amber-200">Pending Requests</p><p class="cr-stat-number">{{ pending_cancellation_count|default:0 }}</p><p class="cr-muted">Waiting for admin review</p></div></div>
+        <div class="cr-stat"><div class="cr-stat-icon bg-cyan-500/15 text-cyan-300"><i class="ri-filter-3-line"></i></div><div class="min-w-0"><p class="text-[11px] text-cyan-200">Matching Requests</p><p class="cr-stat-number">{{ filtered_pending_count|default:0 }}</p><p class="cr-muted">Based on current filters</p></div></div>
+        <div class="cr-stat" style="border-color:rgba(16,185,129,.25);background:linear-gradient(135deg,#063b35,#041625)"><div class="cr-stat-icon bg-emerald-500/15 text-emerald-300"><i class="ri-shield-check-line"></i></div><div class="min-w-0"><p class="text-[11px] text-emerald-200">Review Required</p><p class="cr-stat-number">{{ filtered_pending_count|default:0 }}</p><p class="cr-muted">Awaiting your decision</p></div></div>
     </section>
 
-    {% if messages %}
-    <div class="space-y-2">
-        {% for message in messages %}
-        <div class="rounded-lg border px-3 py-2 text-xs {% if message.tags == 'success' %}border-emerald-500/30 bg-emerald-500/10 text-emerald-200{% elif message.tags == 'error' %}border-rose-500/30 bg-rose-500/10 text-rose-200{% else %}border-sky-500/30 bg-sky-500/10 text-sky-200{% endif %}" role="alert">{{ message }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    <section class="space-y-3">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-            <div><h2 class="text-base font-extrabold text-white">Pending Review</h2><p class="cr-muted mt-1">Classes remain Confirmed until an admin approves a request.</p></div>
-            <span class="cr-pill cr-pending"><i class="ri-time-line"></i> {{ pending_cancellation_requests|length }} Pending</span>
-        </div>
-
-        {% for request_record in pending_cancellation_requests %}
-        <article class="cr-panel overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-900/50 px-4 py-3">
-                <div class="flex flex-wrap items-center gap-2 min-w-0"><span class="text-sm font-extrabold text-white">Request #{{ request_record.pk }}</span><span class="cr-pill cr-pending">Pending review</span></div>
-                <p class="cr-muted">Submitted {{ request_record.requested_at|date:"d M Y, g:i A" }}</p>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(260px,.72fr)] gap-4 p-4">
-                <div class="min-w-0 space-y-4">
-                    <div class="cr-detail-grid">
-                        <div><span class="cr-detail-label">Teacher</span><p class="cr-detail-value font-bold">{{ request_record.requested_by.full_name|default:request_record.live_class.teacher.full_name }}</p></div>
-                        <div><span class="cr-detail-label">Batch</span><p class="cr-detail-value">{{ request_record.live_class.batch.batch_name }}</p></div>
-                        <div><span class="cr-detail-label">Subject</span><p class="cr-detail-value">{{ request_record.live_class.subject.subject_name }}</p></div>
-                        <div><span class="cr-detail-label">Chapter</span><p class="cr-detail-value">{{ request_record.live_class.chapter.chapter_name|default:"—" }}</p></div>
-                        <div><span class="cr-detail-label">Class date</span><p class="cr-detail-value">{{ request_record.live_class.start_at|date:"l, d M Y" }}</p></div>
-                        <div><span class="cr-detail-label">Class time</span><p class="cr-detail-value">{{ request_record.live_class.start_at|date:"g:i A" }} – {{ request_record.live_class.end_at|date:"g:i A" }}</p></div>
-                    </div>
-                    <div><span class="cr-detail-label">Teacher's cancellation reason</span><div class="cr-reason">{{ request_record.reason|default:"No reason provided." }}</div></div>
-                </div>
-
-                <div class="min-w-0 rounded-lg border border-sky-900/50 bg-slate-950/35 p-3">
-                    <h3 class="text-xs font-extrabold text-white">Review this request</h3>
-                    <p class="cr-muted mt-1 mb-3">Add an optional note, then approve or reject the cancellation.</p>
-                    <form method="post" action="{% url 'live_classes:admin_review_cancellation' request_record.pk %}" class="space-y-3">
-                        {% csrf_token %}
-                        <label class="cr-label" for="review-note-{{ request_record.pk }}">Admin review note (optional)</label>
-                        <textarea id="review-note-{{ request_record.pk }}" name="review_note" maxlength="2000" placeholder="Write a note for this decision..."></textarea>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="submit" name="decision" value="approve" class="cr-btn cr-btn-approve w-full" onclick="return confirm('Approve this cancellation request? The live class will be marked as Cancelled.');"><i class="ri-check-line"></i> Approve</button>
-                            <button type="submit" name="decision" value="reject" class="cr-btn cr-btn-reject w-full" onclick="return confirm('Reject this cancellation request? The live class will remain Confirmed.');"><i class="ri-close-line"></i> Reject</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </article>
-        {% empty %}
-        <div class="cr-empty">
-            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-300"><i class="ri-checkbox-circle-line text-2xl"></i></div>
-            <h3 class="text-sm font-extrabold text-white">No pending cancellation requests</h3>
-            <p class="cr-muted mt-1">New teacher cancellation requests will appear here.</p>
-        </div>
-        {% endfor %}
+    <section class="cr-panel p-3 sm:p-4">
+        <div class="mb-3"><h2 class="text-sm font-extrabold text-white">Find pending requests</h2><p class="cr-muted mt-1">Filter by batch or teacher, or search by teacher, batch, subject or chapter.</p></div>
+        <form method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div><label class="cr-label" for="cr-batch-filter">Batch</label><select class="cr-control" id="cr-batch-filter" name="batch"><option value="">All batches</option>{% for batch in batches %}<option value="{{ batch.pk }}" {% if selected_batch == batch.pk|stringformat:"s" %}selected{% endif %}>{{ batch.batch_name }}</option>{% endfor %}</select></div>
+            <div><label class="cr-label" for="cr-teacher-filter">Teacher</label><select class="cr-control" id="cr-teacher-filter" name="teacher"><option value="">All teachers</option>{% for teacher in teachers %}<option value="{{ teacher.pk }}" {% if selected_teacher == teacher.pk|stringformat:"s" %}selected{% endif %}>{{ teacher.full_name }}</option>{% endfor %}</select></div>
+            <div><label class="cr-label" for="cr-search-filter">Search</label><input class="cr-control" id="cr-search-filter" type="search" name="q" value="{{ search_query }}" placeholder="Teacher, batch, subject..."></div>
+            <div class="flex items-end gap-2"><button type="submit" class="cr-btn cr-btn-neutral flex-1"><i class="ri-filter-3-line"></i> Apply filters</button><a href="{% url 'live_classes:admin_cancellation_requests' %}" class="cr-btn cr-btn-neutral">Reset</a></div>
+        </form>
     </section>
 
     <section class="cr-panel overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-900/50 px-4 py-3">
-            <div><h2 class="text-base font-extrabold text-white">Reviewed Requests</h2><p class="cr-muted mt-1">Previously approved and rejected cancellation requests.</p></div>
-            <span class="text-[10px] font-semibold text-slate-400">{{ reviewed_cancellation_requests|length }} Records</span>
+        <div class="flex flex-wrap items-end justify-between gap-2 border-b border-sky-900/50 px-4 py-3">
+            <div><h2 class="text-base font-extrabold text-white">Pending Review</h2><p class="cr-muted mt-1">Review each class request. The class stays Confirmed until approval.</p></div>
+            <span class="cr-pill cr-pending"><i class="ri-time-line"></i> {{ filtered_pending_count|default:0 }} Pending</span>
         </div>
-        {% for request_record in reviewed_cancellation_requests %}
-        <div class="border-b border-sky-900/30 px-4 py-3 last:border-b-0">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2"><span class="text-xs font-bold text-white">Request #{{ request_record.pk }}</span>
-                    {% if request_record.status == "approved" %}<span class="cr-pill cr-approved">Approved</span>{% elif request_record.status == "rejected" %}<span class="cr-pill cr-rejected">Rejected</span>{% else %}<span class="cr-pill cr-pending">{{ request_record.get_status_display }}</span>{% endif %}
-                </div>
-                <span class="cr-muted">Reviewed {{ request_record.reviewed_at|date:"d M Y, g:i A"|default:"—" }}</span>
-            </div>
-            <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <div><span class="cr-detail-label">Teacher</span><p class="cr-detail-value">{{ request_record.requested_by.full_name|default:request_record.live_class.teacher.full_name }}</p></div>
-                <div><span class="cr-detail-label">Batch / Subject</span><p class="cr-detail-value">{{ request_record.live_class.batch.batch_name }} / {{ request_record.live_class.subject.subject_name }}</p></div>
-                <div><span class="cr-detail-label">Class date and time</span><p class="cr-detail-value">{{ request_record.live_class.start_at|date:"d M Y, g:i A" }} – {{ request_record.live_class.end_at|date:"g:i A" }}</p></div>
-                <div><span class="cr-detail-label">Reviewed by</span><p class="cr-detail-value">{{ request_record.reviewed_by|default:"—" }}</p></div>
-            </div>
-            <div class="mt-3"><span class="cr-detail-label">Teacher's reason</span><p class="cr-detail-value">{{ request_record.reason|default:"—" }}</p></div>
-            {% if request_record.review_note %}<div class="mt-2"><span class="cr-detail-label">Admin review note</span><p class="cr-detail-value">{{ request_record.review_note }}</p></div>{% endif %}
+
+        <div class="cr-list-head">
+            <div>Teacher</div><div>Batch</div><div>Subject / Chapter</div><div>Session to cancel</div><div>Actions</div>
         </div>
+
+        {% for request_record in pending_cancellation_requests %}
+        <article class="cr-list-row">
+            <div class="cr-cell"><p class="cr-cell-main">{{ request_record.requested_by.full_name|default:request_record.live_class.teacher.full_name }}</p><p class="cr-cell-sub">Request #{{ request_record.pk }}</p></div>
+            <div class="cr-cell"><p class="cr-cell-main">{{ request_record.live_class.batch.batch_name }}</p><p class="cr-cell-sub">Submitted {{ request_record.requested_at|date:"d M Y, g:i A" }}</p></div>
+            <div class="cr-cell"><p class="cr-cell-main">{{ request_record.live_class.subject.subject_name }}</p><p class="cr-cell-sub">Chapter: {{ request_record.live_class.chapter.chapter_name|default:"—" }}</p></div>
+            <div class="cr-cell"><p class="cr-cell-main">{{ request_record.live_class.start_at|date:"d M Y" }}</p><p class="cr-cell-sub">{{ request_record.live_class.start_at|date:"g:i A" }} – {{ request_record.live_class.end_at|date:"g:i A" }}</p></div>
+            <div class="cr-actions">
+                <button type="button" class="cr-btn cr-btn-neutral" data-view-details data-request-id="{{ request_record.pk }}"><i class="ri-eye-line"></i> View Details</button>
+                <button type="button" class="cr-btn cr-btn-approve" data-review data-decision="approve" data-request-id="{{ request_record.pk }}"><i class="ri-check-line"></i> Approve</button>
+                <button type="button" class="cr-btn cr-btn-reject" data-review data-decision="reject" data-request-id="{{ request_record.pk }}"><i class="ri-close-line"></i> Reject</button>
+            </div>
+
+            <div hidden id="cr-details-{{ request_record.pk }}"
+                 data-teacher="{{ request_record.requested_by.full_name|default:request_record.live_class.teacher.full_name|escape }}"
+                 data-batch="{{ request_record.live_class.batch.batch_name|escape }}"
+                 data-subject="{{ request_record.live_class.subject.subject_name|escape }}"
+                 data-chapter="{{ request_record.live_class.chapter.chapter_name|default:'—'|escape }}"
+                 data-class-date="{{ request_record.live_class.start_at|date:'l, d M Y'|escape }}"
+                 data-class-time="{{ request_record.live_class.start_at|date:'g:i A' }} – {{ request_record.live_class.end_at|date:'g:i A' }}"
+                 data-requested-at="{{ request_record.requested_at|date:'l, d M Y, g:i A'|escape }}"
+                 data-reason="{{ request_record.reason|default:'No reason provided.'|escape }}"
+                 data-status="Pending review"
+                 data-request-id="{{ request_record.pk }}"></div>
+
+            <form hidden id="cr-review-form-{{ request_record.pk }}" method="post" action="{% url 'live_classes:admin_review_cancellation' request_record.pk %}" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="decision" value="">
+                <input type="hidden" name="review_note" value="">
+            </form>
+        </article>
         {% empty %}
-        <div class="px-4 py-6 text-center"><p class="cr-muted">No reviewed cancellation requests yet.</p></div>
+        <div class="cr-empty m-4"><div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-300"><i class="ri-checkbox-circle-line text-2xl"></i></div><h3 class="text-sm font-extrabold text-white">No pending cancellation requests</h3><p class="cr-muted mt-1">{% if search_query or selected_batch or selected_teacher %}No requests match the selected filters. Try changing or resetting your filters.{% else %}New teacher cancellation requests will appear here.{% endif %}</p></div>
         {% endfor %}
     </section>
+
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="cr-panel p-3" aria-label="Pending request pages">
+        <div class="mb-2 text-center cr-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} · {{ filtered_pending_count }} matching requests</div>
+        <div class="cr-pagination">
+            {% if page_obj.has_previous %}<a class="cr-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page=1" aria-label="First page"><i class="ri-skip-back-mini-line"></i></a><a class="cr-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><i class="ri-arrow-left-s-line"></i> Previous</a>{% else %}<span class="cr-page-link is-disabled">Previous</span>{% endif %}
+            <span class="cr-page-link is-current">{{ page_obj.number }}</span>
+            {% if page_obj.has_next %}<a class="cr-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next <i class="ri-arrow-right-s-line"></i></a><a class="cr-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}" aria-label="Last page"><i class="ri-skip-forward-mini-line"></i></a>{% else %}<span class="cr-page-link is-disabled">Next</span>{% endif %}
+        </div>
+    </nav>
+    {% endif %}
 </div>
+
+<!-- Details popup -->
+<div class="cr-modal-backdrop" id="cr-details-modal" aria-hidden="true">
+    <section class="cr-modal" role="dialog" aria-modal="true" aria-labelledby="cr-details-title">
+        <div class="flex items-start justify-between gap-3 mb-4">
+            <div><p class="cr-muted">Cancellation request details</p><h2 class="cr-modal-title" id="cr-details-title">Request details</h2></div>
+            <button type="button" class="cr-btn cr-btn-neutral" data-close-modal="cr-details-modal" aria-label="Close details"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="cr-modal-grid" id="cr-details-content"></div>
+        <div class="mt-4"><span class="cr-detail-label">Teacher's cancellation reason</span><div class="cr-reason" id="cr-details-reason"></div></div>
+        <div class="mt-4 flex justify-end"><button type="button" class="cr-btn cr-btn-neutral" data-close-modal="cr-details-modal">Close details</button></div>
+    </section>
+</div>
+
+<!-- Approve / Reject popup -->
+<div class="cr-modal-backdrop" id="cr-review-modal" aria-hidden="true">
+    <section class="cr-modal" role="dialog" aria-modal="true" aria-labelledby="cr-review-title">
+        <div class="flex items-start justify-between gap-3 mb-4">
+            <div><p class="cr-muted">Admin decision · Request review</p><h2 class="cr-modal-title" id="cr-review-title">Review cancellation request</h2><p class="mt-1 text-xs leading-5 text-slate-300" id="cr-review-description"></p></div>
+            <button type="button" class="cr-btn cr-btn-neutral" data-close-modal="cr-review-modal" aria-label="Close review"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="mb-4 rounded-lg border border-sky-900/60 bg-slate-950/40 p-3"><p class="cr-detail-label">Request</p><p class="text-xs font-bold text-white" id="cr-review-request-label"></p></div>
+        <label class="cr-label" for="cr-admin-review-note">Admin review note <span class="text-rose-300">*</span></label>
+        <textarea id="cr-admin-review-note" maxlength="2000" placeholder="Enter the reason for approving or rejecting this cancellation request..." aria-describedby="cr-review-error"></textarea>
+        <p class="cr-error" id="cr-review-error" role="alert">Please enter an admin review note before continuing.</p>
+        <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" class="cr-btn cr-btn-neutral" data-close-modal="cr-review-modal">Go back</button>
+            <button type="button" id="cr-review-confirm" class="cr-btn cr-btn-approve">Confirm decision</button>
+        </div>
+    </section>
+</div>
+
+<script>
+(function () {
+    "use strict";
+    const detailsModal = document.getElementById("cr-details-modal");
+    const reviewModal = document.getElementById("cr-review-modal");
+    const detailsContent = document.getElementById("cr-details-content");
+    const detailsReason = document.getElementById("cr-details-reason");
+    const reviewNote = document.getElementById("cr-admin-review-note");
+    const reviewError = document.getElementById("cr-review-error");
+    const reviewConfirm = document.getElementById("cr-review-confirm");
+    let activeForm = null;
+    let activeDecision = "";
+
+    function openModal(modal) {
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+    }
+    function closeModal(modal) {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+    }
+    function detailItem(label, value) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "cr-detail-item";
+        const heading = document.createElement("span");
+        heading.className = "cr-detail-label";
+        heading.textContent = label;
+        const content = document.createElement("p");
+        content.className = "cr-detail-value";
+        content.textContent = value || "—";
+        wrapper.append(heading, content);
+        return wrapper;
+    }
+
+    document.addEventListener("click", function (event) {
+        const viewButton = event.target.closest("[data-view-details]");
+        if (viewButton) {
+            const data = document.getElementById("cr-details-" + viewButton.dataset.requestId);
+            if (!data) return;
+            detailsContent.replaceChildren(
+                detailItem("Request ID", "#" + data.dataset.requestId),
+                detailItem("Teacher", data.dataset.teacher),
+                detailItem("Batch", data.dataset.batch),
+                detailItem("Subject", data.dataset.subject),
+                detailItem("Chapter", data.dataset.chapter),
+                detailItem("Scheduled class date", data.dataset.classDate),
+                detailItem("Scheduled class time", data.dataset.classTime),
+                detailItem("Cancellation requested on", data.dataset.requestedAt),
+                detailItem("Current request status", data.dataset.status)
+            );
+            detailsReason.textContent = data.dataset.reason || "No reason provided.";
+            openModal(detailsModal);
+            return;
+        }
+
+        const reviewButton = event.target.closest("[data-review]");
+        if (reviewButton) {
+            activeForm = document.getElementById("cr-review-form-" + reviewButton.dataset.requestId);
+            if (!activeForm) return;
+            activeDecision = reviewButton.dataset.decision;
+            reviewNote.value = "";
+            reviewError.classList.remove("is-visible");
+            if (activeDecision === "approve") {
+                document.getElementById("cr-review-title").textContent = "Approve cancellation request?";
+                document.getElementById("cr-review-description").textContent = "Approving will cancel this scheduled live class. Add a review note before confirming.";
+                reviewConfirm.textContent = "Approve and cancel class";
+                reviewConfirm.className = "cr-btn cr-btn-approve";
+            } else {
+                document.getElementById("cr-review-title").textContent = "Reject cancellation request?";
+                document.getElementById("cr-review-description").textContent = "Rejecting keeps the scheduled live class Confirmed. Add a review note before confirming.";
+                reviewConfirm.textContent = "Reject request";
+                reviewConfirm.className = "cr-btn cr-btn-reject";
+            }
+            document.getElementById("cr-review-request-label").textContent = "Request #" + reviewButton.dataset.requestId;
+            openModal(reviewModal);
+            setTimeout(function () { reviewNote.focus(); }, 0);
+            return;
+        }
+
+        const closeButton = event.target.closest("[data-close-modal]");
+        if (closeButton) {
+            const modal = document.getElementById(closeButton.dataset.closeModal);
+            if (modal) closeModal(modal);
+            return;
+        }
+        if (event.target === detailsModal) closeModal(detailsModal);
+        if (event.target === reviewModal) closeModal(reviewModal);
+    });
+
+    reviewConfirm.addEventListener("click", function () {
+        const note = reviewNote.value.trim();
+        if (!note) {
+            reviewError.textContent = "Please enter an admin review note before continuing.";
+            reviewError.classList.add("is-visible");
+            reviewNote.setAttribute("aria-invalid", "true");
+            reviewNote.focus();
+            return;
+        }
+        if (!activeForm) return;
+        activeForm.querySelector('input[name="decision"]').value = activeDecision;
+        activeForm.querySelector('input[name="review_note"]').value = note;
+        reviewConfirm.disabled = true;
+        reviewConfirm.textContent = "Submitting...";
+        HTMLFormElement.prototype.submit.call(activeForm);
+    });
+
+    reviewNote.addEventListener("input", function () {
+        if (reviewNote.value.trim()) {
+            reviewError.classList.remove("is-visible");
+            reviewNote.removeAttribute("aria-invalid");
+        }
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeModal(detailsModal);
+            closeModal(reviewModal);
+        }
+    });
+})();
+</script>
 {% endblock %}

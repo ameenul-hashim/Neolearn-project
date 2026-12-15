@@ -175,22 +175,298 @@ def _student_learning_profile_gate(request, *, json_response=False):
     no_store=True
 )
 def dashboard_view(request):
-
+    """Render one data-driven dashboard for new and enrolled students."""
     if not is_student_user(request.user):
-
         messages.error(
             request,
             'Admin login is not allowed here. Please use the admin login area.'
         )
-
         return redirect('signin')
+
+    from live_classroom.models import ClassroomSession
+
+    now = timezone.now()
+    local_today = timezone.localdate()
+
+    # This shared service is the source of truth for active, unblocked
+    # purchases and the existing learning-progress calculations.
+    overall = get_student_overall_progress(request.user)
+    purchases = list(overall.get('purchases', []))
+    batch_rows = overall.get('batch_rows', [])
+    batch_ids = [purchase.batch_id for purchase in purchases]
+    has_purchases = bool(purchases)
+
+    # Select the most recently accessed batch as the primary Continue
+    # Learning card. If the student has not started learning yet, fall back
+    # to their most recently purchased active batch.
+    recent_activity = []
+    continue_batch = purchases[0].batch if purchases else None
+    continue_url = ''
+
+    if batch_ids:
+        video_records = list(
+            StudentVideoProgress.objects.filter(
+                student=request.user,
+                video__chapter__batch_id__in=batch_ids,
+                video__status='published',
+                video__chapter__status='published',
+                video__chapter__subject__subject_status='published',
+                last_watched_at__isnull=False,
+            ).select_related(
+                'video', 'video__chapter', 'video__chapter__subject',
+                'video__chapter__batch',
+            ).order_by('-last_watched_at', '-pk')[:8]
+        )
+
+        pdf_records = list(
+            StudentPDFProgress.objects.filter(
+                student=request.user,
+                pdf__chapter__batch_id__in=batch_ids,
+                pdf__status='published',
+                pdf__chapter__status='published',
+                pdf__chapter__subject__subject_status='published',
+                last_opened_at__isnull=False,
+            ).select_related(
+                'pdf', 'pdf__chapter', 'pdf__chapter__subject',
+                'pdf__chapter__batch',
+            ).order_by('-last_opened_at', '-pk')[:8]
+        )
+
+        quiz_records = list(
+            QuizAttempt.objects.filter(
+                student=request.user,
+                quiz__chapter__batch_id__in=batch_ids,
+                quiz__status='published',
+                quiz__chapter__status='published',
+                quiz__chapter__subject__subject_status='published',
+                submitted_at__isnull=False,
+            ).select_related(
+                'quiz', 'quiz__chapter', 'quiz__chapter__subject',
+                'quiz__chapter__batch',
+            ).order_by('-submitted_at', '-pk')[:8]
+        )
+
+        for record in video_records:
+            if record.content_version != max(int(record.video.content_version or 1), 1):
+                continue
+            chapter = record.video.chapter
+            recent_activity.append({
+                'kind': 'Video',
+                'title': record.video.video_name,
+                'batch': chapter.batch,
+                'subject': chapter.subject,
+                'chapter': chapter,
+                'occurred_at': record.last_watched_at,
+                'status': record.get_status_display(),
+            })
+
+        for record in pdf_records:
+            if record.content_version != max(int(record.pdf.content_version or 1), 1):
+                continue
+            chapter = record.pdf.chapter
+            recent_activity.append({
+                'kind': 'PDF',
+                'title': record.pdf.pdf_name,
+                'batch': chapter.batch,
+                'subject': chapter.subject,
+                'chapter': chapter,
+                'occurred_at': record.last_opened_at,
+                'status': record.get_status_display(),
+            })
+
+        for record in quiz_records:
+            if record.quiz_content_version_snapshot != max(int(record.quiz.content_version or 1), 1):
+                continue
+            chapter = record.quiz.chapter
+            recent_activity.append({
+                'kind': 'Quiz',
+                'title': record.quiz.quiz_name,
+                'batch': chapter.batch,
+                'subject': chapter.subject,
+                'chapter': chapter,
+                'occurred_at': record.submitted_at,
+                'status': record.get_status_display(),
+            })
+
+        recent_activity.sort(
+            key=lambda item: item['occurred_at'] or now,
+            reverse=True,
+        )
+        recent_activity = recent_activity[:6]
+
+        if recent_activity:
+            continue_batch = recent_activity[0]['batch']
+            last_chapter = recent_activity[0]['chapter']
+            continue_url = reverse(
+                'my_learning_chapter',
+                kwargs={
+                    'batch_id': continue_batch.pk,
+                    'subject_id': last_chapter.subject_id,
+                    'chapter_id': last_chapter.pk,
+                },
+            )
+
+    # If no learning activity exists yet, start at the most recently
+    # purchased batch's subject list.
+    if continue_batch and not continue_url:
+        continue_url = reverse(
+            'my_learning_batch',
+            kwargs={'batch_id': continue_batch.pk},
+        )
+
+    # Prepare all active purchased batches for the multi-batch section.
+    progress_by_batch_id = {
+        row['batch'].pk: row for row in batch_rows
+    }
+    dashboard_batches = []
+    for purchase in purchases:
+        row = progress_by_batch_id.get(purchase.batch_id, {})
+        progress = row.get('progress', row)
+        dashboard_batches.append({
+            'purchase': purchase,
+            'batch': purchase.batch,
+            'progress': progress,
+            'progress_percentage': progress.get('progress_percentage'),
+            'has_required_content': progress.get('has_required_content', False),
+            'completed_total': progress.get('completed_total', 0),
+            'required_total': progress.get('required_total', 0),
+            'url': reverse(
+                'my_learning_batch',
+                kwargs={'batch_id': purchase.batch_id},
+            ),
+            'is_continue_batch': bool(
+                continue_batch and purchase.batch_id == continue_batch.pk
+            ),
+        })
+
+    # Upcoming and currently-running scheduled classes belong only to the
+    # student's active purchased batches. A class is LIVE only when its
+    # classroom session has actually been activated by a host.
+    live_classes = []
+    if batch_ids:
+        candidate_classes = list(
+            LiveClass.objects.filter(
+                batch_id__in=batch_ids,
+                status='confirmed',
+                end_at__gte=now,
+            ).select_related(
+                'batch', 'subject', 'chapter', 'teacher', 'teacher__user',
+            ).order_by('start_at', 'pk')[:12]
+        )
+        session_by_live_class_id = {
+            session.live_class_id: session
+            for session in ClassroomSession.objects.filter(
+                live_class_id__in=[item.pk for item in candidate_classes],
+            )
+        }
+        for live_class in candidate_classes:
+            session = session_by_live_class_id.get(live_class.pk)
+            is_live = bool(
+                session
+                and session.status == ClassroomSession.Status.LIVE
+                and session.activated_at
+                and not session.ended_at
+            )
+            if live_class.actual_end_at:
+                continue
+            if live_class.start_at > now and live_class.start_at.date() > (now + timedelta(days=7)).date():
+                continue
+            live_class.dashboard_is_live = is_live
+            live_class.dashboard_session = session
+            live_class.dashboard_teacher_name = (
+                getattr(live_class.teacher, 'full_name', '')
+                or live_class.teacher.user.get_full_name()
+                or live_class.teacher.user.username
+            )
+            live_class.dashboard_start = timezone.localtime(live_class.start_at)
+            live_class.dashboard_end = timezone.localtime(live_class.end_at)
+            live_classes.append(live_class)
+
+    # Profile completion is informational only here; existing purchase-time
+    # profile gating remains enforced by My Learning views.
+    profile = StudentProfile.objects.filter(user=request.user).first()
+    display_name = (
+        request.user.get_full_name().strip()
+        or request.user.username
+    )
+
+    # Marketplace cards must be supplied by this view. The previous template
+    # expected marketplace_batches/upcoming_batches, but the view omitted
+    # them, which caused the empty-state message even when batches existed.
+    visible_batches = list(
+        Batch.objects.filter(
+            marketplace_visible=True,
+            batch_status__in=('published', 'archived'),
+        )
+        .exclude(pk__in=batch_ids)
+        .order_by('-created_at', '-pk')[:24]
+    )
+
+    marketplace_batches = []
+    upcoming_batches = []
+    for batch in visible_batches:
+        status = batch.marketplace_status
+        if status == 'coming_soon':
+            upcoming_batches.append(batch)
+        else:
+            marketplace_batches.append(batch)
+
+    today_live_classes = [
+        item for item in live_classes
+        if timezone.localtime(item.start_at).date() == local_today
+    ]
+    future_live_classes = [
+        item for item in live_classes
+        if timezone.localtime(item.start_at).date() > local_today
+    ]
+
+    profile_required = bool(
+        has_purchases
+        and (profile is None or not profile.profile_completed)
+    )
+
+    context = {
+        'display_name': display_name,
+        'student_profile': profile,
+        'profile_required': profile_required,
+        'has_purchases': has_purchases,
+        'greeting': (
+            'Good morning' if timezone.localtime(now).hour < 12
+            else 'Good afternoon' if timezone.localtime(now).hour < 17
+            else 'Good evening'
+        ),
+        'today_date': timezone.localdate(),
+        'marketplace_batches': marketplace_batches,
+        'upcoming_batches': upcoming_batches,
+        'today_live_classes': today_live_classes,
+        'future_live_classes': future_live_classes,
+        'today_live_class_count': len(today_live_classes),
+        'active_batch_count': len(purchases),
+        'overall_progress': overall,
+        'dashboard_batches': dashboard_batches,
+        'continue_batch': continue_batch,
+        'continue_url': continue_url,
+        'recent_activity': recent_activity,
+        'upcoming_live_classes': live_classes,
+        'completed_video_count': overall.get('completed_video_count', 0),
+        'video_count': overall.get('video_count', 0),
+        'completed_pdf_count': overall.get('completed_pdf_count', 0),
+        'pdf_count': overall.get('pdf_count', 0),
+        'attempted_quiz_count': overall.get('attempted_quiz_count', 0),
+        'quiz_count': overall.get('quiz_count', 0),
+        'completed_total': overall.get('completed_total', 0),
+        'required_total': overall.get('required_total', 0),
+        'overall_percentage': overall.get('progress_percentage'),
+        'overall_has_required_content': overall.get('has_required_content', False),
+    }
 
     return render(
         request,
-        'students/dashboard/dashboard.html'
+        'students/dashboard/dashboard.html',
+        context,
     )
 
-
+    
 # ============================================================
 # STUDENT SETTINGS
 # ============================================================

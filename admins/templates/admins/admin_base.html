@@ -352,8 +352,8 @@
                         <i class="nav-icon ri-broadcast-line shrink-0 text-[18px]"></i><span class="truncate">Live Now</span>
                     </a>
                     <a href="{% url 'live_classes:admin_cancellation_requests' %}"
-                    class="admin-nav-link {% if request.resolver_match.url_name == 'admin_cancellation_requests' %}active{% endif %}"
-                    {% if request.resolver_match.url_name == 'admin_cancellation_requests' %}aria-current="page"{% endif %}>
+                    class="admin-nav-link {% if request.resolver_match.url_name == 'admin_cancellation_requests' or request.resolver_match.url_name == 'admin_cancellation_history' %}active{% endif %}"
+                    {% if request.resolver_match.url_name == 'admin_cancellation_requests' or request.resolver_match.url_name == 'admin_cancellation_history' %}aria-current="page"{% endif %}>
                     <i class="nav-icon ri-calendar-close-line shrink-0 text-[18px]"></i>
                     <span class="truncate">Cancellation Requests</span>
                     </a>
