@@ -1,636 +1,480 @@
 {% extends 'students/base_student.html' %}
+{% load static %}
 
-{% block title %}
-Student Dashboard
-{% endblock %}
+{% block title %}Dashboard | NeoLearner{% endblock %}
 
 {% block student_content %}
+<style>
+:root{--neo-bg:#031019;--neo-panel:#06251f;--neo-panel2:#082c25;--neo-border:rgba(0,224,158,.34);--neo-green:#00e6a0;--neo-green2:#00bf83;--neo-text:#f4fff9;--neo-muted:#a9c8bd}
+.neo-dashboard{color:var(--neo-text);max-width:1600px;margin:0 auto;padding:8px 4px 34px}
+.neo-section{background:linear-gradient(145deg,rgba(5,38,32,.97),rgba(3,24,29,.98));border:1px solid var(--neo-border);border-radius:22px;box-shadow:0 12px 34px rgba(0,0,0,.16)}
+.neo-kicker{color:#54eac0;font-size:10px;letter-spacing:.15em;font-weight:800;text-transform:uppercase}
+.neo-muted{color:var(--neo-muted)}
+.neo-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;padding:11px 17px;font-size:13px;font-weight:800;text-decoration:none;transition:transform .2s,filter .2s,border-color .2s;cursor:pointer}
+.neo-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.neo-btn-primary{color:#00231a;background:linear-gradient(100deg,#00e6a0,#00bd91);box-shadow:0 8px 24px rgba(0,230,160,.18)}
+.neo-btn-outline{color:#eafff7;border:1px solid rgba(0,230,160,.48);background:rgba(0,30,25,.55)}
+.neo-icon{color:var(--neo-green)}
+.neo-hero{position:relative;min-height:260px;overflow:hidden;border-radius:22px;border:1px solid rgba(0,230,160,.48);background:#031a1b}
+.neo-hero-slide{position:absolute;inset:0;opacity:0;transition:opacity .75s ease;background-size:cover;background-position:center;pointer-events:none}
+.neo-hero-slide.is-active{opacity:1}
+.neo-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,15,22,.88) 0%,rgba(0,25,23,.70) 40%,rgba(0,20,18,.12) 100%);pointer-events:none}
+.neo-hero-content{position:relative;z-index:2;min-height:260px;padding:28px 30px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.neo-hero-copy{max-width:650px}
+.neo-greeting-date{color:#c3ded3;font-size:14px;margin-top:7px}
+.neo-purchased-welcome{min-height:112px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden}
+.neo-welcome-art{width:min(34%,300px);min-height:112px;border-radius:18px;border:1px solid rgba(0,230,160,.35);background:radial-gradient(circle at 70% 30%,rgba(0,230,160,.3),transparent 45%),linear-gradient(130deg,#063b31,#061b28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#00e6a0;box-shadow:inset 0 0 30px rgba(0,230,160,.08)}
+.neo-welcome-art span{font-size:42px;text-shadow:0 0 24px rgba(0,230,160,.65)}
+.neo-welcome-art b{font-size:10px;letter-spacing:.16em;color:#d7fff0}
+.neo-hero-title{font-size:clamp(28px,3.3vw,44px);font-weight:900;line-height:1.08;letter-spacing:-.035em;margin:8px 0 12px}
+.neo-hero-dots{display:flex;gap:7px;position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%)}
+.neo-hero-dot{width:9px;height:9px;border-radius:50%;border:0;background:rgba(255,255,255,.38);padding:0;cursor:pointer}
+.neo-hero-dot.active{width:25px;border-radius:9px;background:var(--neo-green)}
+.neo-video-promo{width:min(300px,32%);flex:0 0 300px;border:1px solid rgba(0,230,160,.48);border-radius:17px;padding:10px;background:rgba(0,24,22,.78);cursor:pointer;text-align:left;color:white}
+.neo-video-thumb{height:126px;border-radius:12px;background:#031a21;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.neo-video-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
+.neo-video-thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,12,18,.45),rgba(0,20,18,.08))}
+.neo-video-thumb:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;border:1px solid rgba(0,255,174,.42);box-shadow:0 0 35px rgba(0,230,160,.35)}
+.neo-play{width:54px;height:54px;border-radius:50%;background:rgba(0,230,160,.92);color:#00251a;display:grid;place-items:center;font-size:24px;box-shadow:0 0 22px rgba(0,230,160,.55);z-index:1}
+.neo-benefit-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.neo-benefit{min-height:116px;padding:17px 14px;text-align:center;border-radius:18px;border:1px solid rgba(0,230,160,.3);background:linear-gradient(145deg,rgba(0,76,55,.65),rgba(3,29,31,.96));transition:transform .22s,border-color .22s}
+.neo-benefit:hover{transform:translateY(-4px);border-color:var(--neo-green)}
+.neo-benefit-icon{font-size:27px;color:var(--neo-green);margin-bottom:7px}
+.neo-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.neo-heading{font-size:clamp(20px,2vw,26px);font-weight:900;letter-spacing:-.025em}
+.neo-carousel-shell{position:relative;padding:4px 40px 24px}
+.neo-batch-track{display:flex;gap:16px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;scroll-snap-type:x mandatory;padding:3px 2px 10px}
+.neo-batch-track::-webkit-scrollbar{display:none}
+.neo-batch-card{flex:0 0 calc((100% - 48px)/4);min-width:220px;overflow:hidden;border:1px solid rgba(0,230,160,.38);border-radius:18px;background:linear-gradient(160deg,#07372d,#071d27);scroll-snap-align:start;transition:transform .2s,border-color .2s}
+.neo-batch-card:hover{transform:translateY(-4px);border-color:var(--neo-green)}
+.neo-batch-image{height:125px;width:100%;object-fit:cover;background:#092a2c;display:block}
+.neo-batch-body{padding:12px 13px 14px}
+.neo-batch-name{font-size:15px;font-weight:850;line-height:1.3;min-height:39px}
+.neo-batch-description{font-size:11px;line-height:1.5;color:#b4d2c7;min-height:34px;margin-top:5px}
+.neo-batch-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}
+.neo-price{font-weight:850;color:#f2fff9;font-size:14px}
+.neo-carousel-arrow{position:absolute;top:44%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,230,160,.48);background:#eafff7;color:#003328;font-size:20px;font-weight:900;z-index:2;cursor:pointer}
+.neo-carousel-arrow.left{left:0}.neo-carousel-arrow.right{right:0}
+.neo-carousel-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.neo-carousel-dots span{width:9px;height:9px;border-radius:50%;background:#54746b}.neo-carousel-dots span.active{width:25px;border-radius:8px;background:var(--neo-green)}
+.neo-how{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;align-items:center;gap:16px;padding:18px 20px}
+.neo-how-step{display:flex;align-items:center;gap:12px;min-width:0}
+.neo-how-icon{width:52px;height:52px;flex:0 0 52px;border:1px solid rgba(0,230,160,.7);border-radius:50%;display:grid;place-items:center;color:var(--neo-green);font-size:22px;background:rgba(0,230,160,.1)}
+.neo-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,7,12,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.neo-modal.open{display:flex}
+.neo-modal-card{width:min(900px,100%);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#062b25,#061b26);border:1px solid rgba(0,230,160,.55);border-radius:20px;box-shadow:0 25px 90px rgba(0,0,0,.55)}
+.neo-modal-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid rgba(0,230,160,.2)}
+.neo-modal-close{border:0;background:transparent;color:white;font-size:25px;cursor:pointer}
+.neo-modal-body{padding:20px}
+.neo-stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.neo-stat{padding:17px;border-radius:17px;border:1px solid rgba(0,230,160,.42);background:linear-gradient(145deg,#064535,#09242b);min-width:0}
+.neo-stat-icon{font-size:25px;color:var(--neo-green)}
+.neo-stat-number{font-size:27px;font-weight:900;line-height:1.15;margin-top:7px}
+.neo-stat-label{font-size:12px;color:#c0d8ce;margin-top:4px}
+.neo-content-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,.8fr);gap:12px}
+.neo-continue{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.neo-continue-mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(0,230,160,.12);border:1px solid rgba(0,230,160,.35);color:#00e6a0;font-size:20px}
+.neo-progress{height:9px;background:#24453f;border-radius:99px;overflow:hidden}.neo-progress span{height:100%;display:block;background:linear-gradient(90deg,#00e6a0,#7dffcb);border-radius:99px}
+.neo-class-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,230,160,.15)}
+.neo-class-row:last-child{border-bottom:0}
+.neo-class-icon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;background:rgba(0,230,160,.12);color:var(--neo-green);font-size:21px;flex:0 0 43px}
+.neo-empty{border:1px dashed rgba(0,230,160,.3);border-radius:15px;padding:22px;text-align:center;color:var(--neo-muted);background:rgba(0,0,0,.12)}
+.neo-profile-card{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:20px}
+.neo-greeting-date{color:#c3ded3;font-size:14px}
+.neo-tag{display:inline-flex;border-radius:999px;padding:5px 9px;background:rgba(0,230,160,.1);border:1px solid rgba(0,230,160,.28);color:#80f5cf;font-size:10px;font-weight:800}
+@media(max-width:1100px){.neo-video-promo{width:245px;flex-basis:245px}.neo-batch-card{flex-basis:calc((100% - 32px)/3)}.neo-how{grid-template-columns:1fr 1fr}.neo-content-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.neo-dashboard{padding:4px 0 24px}.neo-hero-content{padding:22px 18px;min-height:300px;align-items:flex-start;flex-direction:column}.neo-purchased-welcome{align-items:center;flex-direction:row;padding:14px}.neo-hero{min-height:300px}.neo-hero:after{background:linear-gradient(90deg,rgba(0,15,22,.91),rgba(0,25,23,.66))}.neo-video-promo{width:100%;max-width:300px;flex-basis:auto}.neo-video-thumb{height:95px}.neo-benefit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.neo-benefit:last-child{grid-column:1/-1}.neo-carousel-shell{padding:4px 30px 20px}.neo-batch-card{flex-basis:78%;min-width:235px}.neo-how{grid-template-columns:1fr;gap:14px}.neo-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.neo-continue{grid-template-columns:40px minmax(0,1fr)}.neo-class-row{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.neo-hero-slide,.neo-btn,.neo-benefit,.neo-batch-card{transition:none!important}.neo-batch-track{scroll-behavior:auto}}
 
-<!-- HERO SECTION -->
 
-<section
-    class="
-        relative
-        overflow-hidden
-        rounded-[28px]
-        border
-        border-white/5
-        bg-[#091122]
-        min-h-[250px]
-        p-6
-        lg:p-7
-    "
->
+@media (min-width:761px) and (max-width:1100px){.neo-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1101px){.neo-stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.neo-purchased-top{display:grid;gap:13px}
+.neo-purchased-welcome{width:100%;min-height:0}
+.neo-live-panel{min-width:0}
+.neo-live-panel .neo-class-row{gap:9px}
 
-    <!-- GRID -->
+/* Enrolled-student dashboard: compact, image-free learning summary */
+.neo-purchased-welcome .neo-hero-title{margin:5px 0 4px;line-height:1.12}
+.neo-purchased-welcome p{margin-top:5px!important}
+.neo-content-grid>.neo-section{padding:16px!important}
+.neo-content-grid .neo-section-head{margin-bottom:9px}
+.neo-continue h3{font-size:16px!important;margin-top:5px!important}
+.neo-continue .neo-btn{margin-top:9px!important;padding:8px 13px;font-size:12px}
+.neo-profile-card{padding:16px!important}
+.neo-stat-grid{gap:9px}
+.neo-stat{padding:12px!important;min-height:92px}
+.neo-stat-icon{font-size:20px!important;margin-bottom:5px}
+.neo-stat-number{font-size:23px!important}
+.neo-stat-label{font-size:11px!important}
+.neo-batch-card{min-width:205px}
+.neo-batch-image{height:112px}
+@media(max-width:760px){
+ .neo-purchased-welcome{min-height:0;padding:14px!important}
+ .neo-purchased-welcome .neo-hero-title{font-size:23px!important}
+ .neo-content-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .neo-content-grid>.neo-section{padding:13px!important}
+ .neo-continue{grid-template-columns:38px minmax(0,1fr);gap:9px}
+ .neo-continue-mark{width:36px;height:36px}
+ .neo-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .neo-stat{min-height:82px;padding:10px!important}
+ .neo-batch-card{flex-basis:82%;min-width:215px}
+}
 
-    <div
-        class="absolute inset-0 opacity-[0.05]"
-        style="
-            background-image:
-            linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
 
-            background-size:34px 34px;
-        "
-    ></div>
+.neo-video-player-wrap{width:100%;min-width:0}
+.neo-intro-video{display:block;width:100%;aspect-ratio:16/9;max-height:440px;object-fit:contain;background:#020b12;border:1px solid rgba(0,230,160,.35);border-radius:15px;box-shadow:0 0 28px rgba(0,230,160,.12)}
+@media(max-width:767px){.neo-modal{padding:10px}.neo-modal-card{max-height:94vh;border-radius:16px}.neo-modal-head{padding:14px 16px}.neo-modal-body{padding:14px}.neo-intro-video{max-height:260px}.neo-modal-body img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}}
 
-    <!-- CYAN GLOW -->
 
-    <div
-        class="
-            absolute
-            top-[-100px]
-            right-[120px]
-            w-[240px]
-            h-[240px]
-            rounded-full
-            bg-cyan-400/10
-            blur-3xl
-        "
-    ></div>
+/* Final responsive corrections: keep dashboard content inside its own panels. */
+.neo-dashboard{width:100%;max-width:1600px;min-width:0;overflow-x:clip;padding-left:clamp(8px,1vw,16px);padding-right:clamp(8px,1vw,16px)}
+.neo-purchased-top,.neo-content-grid,[data-batch-carousel]{width:100%;min-width:0}
+.neo-content-grid{align-items:start;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:14px}
+.neo-content-grid>.neo-section,.neo-live-panel{height:360px;max-height:360px;min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(0,230,160,.55) rgba(5,28,28,.65)}
+.neo-content-grid>.neo-section::-webkit-scrollbar,.neo-live-panel::-webkit-scrollbar{width:6px}
+.neo-content-grid>.neo-section::-webkit-scrollbar-thumb,.neo-live-panel::-webkit-scrollbar-thumb{background:rgba(0,230,160,.5);border-radius:8px}
+.neo-continue{grid-template-columns:minmax(145px,190px) minmax(0,1fr);align-items:start;gap:16px}
+.neo-continue-media{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:15px;border:1px solid rgba(0,230,160,.35);background:#092a2c}
+.neo-continue-media img{display:block;width:100%;height:100%;object-fit:cover}
+.neo-continue-fallback{height:100%;display:grid;place-items:center;color:#75f4cd;font-size:48px;font-weight:900;background:linear-gradient(135deg,#064535,#09242b)}
+.neo-continue-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(0,230,160,.94);color:#00251a;box-shadow:0 0 22px rgba(0,230,160,.35)}
+.neo-continue-details{min-width:0}
+.neo-stat-grid{grid-template-columns:repeat(5,minmax(0,1fr));min-width:0}
+.neo-stat-icon{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid currentColor;background:rgba(255,255,255,.035)}
+.neo-stat:nth-child(1) .neo-stat-icon{color:#00e6a0}
+.neo-stat:nth-child(2) .neo-stat-icon{color:#38d9ff}
+.neo-stat:nth-child(3) .neo-stat-icon{color:#7ea8ff}
+.neo-stat:nth-child(4) .neo-stat-icon{color:#ffc76a}
+.neo-stat:nth-child(5) .neo-stat-icon{color:#c49bff}
+.neo-class-icon{color:#38d9ff;background:rgba(56,217,255,.10);border-color:rgba(56,217,255,.28)}
+.neo-class-row:nth-of-type(2n) .neo-class-icon{color:#ffc76a;background:rgba(255,199,106,.10)}
+.neo-section-head{min-width:0;flex-wrap:wrap}
+.neo-carousel-shell{min-width:0;padding:4px 38px 18px;overflow:hidden}
+.neo-batch-track{width:100%;min-width:0;overscroll-behavior-x:contain;scroll-padding-inline:2px}
+.neo-batch-card{flex:0 0 calc((100% - 48px)/4);min-width:0;max-width:none}
+.neo-batch-image{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover}
+.neo-batch-body{min-width:0}
+.neo-batch-name,.neo-batch-description{overflow-wrap:anywhere}
+.neo-carousel-arrow{top:45%}
+@media (min-width:761px) and (max-width:1100px){
+ .neo-content-grid{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr)}
+ .neo-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .neo-batch-card{flex-basis:calc((100% - 32px)/3)}
+ .neo-continue{grid-template-columns:145px minmax(0,1fr)}
+}
+@media (min-width:761px) and (max-width:900px){
+ .neo-content-grid{grid-template-columns:minmax(0,1fr)}
+ .neo-content-grid>.neo-section,.neo-live-panel{height:auto;max-height:360px}
+ .neo-batch-card{flex-basis:calc((100% - 16px)/2)}
+}
+@media (max-width:760px){
+ .neo-dashboard{padding:4px 8px 24px}
+ .neo-content-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .neo-content-grid>.neo-section,.neo-live-panel{height:auto;max-height:340px;padding:14px!important}
+ .neo-continue{grid-template-columns:minmax(0,1fr);gap:12px}
+ .neo-continue-media{max-width:none;aspect-ratio:16/8}
+ .neo-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .neo-stat:last-child{grid-column:1/-1}
+ .neo-carousel-shell{padding:4px 30px 18px}
+ .neo-batch-track{gap:12px;padding:3px 1px 10px}
+ .neo-batch-card{flex:0 0 100%;width:100%;min-width:0;max-width:100%;scroll-snap-align:center}
+ .neo-batch-image{aspect-ratio:16/9;height:auto;max-height:190px}
+ .neo-carousel-arrow{width:30px;height:30px}
+ .neo-live-panel .neo-section-head{align-items:flex-start}
+}
 
-    <!-- PURPLE GLOW -->
 
-    <div
-        class="
-            absolute
-            bottom-[-100px]
-            right-[20px]
-            w-[240px]
-            h-[240px]
-            rounded-full
-            bg-violet-500/10
-            blur-3xl
-        "
-    ></div>
 
-    <div
-        class="
-            relative
-            z-10
-            flex
-            flex-col
-            xl:flex-row
-            xl:items-center
-            xl:justify-between
-            gap-10
-        "
-    >
+/* Final requested polish: distinct feature-icon colours and no trailing dashboard gap. */
+.neo-benefit:nth-child(1) .neo-benefit-icon { color: #f5c451; }
+.neo-benefit:nth-child(2) .neo-benefit-icon { color: #45d7f2; }
+.neo-benefit:nth-child(3) .neo-benefit-icon { color: #a995ff; }
+.neo-benefit:nth-child(4) .neo-benefit-icon { color: #ff9b75; }
+.neo-benefit:nth-child(5) .neo-benefit-icon { color: #70e6a6; }
+.neo-benefit:nth-child(1) .neo-benefit-icon,
+.neo-benefit:nth-child(2) .neo-benefit-icon,
+.neo-benefit:nth-child(3) .neo-benefit-icon,
+.neo-benefit:nth-child(4) .neo-benefit-icon,
+.neo-benefit:nth-child(5) .neo-benefit-icon { filter: drop-shadow(0 0 8px currentColor); }
 
-        <!-- LEFT -->
+/* Keep the five purchased-dashboard metric icons visually distinct as well. */
+.neo-stat:nth-child(1) .neo-stat-icon { color: #00e6a0 !important; }
+.neo-stat:nth-child(2) .neo-stat-icon { color: #45d7f2 !important; }
+.neo-stat:nth-child(3) .neo-stat-icon { color: #8baeff !important; }
+.neo-stat:nth-child(4) .neo-stat-icon { color: #f5c451 !important; }
+.neo-stat:nth-child(5) .neo-stat-icon { color: #b99aff !important; }
 
-        <div class="max-w-[650px]">
+/* Remove the large blank strip below the final dashboard section on desktop and mobile. */
+.neo-dashboard { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+.neo-dashboard > :last-child { margin-bottom: 0 !important; }
+.neo-dashboard.space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-bottom: 0 !important; }
 
-            <h1
-                class="
-                    text-[34px]
-                    md:text-[42px]
-                    font-extrabold
-                    tracking-[-1px]
-                    leading-tight
-                    mb-3
-                "
-            >
 
-                Welcome back,
 
-                <span class="text-cyan-400">
+/* Compact sizing pass: keep the same dashboard structure, colours, content and actions. */
+.neo-dashboard{max-width:1500px;padding-top:4px}
+.neo-section{border-radius:18px}
+.neo-hero{min-height:232px;border-radius:18px}
+.neo-hero-content{min-height:232px;padding:22px 24px;gap:18px}
+.neo-hero-title{font-size:clamp(25px,3vw,39px);margin:6px 0 9px}
+.neo-video-promo{width:min(270px,30%);flex-basis:270px;padding:8px;border-radius:15px}
+.neo-video-thumb{height:108px}
+.neo-play{width:48px;height:48px;font-size:21px}
+.neo-benefit-grid{gap:11px}
+.neo-benefit{min-height:102px;padding:13px 11px;border-radius:16px}
+.neo-benefit-icon{font-size:24px;margin-bottom:5px}
+.neo-heading{font-size:clamp(18px,1.8vw,23px)}
+.neo-section-head{margin-bottom:10px}
+.neo-carousel-shell{padding-top:2px;padding-bottom:14px}
+.neo-batch-track{gap:13px}
+.neo-batch-card{border-radius:16px}
+.neo-batch-image{max-height:112px}
+.neo-batch-body{padding:10px 11px 11px}
+.neo-batch-name{font-size:14px;min-height:36px}
+.neo-batch-description{font-size:10.5px;min-height:31px}
+.neo-batch-footer{margin-top:8px}
+.neo-price{font-size:13px}
+.neo-carousel-arrow{width:31px;height:31px;font-size:18px}
+.neo-how{gap:12px;padding:14px 16px}
+.neo-how-icon{width:46px;height:46px;flex-basis:46px;font-size:20px}
+.neo-stat{padding:10px!important;min-height:84px}
+.neo-stat-icon{width:34px;height:34px;font-size:18px!important}
+.neo-stat-number{font-size:21px!important}
+.neo-stat-label{font-size:10.5px!important}
+.neo-content-grid{gap:11px}
+.neo-content-grid>.neo-section,.neo-live-panel{height:330px;max-height:330px}
+.neo-content-grid>.neo-section{padding:14px!important}
+.neo-continue{grid-template-columns:minmax(125px,170px) minmax(0,1fr);gap:13px}
+.neo-continue-media{border-radius:13px}
+.neo-continue-mark{width:38px;height:38px;font-size:18px}
+.neo-class-row{padding:10px 0}
+.neo-class-icon{width:38px;height:38px;flex-basis:38px;font-size:19px}
+.neo-empty{padding:18px}
+@media (min-width:761px) and (max-width:1100px){
+ .neo-content-grid>.neo-section,.neo-live-panel{height:320px;max-height:320px}
+ .neo-continue{grid-template-columns:125px minmax(0,1fr)}
+}
+@media (max-width:760px){
+ .neo-dashboard{padding:3px 7px 0}
+ .neo-hero{min-height:275px}
+ .neo-hero-content{min-height:275px;padding:18px 15px;gap:13px}
+ .neo-hero-title{font-size:clamp(23px,6vw,30px)}
+ .neo-video-promo{width:100%;max-width:260px;flex-basis:auto}
+ .neo-video-thumb{height:88px}
+ .neo-benefit-grid{gap:9px}
+ .neo-benefit{min-height:94px;padding:11px 9px}
+ .neo-benefit-icon{font-size:22px}
+ .neo-carousel-shell{padding:3px 27px 14px}
+ .neo-batch-card{flex-basis:100%;min-width:0}
+ .neo-batch-image{max-height:170px}
+ .neo-content-grid>.neo-section,.neo-live-panel{height:auto;max-height:320px;padding:12px!important}
+ .neo-stat{min-height:78px;padding:9px!important}
+ .neo-stat-number{font-size:19px!important}
+ .neo-how{padding:12px;gap:11px}
+ .neo-how-icon{width:42px;height:42px;flex-basis:42px}
+}
 
-                    {{ request.user.username }}
+</style>
 
-                </span>
-
-                👋
-
-            </h1>
-
-            <p
-                class="
-                    text-[#94A3B8]
-                    text-[15px]
-                    leading-7
-                    mb-7
-                    max-w-[560px]
-                "
-            >
-
-                You're making incredible progress.
-                Keep up the learning momentum.
-
-            </p>
-
-            <!-- SMALL STATS -->
-
-            <div class="flex flex-wrap gap-4">
-
-                <!-- CARD -->
-
-                <div
-                    class="
-                        w-[170px]
-                        h-[82px]
-                        rounded-[20px]
-                        border
-                        border-white/5
-                        bg-white/[0.03]
-                        backdrop-blur-xl
-                        px-4
-                        flex
-                        items-center
-                        gap-4
-                        hover:scale-[1.02]
-                        transition-all
-                        duration-300
-                    "
-                >
-
-                    <div
-                        class="
-                            w-[44px]
-                            h-[44px]
-                            rounded-[14px]
-                            bg-cyan-400/10
-                            flex
-                            items-center
-                            justify-center
-                            flex-shrink-0
-                        "
-                    >
-
-                        <i
-                            class="
-                                ri-line-chart-line
-                                text-cyan-400
-                                text-[20px]
-                            "
-                        ></i>
-
-                    </div>
-
-                    <div>
-
-                        <h2
-                            class="
-                                text-[28px]
-                                font-extrabold
-                                leading-none
-                            "
-                        >
-
-                            12
-
-                        </h2>
-
-                        <p class="text-[#94A3B8] text-[12px] mt-1">
-
-                            Active Courses
-
-                        </p>
-
-                    </div>
-
+<div class="neo-dashboard space-y-5">
+    <!-- Shared banner: its artwork, slideshow, video and actions stay the same
+         before and after purchase. Only the welcome copy changes. -->
+    <section class="neo-hero" data-neo-hero>
+        <div class="neo-hero-slide is-active" style="background-image:url('{% static 'students/images/dashboard-banner-1.webp' %}')"></div>
+        <div class="neo-hero-slide" style="background-image:url('{% static 'students/images/dashboard-banner-2.webp' %}')"></div>
+        <div class="neo-hero-slide" style="background-image:url('{% static 'students/images/dashboard-banner-3.webp' %}')"></div>
+        <div class="neo-hero-content">
+            <div class="neo-hero-copy">
+                {% if has_purchases %}
+                    <p class="neo-kicker">Welcome back to NeoLearner</p>
+                    <h1 class="neo-hero-title">{{ greeting|default:'Good day' }},<br><span style="color:#00e6a0">{{ display_name|default:'Learner' }}</span>! 👋</h1>
+                    <p class="neo-greeting-date">{{ today_date|date:'l, d F Y' }}</p>
+                    <p class="text-sm sm:text-base leading-6 neo-muted max-w-xl mt-2">Keep learning, stay consistent and achieve your academic goals with NeoLearner.</p>
+                {% else %}
+                    <p class="neo-kicker">Welcome to NeoLearner</p>
+                    <h1 class="neo-hero-title">Learn · Practice · Grow<br>with <span style="color:#00e6a0">NeoLearner</span></h1>
+                    <p class="text-sm sm:text-base leading-6 neo-muted max-w-xl">A modern learning platform for your academic goals. Learn from expert teachers, attend live classes, access study materials and track your progress — all in one place.</p>
+                {% endif %}
+                <div class="flex flex-wrap gap-3 mt-5">
+                    <a href="{% url 'marketplace' %}" class="neo-btn neo-btn-primary">🛒 Explore Marketplace <span>→</span></a>
+                    <button type="button" class="neo-btn neo-btn-outline" data-open-modal="neo-about-modal">ⓘ About NeoLearner</button>
                 </div>
-
-                <!-- CARD -->
-
-                <div
-                    class="
-                        w-[190px]
-                        h-[82px]
-                        rounded-[20px]
-                        border
-                        border-white/5
-                        bg-white/[0.03]
-                        backdrop-blur-xl
-                        px-4
-                        flex
-                        items-center
-                        gap-4
-                        hover:scale-[1.02]
-                        transition-all
-                        duration-300
-                    "
-                >
-
-                    <div
-                        class="
-                            w-[44px]
-                            h-[44px]
-                            rounded-[14px]
-                            bg-cyan-400/10
-                            flex
-                            items-center
-                            justify-center
-                            flex-shrink-0
-                        "
-                    >
-
-                        <i
-                            class="
-                                ri-sparkling-line
-                                text-cyan-400
-                                text-[20px]
-                            "
-                        ></i>
-
-                    </div>
-
-                    <div>
-
-                        <h2
-                            class="
-                                text-[28px]
-                                font-extrabold
-                                leading-none
-                            "
-                        >
-
-                            156
-
-                        </h2>
-
-                        <p class="text-[#94A3B8] text-[12px] mt-1">
-
-                            Lessons Done
-
-                        </p>
-
-                    </div>
-
-                </div>
-
             </div>
-
+            <button type="button" class="neo-video-promo" data-open-modal="neo-video-modal" aria-label="Watch How NeoLearner Works">
+                <span class="neo-video-thumb"><img src="{% static 'students/images/dashboard-video-thumbnail.webp' %}" alt="NeoLearner learning platform preview" loading="lazy"><span class="neo-play">▶</span><span class="absolute bottom-2 right-2 text-xs font-bold bg-black/70 rounded px-2 py-1">VIDEO</span></span>
+                <span class="block font-extrabold text-sm mt-2">Watch: How NeoLearner Works?</span>
+                <span class="block text-xs neo-muted mt-1">Platform introduction · Watch now</span>
+            </button>
         </div>
+        <div class="neo-hero-dots"><button class="neo-hero-dot active" aria-label="Slide 1"></button><button class="neo-hero-dot" aria-label="Slide 2"></button><button class="neo-hero-dot" aria-label="Slide 3"></button></div>
+    </section>
 
-        <!-- RIGHT -->
-
-        <div
-            class="
-                flex
-                flex-col
-                items-center
-                xl:items-end
-            "
-        >
-
-            <!-- PROGRESS -->
-
-            <div class="relative w-[170px] h-[170px]">
-
-                <div
-                    class="
-                        absolute
-                        inset-0
-                        rounded-full
-                        border-[12px]
-                        border-cyan-400/10
-                    "
-                ></div>
-
-                <div
-                    class="
-                        absolute
-                        inset-[10px]
-                        rounded-full
-                        border-[10px]
-                        border-transparent
-                        border-t-cyan-400
-                        border-r-cyan-400
-                        rotate-[40deg]
-                        shadow-[0_0_25px_rgba(34,211,238,0.35)]
-                    "
-                ></div>
-
-                <div
-                    class="
-                        absolute
-                        inset-0
-                        flex
-                        flex-col
-                        items-center
-                        justify-center
-                    "
-                >
-
-                    <h2 class="text-[34px] font-extrabold">
-
-                        68%
-
-                    </h2>
-
-                    <p class="text-[#94A3B8] text-[11px]">
-
-                        Overall Progress
-
-                    </p>
-
-                </div>
-
-            </div>
-
-            <!-- AI CARD -->
-
-            <div
-                class="
-                    mt-5
-                    w-full
-                    xl:w-[290px]
-                    rounded-[20px]
-                    border
-                    border-cyan-400/10
-                    bg-cyan-400/10
-                    backdrop-blur-xl
-                    p-4
-                    flex
-                    items-start
-                    gap-3
-                "
-            >
-
-                <div
-                    class="
-                        w-[42px]
-                        h-[42px]
-                        rounded-[14px]
-                        bg-cyan-400/20
-                        flex
-                        items-center
-                        justify-center
-                        flex-shrink-0
-                    "
-                >
-
-                    <i
-                        class="
-                            ri-robot-2-line
-                            text-cyan-300
-                            text-[20px]
-                        "
-                    ></i>
-
-                </div>
-
-                <div>
-
-                    <h3 class="font-semibold text-[14px] mb-1">
-
-                        NeoMind AI
-
-                    </h3>
-
-                    <p
-                        class="
-                            text-[#CBD5E1]
-                            text-[12px]
-                            leading-6
-                        "
-                    >
-
-                        Continue
-
-                        <span class="text-cyan-300">
-
-                            "Advanced React"
-
-                        </span>
-
-                        — 78% completed 🚀
-
-                    </p>
-
-                </div>
-
-            </div>
-
+{% if not has_purchases %}
+    <section>
+        <div class="neo-section-head"><h2 class="neo-heading">✦ Why Choose NeoLearner?</h2></div>
+        <div class="neo-benefit-grid">
+            <article class="neo-benefit"><div class="neo-benefit-icon">♟</div><h3 class="font-extrabold text-sm">Expert Teachers</h3><p class="text-xs neo-muted mt-1">Learn from experienced and verified teachers.</p></article>
+            <article class="neo-benefit"><div class="neo-benefit-icon">▱</div><h3 class="font-extrabold text-sm">Structured Learning</h3><p class="text-xs neo-muted mt-1">Organised subjects and chapter-wise learning.</p></article>
+            <article class="neo-benefit"><div class="neo-benefit-icon">▶</div><h3 class="font-extrabold text-sm">Live & Recorded Classes</h3><p class="text-xs neo-muted mt-1">Attend live sessions and revisit available recordings.</p></article>
+            <article class="neo-benefit"><div class="neo-benefit-icon">▤</div><h3 class="font-extrabold text-sm">Complete Study Materials</h3><p class="text-xs neo-muted mt-1">Videos, PDFs, notes and much more.</p></article>
+            <article class="neo-benefit"><div class="neo-benefit-icon">▥</div><h3 class="font-extrabold text-sm">Practice & Progress</h3><p class="text-xs neo-muted mt-1">Take quizzes and track your learning.</p></article>
         </div>
+    </section>
+{% else %}
+    <section class="neo-purchased-top">
+        <div class="neo-stat-grid">
+            <article class="neo-stat"><div class="neo-stat-icon">▱</div><div class="neo-stat-number">{{ active_batch_count|default:0 }}</div><div class="neo-stat-label">Purchased Batches</div></article>
+            <article class="neo-stat"><div class="neo-stat-icon">▶</div><div class="neo-stat-number">{{ completed_video_count|default:0 }} <small class="text-sm neo-muted">/ {{ video_count|default:0 }}</small></div><div class="neo-stat-label">Videos Completed</div></article>
+            <article class="neo-stat"><div class="neo-stat-icon">▤</div><div class="neo-stat-number">{{ completed_pdf_count|default:0 }} <small class="text-sm neo-muted">/ {{ pdf_count|default:0 }}</small></div><div class="neo-stat-label">PDFs Completed</div></article>
+            <article class="neo-stat"><div class="neo-stat-icon">♜</div><div class="neo-stat-number">{{ attempted_quiz_count|default:0 }} <small class="text-sm neo-muted">/ {{ quiz_count|default:0 }}</small></div><div class="neo-stat-label">Quizzes Attempted</div></article>
+            <article class="neo-stat"><div class="neo-stat-icon">◉</div><div class="neo-stat-number">{{ today_live_class_count|default:0 }}</div><div class="neo-stat-label">Today's Live Sessions</div></article>
+        </div>
+    </section>
 
+    <section class="neo-content-grid">
+        <article class="neo-section p-5 sm:p-6">
+            <div class="neo-section-head"><div><p class="neo-kicker">Pick up where you left off</p><h2 class="neo-heading mt-1">▶ Continue Learning</h2></div><a href="{% url 'my_learning' %}" class="text-sm font-bold" style="color:#54eac0">My Learning →</a></div>
+            {% if continue_batch %}
+                <div class="neo-continue">
+                    <div class="neo-continue-media">
+                        {% if continue_batch.batch_thumbnail %}
+                            <img src="{{ continue_batch.batch_thumbnail.url }}" alt="{{ continue_batch.batch_name }}" loading="lazy">
+                        {% else %}
+                            <div class="neo-continue-fallback">{{ continue_batch.batch_name|slice:':1' }}</div>
+                        {% endif %}
+                        <span class="neo-continue-play" aria-hidden="true">▶</span>
+                    </div>
+                    <div class="neo-continue-details">
+                        <span class="neo-tag">Your active batch</span>
+                        <h3 class="text-xl font-extrabold mt-2">{{ continue_batch.batch_name }}</h3>
+                        {% if recent_activity %}
+                            <p class="text-sm neo-muted mt-2">Last studied: {{ recent_activity.0.subject.subject_name|default:'Your learning' }}</p>
+                            <p class="text-sm neo-muted mt-1">Chapter: {{ recent_activity.0.chapter.chapter_name|default:'Continue your course' }}</p>
+                            <p class="text-sm neo-muted mt-1">Last activity: {{ recent_activity.0.kind }} · {{ recent_activity.0.title }}</p>
+                        {% else %}
+                            <p class="text-sm neo-muted mt-2">Your learning journey is ready. Open your batch and continue with its subjects.</p>
+                        {% endif %}
+                        {% if overall_percentage != None %}
+                            <div class="mt-3"><div class="flex justify-between text-xs mb-2"><span class="neo-muted">Overall progress</span><strong>{{ overall_percentage|default:0 }}%</strong></div><div class="neo-progress"><span style="width:{{ overall_percentage|default:0 }}%"></span></div></div>
+                        {% endif %}
+                        <a href="{{ continue_url|default:'#' }}" class="neo-btn neo-btn-primary mt-4">Continue Learning →</a>
+                    </div>
+                </div>
+            {% else %}<div class="neo-empty">Your purchased batch is ready. Open My Learning to choose a subject and begin.</div>{% endif %}
+            {% if profile_required %}
+                <div class="neo-empty mt-4"><strong class="block text-white">Complete your profile to unlock learning</strong><span class="block mt-1">Your purchased access is ready. Finish the one-time profile setup to continue.</span><a href="{% url 'student_my_profile' %}" class="neo-btn neo-btn-primary mt-3">Complete Profile →</a></div>
+            {% endif %}
+        </article>
+
+        <aside class="neo-section p-5 neo-live-panel">
+            <div class="neo-section-head"><div><p class="neo-kicker">Your class schedule</p><h2 class="neo-heading">◉ Today's Live Session</h2></div><a href="{% url 'student_today_live_schedules' %}" class="text-sm font-bold" style="color:#54eac0">Full Schedule →</a></div>
+            <p class="neo-tag mb-2">TODAY</p>
+            {% for item in today_live_classes %}
+                <div class="neo-class-row"><div class="neo-class-icon">◉</div><div class="min-w-0 flex-1"><div class="font-extrabold">{{ item.subject.subject_name|default:'Live Class' }}{% if item.chapter %} – {{ item.chapter.chapter_name }}{% endif %}</div><div class="text-xs neo-muted">{{ item.batch.batch_name }}</div><div class="text-xs neo-muted mt-1">{{ item.dashboard_start|date:'h:i A' }} – {{ item.dashboard_end|date:'h:i A' }}</div></div>{% if item.dashboard_is_live %}<span class="neo-tag">LIVE NOW</span>{% else %}<span class="neo-tag">UPCOMING</span>{% endif %}</div>
+            {% empty %}<div class="text-xs neo-muted py-2">No live classes scheduled for today.</div>{% endfor %}
+            <p class="neo-tag mt-4 mb-2">UP NEXT</p>
+            {% for item in future_live_classes|slice:':3' %}
+                <div class="neo-class-row"><div class="neo-class-icon">⌁</div><div class="min-w-0 flex-1"><div class="font-extrabold">{{ item.subject.subject_name|default:'Live Class' }}{% if item.chapter %} – {{ item.chapter.chapter_name }}{% endif %}</div><div class="text-xs neo-muted">{{ item.batch.batch_name }}</div></div><div class="text-right shrink-0"><div class="text-xs font-bold">{{ item.dashboard_start|date:'d M, D' }}</div><div class="text-xs neo-muted mt-1">{{ item.dashboard_start|date:'h:i A' }}</div></div></div>
+            {% empty %}<div class="text-xs neo-muted py-2">No upcoming sessions are scheduled yet.</div>{% endfor %}
+            <a href="{% url 'student_today_live_schedules' %}" class="neo-btn neo-btn-outline mt-4">Open Live Schedule →</a>
+        </aside>
+    </section>
+{% endif %}
+
+<section class="neo-section p-5 sm:p-6" data-batch-carousel>
+    <div class="neo-section-head">
+        <div><p class="neo-kicker">Discover your next step</p><h2 class="neo-heading mt-1">{% if has_purchases %}Explore More Batches{% else %}Explore Batches{% endif %}</h2><p class="text-sm neo-muted mt-1">{% if has_purchases %}Discover new batches and continue your learning journey.{% else %}Browse available batches, choose a course and start learning today.{% endif %}</p></div>
+        <a href="{% url 'marketplace' %}" class="font-extrabold text-sm" style="color:#54eac0">View Marketplace →</a>
     </div>
-
+    {% if marketplace_batches or upcoming_batches %}
+    <div class="neo-carousel-shell">
+        <button type="button" class="neo-carousel-arrow left" data-carousel-prev aria-label="Previous batches">‹</button>
+        <div class="neo-batch-track" data-batch-track>
+            {% for batch in marketplace_batches %}
+            <article class="neo-batch-card">
+                <a href="{% url 'marketplace_detail' batch.id %}" class="block" aria-label="View {{ batch.batch_name }} details">
+                    {% if batch.batch_thumbnail %}<img class="neo-batch-image" src="{{ batch.batch_thumbnail.url }}" alt="{{ batch.batch_name }}" loading="lazy">{% else %}<div class="neo-batch-image flex items-center justify-center text-3xl font-black text-emerald-300">{{ batch.batch_name|slice:':1' }}</div>{% endif %}
+                </a>
+                <div class="neo-batch-body"><h3 class="neo-batch-name">{{ batch.batch_name }}</h3><p class="neo-batch-description">{{ batch.batch_description|default:'Explore this learning batch on NeoLearner.'|truncatechars:90 }}</p>
+                    <div class="neo-batch-footer"><span class="neo-price">{% if batch.final_price %}₹{{ batch.final_price }}{% elif batch.original_price %}₹{{ batch.original_price }}{% else %}View price{% endif %}</span><a href="{% url 'marketplace_detail' batch.id %}" class="neo-btn neo-btn-primary" style="padding:8px 11px;font-size:11px">View Details</a></div>
+                </div>
+            </article>
+            {% endfor %}
+            {% for batch in upcoming_batches %}
+            <article class="neo-batch-card">
+                <a href="{% url 'marketplace_detail' batch.id %}" class="block" aria-label="View {{ batch.batch_name }} details">
+                    {% if batch.batch_thumbnail %}<img class="neo-batch-image" src="{{ batch.batch_thumbnail.url }}" alt="{{ batch.batch_name }}" loading="lazy">{% else %}<div class="neo-batch-image flex items-center justify-center text-3xl font-black text-emerald-300">{{ batch.batch_name|slice:':1' }}</div>{% endif %}
+                </a>
+                <div class="neo-batch-body"><h3 class="neo-batch-name">{{ batch.batch_name }}</h3><p class="neo-batch-description">{{ batch.batch_description|default:'Explore this learning batch on NeoLearner.'|truncatechars:90 }}</p>
+                    <div class="neo-batch-footer"><span class="neo-price">Coming soon</span><a href="{% url 'marketplace_detail' batch.id %}" class="neo-btn neo-btn-primary" style="padding:8px 11px;font-size:11px">View Details</a></div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <button type="button" class="neo-carousel-arrow right" data-carousel-next aria-label="Next batches">›</button>
+    </div>
+    {% else %}<div class="neo-empty">No batches are available to display right now. Visit the Marketplace to explore all available options.</div>{% endif %}
 </section>
 
-<!-- QUICK CARDS -->
-
-<section
-    class="
-        mt-6
-        grid
-        grid-cols-1
-        sm:grid-cols-2
-        xl:grid-cols-4
-        gap-5
-    "
->
-
-    <!-- CARD -->
-
-    <div
-        class="
-            rounded-[24px]
-            border
-            border-white/5
-            bg-[#0B1327]
-            p-5
-            hover:-translate-y-1
-            transition-all
-            duration-300
-        "
-    >
-
-        <div
-            class="
-                w-[52px]
-                h-[52px]
-                rounded-[16px]
-                bg-cyan-400/10
-                flex
-                items-center
-                justify-center
-                mb-4
-            "
-        >
-
-            <i
-                class="
-                    ri-book-open-fill
-                    text-cyan-400
-                    text-[22px]
-                "
-            ></i>
-
-        </div>
-
-        <h3 class="text-[16px] font-bold mb-1">
-
-            24 Courses
-
-        </h3>
-
-        <p class="text-[#94A3B8] text-[13px] leading-6">
-
-            Continue enrolled premium learning tracks.
-
-        </p>
-
-    </div>
-
-    <!-- CARD -->
-
-    <div
-        class="
-            rounded-[24px]
-            border
-            border-white/5
-            bg-[#0B1327]
-            p-5
-            hover:-translate-y-1
-            transition-all
-            duration-300
-        "
-    >
-
-        <div
-            class="
-                w-[52px]
-                h-[52px]
-                rounded-[16px]
-                bg-violet-500/10
-                flex
-                items-center
-                justify-center
-                mb-4
-            "
-        >
-
-            <i
-                class="
-                    ri-award-fill
-                    text-violet-400
-                    text-[22px]
-                "
-            ></i>
-
-        </div>
-
-        <h3 class="text-[16px] font-bold mb-1">
-
-            8 Certificates
-
-        </h3>
-
-        <p class="text-[#94A3B8] text-[13px] leading-6">
-
-            Verified professional achievements.
-
-        </p>
-
-    </div>
-
-    <!-- CARD -->
-
-    <div
-        class="
-            rounded-[24px]
-            border
-            border-white/5
-            bg-[#0B1327]
-            p-5
-            hover:-translate-y-1
-            transition-all
-            duration-300
-        "
-    >
-
-        <div
-            class="
-                w-[52px]
-                h-[52px]
-                rounded-[16px]
-                bg-pink-500/10
-                flex
-                items-center
-                justify-center
-                mb-4
-            "
-        >
-
-            <i
-                class="
-                    ri-live-fill
-                    text-pink-400
-                    text-[22px]
-                "
-            ></i>
-
-        </div>
-
-        <h3 class="text-[16px] font-bold mb-1">
-
-            5 Live Classes
-
-        </h3>
-
-        <p class="text-[#94A3B8] text-[13px] leading-6">
-
-            Upcoming mentorship sessions scheduled.
-
-        </p>
-
-    </div>
-
-    <!-- CARD -->
-
-    <div
-        class="
-            rounded-[24px]
-            border
-            border-white/5
-            bg-[#0B1327]
-            p-5
-            hover:-translate-y-1
-            transition-all
-            duration-300
-        "
-    >
-
-        <div
-            class="
-                w-[52px]
-                h-[52px]
-                rounded-[16px]
-                bg-emerald-500/10
-                flex
-                items-center
-                justify-center
-                mb-4
-            "
-        >
-
-            <i
-                class="
-                    ri-timer-flash-fill
-                    text-emerald-400
-                    text-[22px]
-                "
-            ></i>
-
-        </div>
-
-        <h3 class="text-[16px] font-bold mb-1">
-
-            48h Learning
-
-        </h3>
-
-        <p class="text-[#94A3B8] text-[13px] leading-6">
-
-            Total focused watch time this month.
-
-        </p>
-
-    </div>
-
+{% if not has_purchases %}
+<section class="neo-section neo-how">
+    <div><p class="neo-kicker">Your learning journey</p><h2 class="neo-heading mt-1">How Learning Works?</h2><p class="text-xs neo-muted mt-2">A simple 3-step process to learn and grow with NeoLearner.</p></div>
+    <div class="neo-how-step"><div class="neo-how-icon">⌕</div><div><strong>1. Explore</strong><p class="text-xs neo-muted">Find the right batch for your goal.</p></div></div>
+    <div class="neo-how-step"><div class="neo-how-icon">🛒</div><div><strong>2. Enroll</strong><p class="text-xs neo-muted">Purchase and get access to your batch.</p></div></div>
+    <div class="neo-how-step"><div class="neo-how-icon">▱</div><div><strong>3. Learn</strong><p class="text-xs neo-muted">Attend classes, study materials and track progress.</p></div></div>
 </section>
+{% endif %}
+</div>
 
+<div class="neo-modal" id="neo-about-modal" role="dialog" aria-modal="true" aria-labelledby="neo-about-title"><div class="neo-modal-card"><div class="neo-modal-head"><h2 id="neo-about-title" class="text-xl font-extrabold">ⓘ About NeoLearner</h2><button class="neo-modal-close" data-close-modal aria-label="Close">×</button></div><div class="neo-modal-body grid md:grid-cols-[.9fr_1.1fr] gap-5"><div class="rounded-2xl overflow-hidden min-h-56"><img src="{% static 'students/images/dashboard-about-neolearner.webp' %}" alt="NeoLearner online learning platform illustration" class="w-full h-full min-h-56 object-cover"></div><div><h3 class="font-extrabold text-lg">About NeoLearner</h3><p class="neo-muted text-sm leading-6 mt-2">NeoLearner is an online learning platform that brings structured courses, expert teaching, live and recorded classes, study materials and progress tools together in one place.</p><ul class="text-sm leading-7 mt-3"><li>✓ Explore and choose batches from the Marketplace</li><li>✓ Purchase securely and access eligible learning content</li><li>✓ Learn through live classes and recorded lessons</li><li>✓ Use videos, PDFs, notes and quizzes</li><li>✓ Track your learning progress in one place</li></ul><a href="{% url 'marketplace' %}" class="neo-btn neo-btn-primary mt-4">Explore Marketplace →</a></div></div></div></div>
+<div class="neo-modal" id="neo-video-modal" role="dialog" aria-modal="true" aria-labelledby="neo-video-title"><div class="neo-modal-card"><div class="neo-modal-head"><h2 id="neo-video-title" class="text-xl font-extrabold">▶ How NeoLearner Works?</h2><button class="neo-modal-close" data-close-modal aria-label="Close">×</button></div><div class="neo-modal-body grid md:grid-cols-[1.1fr_.9fr] gap-5 items-start"><div class="neo-video-player-wrap"><video id="neo-intro-video" class="neo-intro-video" controls playsinline preload="metadata" poster="{% static 'students/images/dashboard-video-thumbnail.webp' %}"><source src="https://res.cloudinary.com/drdfcm0vv/video/upload/v1797346854/Mentor_guiding_student_up_stairs_20260924185913.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><p class="text-xs neo-muted mt-3">NeoLearner platform introduction</p></div><div><h3 class="font-extrabold">In this video, you will learn:</h3><ul class="text-sm leading-8 mt-3"><li>✓ How to explore batches</li><li>✓ How to purchase and enrol</li><li>✓ How to access your learning</li><li>✓ Live classes and study materials</li><li>✓ Track your progress and more</li></ul></div></div></div></div>
+
+<script>
+(function(){
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-neo-hero]').forEach(hero=>{
+    const slides=[...hero.querySelectorAll('.neo-hero-slide')];
+    const dots=[...hero.querySelectorAll('.neo-hero-dot')];
+    if(slides.length<2)return;
+    let index=0,timer=null;
+    const show=n=>{index=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===index));dots.forEach((d,i)=>d.classList.toggle('active',i===index));};
+    const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
+    const start=()=>{if(reduced||timer)return;timer=setInterval(()=>show(index+1),5000);};
+    dots.forEach((dot,i)=>dot.addEventListener('click',()=>{show(i);stop();start();}));
+    hero.addEventListener('mouseenter',stop);hero.addEventListener('mouseleave',start);hero.addEventListener('focusin',stop);hero.addEventListener('focusout',start);
+    document.addEventListener('visibilitychange',()=>document.hidden?stop():start());start();
+  });
+  document.querySelectorAll('[data-batch-carousel]').forEach(section=>{
+    const track=section.querySelector('[data-batch-track]');if(!track)return;
+    const cards=[...track.querySelectorAll('.neo-batch-card')];
+    const prev=section.querySelector('[data-carousel-prev]'),next=section.querySelector('[data-carousel-next]');
+    if(!cards.length)return;
+    let timer=null;
+    const step=()=>{const card=cards[0];return card?card.getBoundingClientRect().width+16:280;};
+    const move=direction=>{
+      const max=track.scrollWidth-track.clientWidth;
+      if(direction>0 && track.scrollLeft>=max-8){track.scrollTo({left:0,behavior:'smooth'});}
+      else if(direction<0 && track.scrollLeft<=8){track.scrollTo({left:max,behavior:'smooth'});}
+      else{track.scrollBy({left:direction*step(),behavior:'smooth'});}
+    };
+    const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
+    const start=()=>{if(reduced||timer||cards.length<2)return;timer=setInterval(()=>move(1),3000);};
+    prev&&prev.addEventListener('click',()=>{move(-1);stop();start();});
+    next&&next.addEventListener('click',()=>{move(1);stop();start();});
+    section.addEventListener('mouseenter',stop);section.addEventListener('mouseleave',start);
+    section.addEventListener('focusin',stop);section.addEventListener('focusout',start);
+    document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+    start();
+  });
+  const open=id=>{const modal=document.getElementById(id);if(modal){modal.classList.add('open');document.body.style.overflow='hidden';}};
+  const close=modal=>{modal.classList.remove('open');document.body.style.overflow='';const player=modal.querySelector('video');if(player){player.pause();}};
+  document.querySelectorAll('[data-open-modal]').forEach(btn=>btn.addEventListener('click',()=>open(btn.dataset.openModal)));
+  document.querySelectorAll('.neo-modal').forEach(modal=>{
+    modal.querySelectorAll('[data-close-modal]').forEach(btn=>btn.addEventListener('click',()=>close(modal)));
+    modal.addEventListener('click',e=>{if(e.target===modal)close(modal);});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.neo-modal.open').forEach(close);});
+})();
+</script>
 {% endblock %}

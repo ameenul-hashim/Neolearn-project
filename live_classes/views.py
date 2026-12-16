@@ -1716,16 +1716,21 @@ def admin_review_cancellation_view(request, request_id):
     return redirect("live_classes:admin_cancellation_requests")
 
 # ============================================================
-# ADMIN: CANCELLATION REQUESTS PAGE
+# ADMIN: CANCELLATION REQUESTS AND REVIEW HISTORY
 # ============================================================
+
 
 @admin_required
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def admin_cancellation_requests_view(request):
+    """Show pending cancellation requests only, with filters and pagination."""
+
+    pending_base = CancellationRequest.objects.filter(
+        status=CancellationStatus.PENDING
+    )
 
     pending_requests = (
-        CancellationRequest.objects
-        .filter(status=CancellationStatus.PENDING)
+        pending_base
         .select_related(
             "live_class",
             "live_class__batch",
@@ -1737,14 +1742,92 @@ def admin_cancellation_requests_view(request):
         .order_by("requested_at", "pk")
     )
 
-    reviewed_requests = (
-        CancellationRequest.objects
-        .filter(
-            status__in=[
-                CancellationStatus.APPROVED,
-                CancellationStatus.REJECTED,
-            ]
+    selected_batch = request.GET.get("batch", "").strip()
+    selected_teacher = request.GET.get("teacher", "").strip()
+    search_query = request.GET.get("q", "").strip()
+
+    if selected_batch.isdigit():
+        pending_requests = pending_requests.filter(
+            live_class__batch_id=int(selected_batch)
         )
+    else:
+        selected_batch = ""
+
+    if selected_teacher.isdigit():
+        pending_requests = pending_requests.filter(
+            live_class__teacher_id=int(selected_teacher)
+        )
+    else:
+        selected_teacher = ""
+
+    if search_query:
+        pending_requests = pending_requests.filter(
+            Q(live_class__teacher__full_name__icontains=search_query)
+            | Q(requested_by__full_name__icontains=search_query)
+            | Q(live_class__batch__batch_name__icontains=search_query)
+            | Q(live_class__subject__subject_name__icontains=search_query)
+            | Q(live_class__chapter__chapter_name__icontains=search_query)
+        )
+
+    batches = Batch.objects.filter(
+        pk__in=pending_base.values_list("live_class__batch_id", flat=True)
+    ).order_by("batch_name", "pk").distinct()
+
+    teachers = Teacher.objects.filter(
+        pk__in=pending_base.values_list("live_class__teacher_id", flat=True)
+    ).order_by("full_name", "pk").distinct()
+
+    paginator = Paginator(pending_requests, 20)
+    page_obj = paginator.get_page(request.GET.get("page", 1))
+
+    pagination_params = request.GET.copy()
+    pagination_params.pop("page", None)
+
+    context = {
+        # Keep this name for compatibility with the existing pending template.
+        "pending_cancellation_requests": page_obj.object_list,
+        "page_obj": page_obj,
+        "paginator": paginator,
+        "pending_cancellation_count": pending_base.count(),
+        "filtered_pending_count": paginator.count,
+        "batches": batches,
+        "teachers": teachers,
+        "selected_batch": selected_batch,
+        "selected_teacher": selected_teacher,
+        "search_query": search_query,
+        "pagination_query": pagination_params.urlencode(),
+    }
+
+    return render(
+        request,
+        "admins/live_classes/cancellation_requests.html",
+        context,
+    )
+
+
+@admin_required
+@cache_control(no_cache=True, must_revalidate=True, no_store=True)
+def admin_cancellation_history_view(request):
+    """Show reviewed cancellation requests with status filters and pagination."""
+
+    reviewed_base = (
+        CancellationRequest.objects
+        .exclude(status=CancellationStatus.PENDING)
+    )
+
+    selected_batch = request.GET.get("batch", "").strip()
+    selected_teacher = request.GET.get("teacher", "").strip()
+    status_value = request.GET.get("status", "all").strip().lower()
+    search_query = request.GET.get("q", "").strip()
+
+    valid_statuses = {
+        CancellationStatus.APPROVED,
+        CancellationStatus.REJECTED,
+    }
+    selected_status = status_value if status_value in valid_statuses else "all"
+
+    history_requests = (
+        reviewed_base
         .select_related(
             "live_class",
             "live_class__batch",
@@ -1754,25 +1837,76 @@ def admin_cancellation_requests_view(request):
             "requested_by",
             "reviewed_by",
         )
-        .order_by("-reviewed_at", "-requested_at")
+        .order_by("-reviewed_at", "-requested_at", "-pk")
     )
 
+    if selected_batch.isdigit():
+        history_requests = history_requests.filter(
+            live_class__batch_id=int(selected_batch)
+        )
+    else:
+        selected_batch = ""
+
+    if selected_teacher.isdigit():
+        history_requests = history_requests.filter(
+            live_class__teacher_id=int(selected_teacher)
+        )
+    else:
+        selected_teacher = ""
+
+    if selected_status != "all":
+        history_requests = history_requests.filter(status=selected_status)
+
+    if search_query:
+        history_requests = history_requests.filter(
+            Q(live_class__teacher__full_name__icontains=search_query)
+            | Q(requested_by__full_name__icontains=search_query)
+            | Q(live_class__batch__batch_name__icontains=search_query)
+            | Q(live_class__subject__subject_name__icontains=search_query)
+            | Q(live_class__chapter__chapter_name__icontains=search_query)
+        )
+
+    batches = Batch.objects.filter(
+        pk__in=reviewed_base.values_list("live_class__batch_id", flat=True)
+    ).order_by("batch_name", "pk").distinct()
+
+    teachers = Teacher.objects.filter(
+        pk__in=reviewed_base.values_list("live_class__teacher_id", flat=True)
+    ).order_by("full_name", "pk").distinct()
+
+    paginator = Paginator(history_requests, 20)
+    page_obj = paginator.get_page(request.GET.get("page", 1))
+
+    pagination_params = request.GET.copy()
+    pagination_params.pop("page", None)
+
     context = {
-        "pending_cancellation_requests": pending_requests,
-        "reviewed_cancellation_requests": reviewed_requests,
-        "approved_cancellation_count": reviewed_requests.filter(
+        "cancellation_history": page_obj.object_list,
+        "history_requests": page_obj.object_list,
+        "page_obj": page_obj,
+        "paginator": paginator,
+        "total_reviewed_count": reviewed_base.count(),
+        "approved_count": reviewed_base.filter(
             status=CancellationStatus.APPROVED
         ).count(),
-        "rejected_cancellation_count": reviewed_requests.filter(
+        "rejected_count": reviewed_base.filter(
             status=CancellationStatus.REJECTED
         ).count(),
+        "batches": batches,
+        "teachers": teachers,
+        "selected_batch": selected_batch,
+        "selected_teacher": selected_teacher,
+        "selected_status": selected_status,
+        "search_query": search_query,
+        "pagination_query": pagination_params.urlencode(),
     }
 
     return render(
         request,
-        "admins/live_classes/cancellation_requests.html",
+        "admins/live_classes/cancellation_history.html",
         context,
     )
+
 
 # ============================================================
 # ADMIN: LIVE NOW DASHBOARD AND SESSION START

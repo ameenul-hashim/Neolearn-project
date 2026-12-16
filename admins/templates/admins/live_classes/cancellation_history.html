@@ -1,0 +1,234 @@
+{% extends "admins/admin_base.html" %}
+{% load static %}
+
+{% block title %}Cancellation Request History | NeoLearn Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.cancellation-history-page{--cr-border:rgba(14,116,180,.34);color:#e2e8f0;width:100%;min-width:0;font-size:13px}
+.cancellation-history-page *,.cancellation-history-page *:before,.cancellation-history-page *:after{box-sizing:border-box}
+.crh-panel{min-width:0;background:linear-gradient(145deg,#061c30,#031321);border:1px solid var(--cr-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.crh-stat{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid rgba(56,189,248,.2);border-radius:10px;background:linear-gradient(135deg,#062944,#041625)}
+.crh-stat-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border-radius:9px;font-size:21px}
+.crh-stat-number{color:#fff;font-size:25px;font-weight:800;line-height:1.15}
+.crh-muted{color:#94a3b8;font-size:10px;line-height:1.5}
+.crh-label{display:block;margin-bottom:5px;color:#cbd5e1;font-size:11px;font-weight:700}
+.crh-control{width:100%;min-height:38px;padding:8px 10px;color:#e2e8f0;background:#071b30;border:1px solid #164e70;border-radius:7px;outline:none;font-family:inherit;font-size:12px}
+.crh-control:focus{border-color:#06b6d4;box-shadow:0 0 0 2px rgba(6,182,212,.12)}
+.crh-control option{background:#071b30;color:#e2e8f0}
+.crh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:8px 13px;border:1px solid #164e70;border-radius:7px;background:#0b2942;color:#dbeafe;font-size:11px;font-weight:800;cursor:pointer;transition:.15s ease}
+.crh-btn:hover{border-color:#38bdf8;color:#fff}
+.crh-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:800;white-space:nowrap}
+.crh-approved{color:#6ee7b7;background:rgba(6,78,59,.28);border:1px solid rgba(16,185,129,.3)}
+.crh-rejected{color:#fda4af;background:rgba(136,19,55,.25);border:1px solid rgba(244,63,94,.3)}
+.crh-list{display:flex;flex-direction:column;gap:8px}
+.crh-list-item{overflow:hidden;border:1px solid rgba(14,116,180,.30);border-radius:10px;background:linear-gradient(110deg,rgba(6,35,57,.98),rgba(3,19,33,.98));transition:border-color .15s ease}
+.crh-list-item:hover{border-color:rgba(56,189,248,.55)}
+.crh-list-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.9fr) auto;align-items:center;gap:14px;padding:13px 15px}
+.crh-primary{min-width:0;color:#f8fafc;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.crh-secondary{margin-top:4px;color:#94a3b8;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.crh-view-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 11px;border:1px solid rgba(6,182,212,.42);border-radius:7px;background:rgba(8,145,178,.12);color:#a5f3fc;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.crh-view-btn:hover{background:rgba(8,145,178,.24);border-color:#22d3ee;color:#fff}
+.crh-details{padding:15px;border-top:1px solid rgba(14,116,180,.30);background:rgba(2,12,24,.48)}
+.crh-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 16px}
+.crh-detail-label{display:block;margin-bottom:4px;color:#7dd3fc;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.crh-detail-value{color:#e2e8f0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.crh-reason{padding:10px 12px;color:#dbeafe;background:rgba(2,14,27,.55);border:1px solid rgba(14,116,180,.25);border-radius:8px;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.crh-empty{padding:34px 18px;text-align:center;border:1px dashed rgba(56,189,248,.25);border-radius:10px;background:rgba(2,14,27,.35)}
+.crh-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px}
+.crh-page-link{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:32px;padding:6px 10px;border:1px solid #164e70;border-radius:7px;background:#071b30;color:#cbd5e1;font-size:11px;font-weight:700}
+.crh-page-link:hover{border-color:#06b6d4;color:#fff}
+.crh-page-link.is-current{background:#0e7490;border-color:#22d3ee;color:#fff}
+.crh-page-link.is-disabled{opacity:.4;pointer-events:none}
+@media(max-width:900px){.crh-list-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.crh-list-date{display:none}.crh-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.crh-list-main{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px}.crh-list-batch{grid-column:1}.crh-list-date{display:block;grid-column:1}.crh-list-main .crh-view-btn{grid-column:2;grid-row:1 / span 3;align-self:center}.crh-detail-grid{grid-template-columns:minmax(0,1fr)}.crh-stat-number{font-size:21px}}
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="cancellation-history-page space-y-4">
+    <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 shadow-lg">
+                <i class="ri-history-line text-2xl text-white"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Cancellation Request History</h1>
+                <p class="mt-1 text-xs sm:text-sm text-slate-400">Review all previously approved and rejected teacher cancellation requests.</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'live_classes:admin_cancellation_requests' %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-800 bg-slate-950/60 px-3 py-2 text-xs font-bold text-slate-200 hover:border-cyan-500 hover:text-white">
+                <i class="ri-time-line"></i> Pending Requests
+            </a>
+            <a href="{% url 'live_classes:admin_live_schedule' %}" class="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-800 bg-slate-950/60 px-3 py-2 text-xs font-bold text-slate-200 hover:border-cyan-500 hover:text-white">
+                <i class="ri-calendar-line"></i> Live Schedule
+            </a>
+        </div>
+    </header>
+
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="crh-stat">
+            <div class="crh-stat-icon bg-cyan-500/15 text-cyan-300"><i class="ri-file-list-3-line"></i></div>
+            <div class="min-w-0"><p class="text-[11px] text-cyan-200">Total Reviewed</p><p class="crh-stat-number">{{ total_reviewed_count|default:0 }}</p><p class="crh-muted">All reviewed requests</p></div>
+        </div>
+        <div class="crh-stat" style="border-color:rgba(16,185,129,.25);background:linear-gradient(135deg,#063b35,#041625)">
+            <div class="crh-stat-icon bg-emerald-500/15 text-emerald-300"><i class="ri-checkbox-circle-line"></i></div>
+            <div class="min-w-0"><p class="text-[11px] text-emerald-200">Approved</p><p class="crh-stat-number">{{ approved_count|default:0 }}</p><p class="crh-muted">Approved cancellation requests</p></div>
+        </div>
+        <div class="crh-stat" style="border-color:rgba(244,63,94,.25);background:linear-gradient(135deg,#451528,#041625)">
+            <div class="crh-stat-icon bg-rose-500/15 text-rose-300"><i class="ri-close-circle-line"></i></div>
+            <div class="min-w-0"><p class="text-[11px] text-rose-200">Rejected</p><p class="crh-stat-number">{{ rejected_count|default:0 }}</p><p class="crh-muted">Rejected cancellation requests</p></div>
+        </div>
+    </section>
+
+    <section class="crh-panel p-3 sm:p-4">
+        <div class="mb-3"><h2 class="text-sm font-extrabold text-white">Filter request history</h2><p class="crh-muted mt-1">Choose a decision status, batch or teacher, or search the request details.</p></div>
+        <form method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div>
+                <label class="crh-label" for="crh-status">Decision status</label>
+                <select class="crh-control" id="crh-status" name="status">
+                    <option value="all" {% if selected_status == "all" %}selected{% endif %}>All reviewed</option>
+                    <option value="approved" {% if selected_status == "approved" %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if selected_status == "rejected" %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div>
+                <label class="crh-label" for="crh-batch">Batch</label>
+                <select class="crh-control" id="crh-batch" name="batch">
+                    <option value="">All batches</option>
+                    {% for batch in batches %}
+                    <option value="{{ batch.pk }}" {% if selected_batch == batch.pk|stringformat:"s" %}selected{% endif %}>{{ batch.batch_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="crh-label" for="crh-teacher">Teacher</label>
+                <select class="crh-control" id="crh-teacher" name="teacher">
+                    <option value="">All teachers</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.pk }}" {% if selected_teacher == teacher.pk|stringformat:"s" %}selected{% endif %}>{{ teacher.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="crh-label" for="crh-search">Search</label>
+                <input class="crh-control" id="crh-search" type="search" name="q" value="{{ search_query }}" placeholder="Teacher, batch, subject...">
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit" class="crh-btn flex-1"><i class="ri-filter-3-line"></i> Apply</button>
+                <a href="{% url 'live_classes:admin_cancellation_history' %}" class="crh-btn">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+            <div><h2 class="text-base font-extrabold text-white">Reviewed Requests</h2><p class="crh-muted mt-1">Compact list view. Select View Details to expand a request.</p></div>
+            <span class="text-[10px] font-semibold text-slate-400">{{ page_obj.paginator.count|default:0 }} matching records</span>
+        </div>
+
+        <div class="crh-list">
+            {% for request_record in cancellation_history %}
+            <article class="crh-list-item">
+                <div class="crh-list-main">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="crh-primary">Request #{{ request_record.pk }}</span>
+                            {% if request_record.status == "approved" %}
+                            <span class="crh-pill crh-approved"><i class="ri-checkbox-circle-line"></i> Approved</span>
+                            {% else %}
+                            <span class="crh-pill crh-rejected"><i class="ri-close-circle-line"></i> Rejected</span>
+                            {% endif %}
+                        </div>
+                        <p class="crh-secondary">{{ request_record.requested_by.full_name|default:request_record.live_class.teacher.full_name }}</p>
+                    </div>
+                    <div class="min-w-0 crh-list-batch">
+                        <p class="crh-primary">{{ request_record.live_class.batch.batch_name }}</p>
+                        <p class="crh-secondary">{{ request_record.live_class.subject.subject_name }}{% if request_record.live_class.chapter %} · {{ request_record.live_class.chapter.chapter_name }}{% endif %}</p>
+                    </div>
+                    <div class="min-w-0 crh-list-date">
+                        <p class="crh-primary">{{ request_record.live_class.start_at|date:"d M Y" }}</p>
+                        <p class="crh-secondary">Reviewed {{ request_record.reviewed_at|date:"d M Y, g:i A"|default:"—" }}</p>
+                    </div>
+                    <button type="button" class="crh-view-btn" data-crh-toggle aria-expanded="false" aria-controls="crh-details-{{ request_record.pk }}">
+                        <i class="ri-eye-line" data-crh-icon></i><span data-crh-label>View Details</span>
+                    </button>
+                </div>
+
+                <div class="crh-details" id="crh-details-{{ request_record.pk }}" hidden>
+                    <div class="crh-detail-grid">
+                        <div><span class="crh-detail-label">Teacher</span><p class="crh-detail-value font-bold">{{ request_record.requested_by.full_name|default:request_record.live_class.teacher.full_name }}</p></div>
+                        <div><span class="crh-detail-label">Batch</span><p class="crh-detail-value">{{ request_record.live_class.batch.batch_name }}</p></div>
+                        <div><span class="crh-detail-label">Subject</span><p class="crh-detail-value">{{ request_record.live_class.subject.subject_name }}</p></div>
+                        <div><span class="crh-detail-label">Chapter</span><p class="crh-detail-value">{{ request_record.live_class.chapter.chapter_name|default:"—" }}</p></div>
+                        <div><span class="crh-detail-label">Class date</span><p class="crh-detail-value">{{ request_record.live_class.start_at|date:"l, d M Y" }}</p></div>
+                        <div><span class="crh-detail-label">Class time</span><p class="crh-detail-value">{{ request_record.live_class.start_at|date:"g:i A" }} – {{ request_record.live_class.end_at|date:"g:i A" }}</p></div>
+                        <div><span class="crh-detail-label">Requested at</span><p class="crh-detail-value">{{ request_record.requested_at|date:"d M Y, g:i A"|default:"—" }}</p></div>
+                        <div><span class="crh-detail-label">Reviewed at</span><p class="crh-detail-value">{{ request_record.reviewed_at|date:"d M Y, g:i A"|default:"—" }}</p></div>
+                        <div><span class="crh-detail-label">Reviewed by</span><p class="crh-detail-value">{{ request_record.reviewed_by|default:"—" }}</p></div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="crh-detail-label">Teacher's cancellation reason</span>
+                        <div class="crh-reason">{{ request_record.reason|default:"No reason provided." }}</div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="crh-detail-label">Admin review note</span>
+                        <div class="crh-reason">{{ request_record.review_note|default:"No review note was recorded." }}</div>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="crh-empty">
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-300"><i class="ri-history-line text-2xl"></i></div>
+                <h3 class="text-sm font-extrabold text-white">No reviewed requests found</h3>
+                <p class="crh-muted mt-1">{% if search_query or selected_batch or selected_teacher or selected_status != "all" %}No reviewed requests match these filters. Try changing or resetting them.{% else %}Approved and rejected requests will appear here after an admin reviews them.{% endif %}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="crh-panel p-3" aria-label="Cancellation history pages">
+        <div class="mb-2 text-center crh-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} matching records</div>
+        <div class="crh-pagination">
+            {% if page_obj.has_previous %}
+            <a class="crh-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page=1" aria-label="First page"><i class="ri-skip-back-mini-line"></i></a>
+            <a class="crh-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous page"><i class="ri-arrow-left-s-line"></i> Previous</a>
+            {% else %}
+            <span class="crh-page-link is-disabled"><i class="ri-skip-back-mini-line"></i></span>
+            <span class="crh-page-link is-disabled">Previous</span>
+            {% endif %}
+            <span class="crh-page-link is-current">{{ page_obj.number }}</span>
+            {% if page_obj.has_next %}
+            <a class="crh-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next <i class="ri-arrow-right-s-line"></i></a>
+            <a class="crh-page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}" aria-label="Last page"><i class="ri-skip-forward-mini-line"></i></a>
+            {% else %}
+            <span class="crh-page-link is-disabled">Next</span>
+            <span class="crh-page-link is-disabled"><i class="ri-skip-forward-mini-line"></i></span>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("click", function(event) {
+    const button = event.target.closest("[data-crh-toggle]");
+    if (!button) return;
+
+    const detailsId = button.getAttribute("aria-controls");
+    const details = document.getElementById(detailsId);
+    if (!details) return;
+
+    const isOpening = details.hidden;
+    details.hidden = !isOpening;
+    button.setAttribute("aria-expanded", isOpening ? "true" : "false");
+
+    const label = button.querySelector("[data-crh-label]");
+    const icon = button.querySelector("[data-crh-icon]");
+    if (label) label.textContent = isOpening ? "Hide Details" : "View Details";
+    if (icon) icon.className = isOpening ? "ri-eye-off-line" : "ri-eye-line";
+});
+</script>
+{% endblock %}

@@ -1,1 +1,283 @@
-<h1>this is the details page </h1>
+{% extends 'students/base_student.html' %}
+{% load static %}
+
+{% block title %}{{ batch.batch_name }} | NeoLearner{% endblock %}
+
+{% block student_content %}
+<div class="nd-page" id="neoBatchDetails">
+    <nav class="nd-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'marketplace' %}"><i class="ri-store-2-line"></i> Marketplace</a>
+        <i class="ri-arrow-right-s-line"></i>
+        <span>{{ batch.batch_name }}</span>
+    </nav>
+
+    <section class="nd-hero">
+        <div class="nd-gallery">
+            <div class="nd-main-image" id="ndMainImage">
+                {% if gallery_images %}
+                    <img id="ndMainImageElement" src="{{ gallery_images.0.url }}" alt="{{ gallery_images.0.alt }}" fetchpriority="high">
+                {% else %}
+                    <div class="nd-no-image"><i class="ri-image-line"></i><span>Batch image coming soon</span></div>
+                {% endif %}
+                {% if gallery_images|length > 1 %}
+                    <span class="nd-image-count" id="ndImageCount">1 / {{ gallery_images|length }}</span>
+                    <button type="button" class="nd-gallery-arrow nd-gallery-prev" id="ndGalleryPrev" aria-label="Previous image"><i class="ri-arrow-left-s-line"></i></button>
+                    <button type="button" class="nd-gallery-arrow nd-gallery-next" id="ndGalleryNext" aria-label="Next image"><i class="ri-arrow-right-s-line"></i></button>
+                {% endif %}
+            </div>
+            {% if gallery_images|length > 1 %}
+                <div class="nd-thumbnails" id="ndThumbnails" aria-label="Batch gallery">
+                    {% for image in gallery_images %}
+                        <button type="button" class="nd-thumb {% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="Show image {{ forloop.counter }}">
+                            <img src="{{ image.url }}" alt="{{ image.alt }}" loading="lazy">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="nd-purchase-panel">
+            <div class="nd-title-row">
+                <div>
+                    {% if batch.featured %}<span class="nd-featured-label"><i class="ri-award-line"></i> Featured batch</span>{% endif %}
+                    <h1>{{ batch.batch_name }}</h1>
+                </div>
+                <button type="button" class="nd-icon-button" id="ndShareButton" aria-label="Share batch" title="Share"><i class="ri-share-line"></i></button>
+            </div>
+            <p class="nd-short-description">{{ batch.batch_description|default:"Explore the course details, subjects and teaching team for this batch." }}</p>
+
+            <div class="nd-meta-grid">
+                <div class="nd-meta-item"><i class="ri-time-line"></i><span><small>Duration</small><strong>{{ course_duration_display }}</strong></span></div>
+                <div class="nd-meta-item"><i class="ri-global-line"></i><span><small>Language</small><strong>{% if batch.course_language %}{{ batch.get_course_language_display }}{% else %}Not specified{% endif %}</strong></span></div>
+                {% if batch.learning_level %}<div class="nd-meta-item"><i class="ri-bar-chart-box-line"></i><span><small>Learning level</small><strong>{{ batch.get_learning_level_display }}</strong></span></div>{% endif %}
+                {% if subjects %}<div class="nd-meta-item"><i class="ri-book-open-line"></i><span><small>Subjects</small><strong>{{ subjects|length }} included</strong></span></div>{% endif %}
+            </div>
+
+            <div class="nd-price-block">
+                <div class="nd-price-line">
+                    <strong class="nd-current-price">₹{{ batch.get_current_price|floatformat:2 }}</strong>
+                    {% if batch.is_offer_active %}<del>₹{{ batch.original_price|floatformat:2 }}</del>{% endif %}
+                    {% if batch.is_offer_active %}
+                        <span class="nd-discount-badge">
+                            {% if batch.discount_type == 'percentage' %}{{ batch.discount_value|floatformat:0 }}% OFF{% else %}₹{{ batch.discount_value|floatformat:0 }} OFF{% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+                {% if offer_is_configured %}
+                    <div class="nd-offer-card" id="ndOfferCard"
+                         data-start="{{ offer_start_timestamp }}"
+                         data-end="{{ offer_end_timestamp }}">
+                        <div class="nd-offer-heading"><i class="ri-flashlight-line"></i><span id="ndOfferLabel">Limited-time offer</span></div>
+                        <div class="nd-countdown" id="ndCountdown" aria-live="off">
+                            <div><strong id="ndDays">00</strong><small>Days</small></div>
+                            <div><strong id="ndHours">00</strong><small>Hours</small></div>
+                            <div><strong id="ndMinutes">00</strong><small>Minutes</small></div>
+                            <div><strong id="ndSeconds">00</strong><small>Seconds</small></div>
+                        </div>
+                        <p class="nd-offer-expired" id="ndOfferExpired" hidden>The limited-time offer has ended. The regular price applies.</p>
+                    </div>
+                {% elif batch.is_offer_active %}
+                    <div class="nd-permanent-discount"><i class="ri-price-tag-3-line"></i> Discounted price available</div>
+                {% endif %}
+            </div>
+
+            <div class="nd-action-stack">
+                {% if already_purchased %}
+                    <a class="nd-buy-button" href="{% url 'my_learning' %}"><i class="ri-play-circle-line"></i> Go to My Learning</a>
+                {% elif can_purchase %}
+                    <form method="post" action="{% url 'add_to_cart' batch.id %}" class="nd-buy-form">
+                        {% csrf_token %}<input type="hidden" name="buy_now" value="1">
+                        <button type="submit" class="nd-buy-button"><i class="ri-flashlight-line"></i> Buy Now</button>
+                    </form>
+                {% else %}
+                    <button type="button" class="nd-buy-button is-disabled" disabled>
+                        {% if marketplace_status == 'coming_soon' %}Coming Soon{% elif marketplace_status == 'admissions_closed' %}Admissions Closed{% else %}Not Available{% endif %}
+                    </button>
+                {% endif %}
+                <div class="nd-secondary-actions">
+                    {% if not already_purchased and can_purchase %}
+                        <form method="post" action="{% url 'add_to_cart' batch.id %}">{% csrf_token %}<button type="submit" class="nd-outline-button"><i class="ri-shopping-cart-line"></i>{% if is_in_cart %}In Cart{% else %}Add to Cart{% endif %}</button></form>
+                    {% endif %}
+                    <form method="post" action="{% url 'toggle_wishlist' batch.id %}" class="nd-wishlist-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nd-outline-button {% if is_wishlisted %}is-wishlisted{% endif %}"><i class="{% if is_wishlisted %}ri-heart-fill{% else %}ri-heart-line{% endif %}"></i>{% if is_wishlisted %}Wishlisted{% else %}Add to Wishlist{% endif %}</button>
+                    </form>
+                </div>
+            </div>
+            {% if admission_closing %}<p class="nd-admission-note"><i class="ri-calendar-event-line"></i> Admission closes {{ admission_closing|date:"d M Y, h:i A" }}</p>{% endif %}
+        </div>
+    </section>
+
+    <nav class="nd-tabs" role="tablist" aria-label="Batch details sections">
+        <button type="button" class="nd-tab is-active" role="tab" aria-selected="true" aria-controls="ndPanelOverview" id="ndTabOverview" data-tab="overview"><i class="ri-information-line"></i> Overview</button>
+        <button type="button" class="nd-tab" role="tab" aria-selected="false" aria-controls="ndPanelSubjects" id="ndTabSubjects" data-tab="subjects"><i class="ri-book-2-line"></i> Subjects</button>
+        <button type="button" class="nd-tab" role="tab" aria-selected="false" aria-controls="ndPanelTeachers" id="ndTabTeachers" data-tab="teachers"><i class="ri-team-line"></i> Teachers</button>
+        <button type="button" class="nd-tab" role="tab" aria-selected="false" aria-controls="ndPanelDemos" id="ndTabDemos" data-tab="demos"><i class="ri-play-circle-line"></i> Demo Class</button>
+    </nav>
+
+    <section class="nd-tab-panel is-active" id="ndPanelOverview" role="tabpanel" aria-labelledby="ndTabOverview">
+        <div class="nd-overview-grid">
+            <article class="nd-content-card nd-about-card">
+                <h2><i class="ri-book-open-line"></i> About This Batch</h2>
+                {% if batch.batch_overview %}<p class="nd-overview-text">{{ batch.batch_overview|linebreaksbr }}</p>{% else %}<p class="nd-overview-text">{{ batch.batch_description|linebreaksbr }}</p>{% endif %}
+                <div class="nd-info-grid">
+                    <div class="nd-info-item"><span>Course duration</span><strong>{{ course_duration_display }}</strong></div>
+                    <div class="nd-info-item"><span>Language</span><strong>{% if batch.course_language %}{{ batch.get_course_language_display }}{% else %}Not specified{% endif %}</strong></div>
+                    {% if course_end_date %}<div class="nd-info-item"><span>Course ends</span><strong>{{ course_end_date|date:"d M Y" }}</strong></div>{% endif %}
+                    {% if batch.learning_level %}<div class="nd-info-item"><span>Learning level</span><strong>{{ batch.get_learning_level_display }}</strong></div>{% endif %}
+                    {% if batch.target_audience %}<div class="nd-info-item"><span>Target students</span><strong>{{ batch.target_audience }}</strong></div>{% endif %}
+                    {% if batch.prerequisites %}<div class="nd-info-item"><span>Prerequisites</span><strong>{{ batch.prerequisites }}</strong></div>{% endif %}
+                </div>
+            </article>
+            {% if batch.features.all %}
+                <article class="nd-content-card nd-features-card">
+                    <h2><i class="ri-sparkling-2-line"></i> Key Features</h2>
+                    <ul class="nd-feature-list">{% for feature in batch.features.all %}<li><i class="ri-checkbox-circle-fill"></i><span>{{ feature.feature_text }}</span></li>{% endfor %}</ul>
+                </article>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="nd-tab-panel" id="ndPanelSubjects" role="tabpanel" aria-labelledby="ndTabSubjects" hidden>
+        <div class="nd-section-heading"><div><h2><i class="ri-stack-line"></i> Subjects Included</h2><p>Explore the subjects covered in this batch.</p></div><span class="nd-count-pill">{{ subjects|length }} Subjects</span></div>
+        {% if subjects %}
+            <div class="nd-subject-grid">
+                {% for subject in subjects %}
+                    <article class="nd-subject-card">
+                        {% if subject.subject_thumbnail %}<img src="{{ subject.subject_thumbnail.url }}" alt="{{ subject.subject_name }}" loading="lazy">{% else %}<div class="nd-subject-placeholder"><i class="ri-book-2-line"></i></div>{% endif %}
+                        <h3>{{ subject.subject_name }}</h3>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}<div class="nd-empty-state"><i class="ri-book-open-line"></i><h3>Subjects will be available soon</h3><p>Published subjects for this batch will appear here.</p></div>{% endif %}
+    </section>
+
+    <section class="nd-tab-panel" id="ndPanelTeachers" role="tabpanel" aria-labelledby="ndTabTeachers" hidden>
+        <div class="nd-section-heading"><div><h2><i class="ri-team-line"></i> Meet Your Teachers</h2><p>Learn from the teachers assigned to this batch.</p></div><span class="nd-count-pill">{{ teachers|length }} Teachers</span></div>
+        {% if teachers %}
+            <div class="nd-teacher-grid">
+                {% for teacher in teachers %}
+                    <article class="nd-teacher-card">
+                        <div class="nd-teacher-photo">{% if teacher.profile_image %}<img src="{{ teacher.profile_image.url }}" alt="{{ teacher.full_name }}" loading="lazy">{% else %}<span>{{ teacher.full_name|slice:":1"|upper }}</span>{% endif %}</div>
+                        <h3>{{ teacher.full_name }}</h3>
+                        {% if teacher.detail_subject_names %}<div class="nd-teacher-subjects">{% for subject_name in teacher.detail_subject_names %}<span>{{ subject_name }}</span>{% endfor %}</div>{% endif %}
+                        {% if teacher.qualification %}<p class="nd-teacher-qualification"><i class="ri-graduation-cap-line"></i>{{ teacher.qualification }}</p>{% endif %}
+                        <p class="nd-teacher-experience"><i class="ri-briefcase-4-line"></i>{{ teacher.experience }}+ {% if teacher.experience == 1 %}Year{% else %}Years{% endif %} Experience</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}<div class="nd-empty-state"><i class="ri-user-search-line"></i><h3>Teacher information will be available soon</h3><p>Assigned active teachers will appear here.</p></div>{% endif %}
+    </section>
+
+    <section class="nd-tab-panel" id="ndPanelDemos" role="tabpanel" aria-labelledby="ndTabDemos" hidden>
+        <div class="nd-demo-section">
+            <div class="nd-section-heading"><div><h2><i class="ri-play-circle-line"></i> Batch Demo Class</h2><p>Watch a sample class to understand the teaching approach.</p></div></div>
+            {% if batch_demo %}
+                <article class="nd-batch-demo-card">
+                    <div class="nd-demo-media">
+                        {% if batch_demo.video_file %}<video controls preload="metadata" playsinline poster="{% if batch.batch_thumbnail %}{{ batch.batch_thumbnail.url }}{% endif %}"><source src="{{ batch_demo.video_file.url }}">Your browser does not support video playback.</video>
+                        {% elif batch_demo.external_url %}<a class="nd-external-demo" href="{{ batch_demo.external_url }}" target="_blank" rel="noopener noreferrer"><i class="ri-play-circle-fill"></i><span>Watch Batch Demo</span></a>{% endif %}
+                    </div>
+                    <div class="nd-demo-copy"><span class="nd-demo-type">Batch-wise Demo</span><h3>{{ batch_demo.title }}</h3>{% if batch_demo.description %}<p>{{ batch_demo.description }}</p>{% endif %}{% if batch_demo.external_url %}<a class="nd-watch-button" href="{{ batch_demo.external_url }}" target="_blank" rel="noopener noreferrer"><i class="ri-play-fill"></i> Watch Demo</a>{% endif %}</div>
+                </article>
+            {% else %}<div class="nd-empty-inline"><i class="ri-video-line"></i><span>No batch-wise demo has been added yet.</span></div>{% endif %}
+        </div>
+
+        <div class="nd-demo-section nd-subject-demo-section">
+            <div class="nd-section-heading"><div><h2><i class="ri-play-list-2-line"></i> Subject-wise Demo Classes</h2><p>Watch sample lessons for individual subjects.</p></div></div>
+            {% if subject_demos %}
+                <div class="nd-subject-demo-grid">
+                    {% for item in subject_demos %}
+                        <article class="nd-subject-demo-card">
+                            <div class="nd-subject-demo-media">
+                                {% if item.demo.video_file %}<video controls preload="metadata" playsinline poster="{% if item.subject.subject_thumbnail %}{{ item.subject.subject_thumbnail.url }}{% endif %}"><source src="{{ item.demo.video_file.url }}">Your browser does not support video playback.</video>
+                                {% elif item.demo.external_url %}<a class="nd-external-demo" href="{{ item.demo.external_url }}" target="_blank" rel="noopener noreferrer"><i class="ri-play-circle-fill"></i></a>{% endif %}
+                            </div>
+                            <div class="nd-subject-demo-copy"><span>{{ item.subject.subject_name }}</span><h3>{{ item.demo.title }}</h3>{% if item.demo.description %}<p>{{ item.demo.description }}</p>{% endif %}{% if item.demo.external_url %}<a href="{{ item.demo.external_url }}" target="_blank" rel="noopener noreferrer" class="nd-watch-link">Watch Demo <i class="ri-arrow-right-line"></i></a>{% endif %}</div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}<div class="nd-empty-inline"><i class="ri-video-line"></i><span>No subject-wise demos have been added yet.</span></div>{% endif %}
+        </div>
+    </section>
+</div>
+
+<style>
+.nd-page{--nd-bg:#071724;--nd-card:#0d2230;--nd-card2:#102b38;--nd-line:rgba(28,211,177,.28);--nd-green:#00d6a0;--nd-teal:#10c8c0;--nd-text:#f3f8fb;--nd-muted:#a7bac7;color:var(--nd-text);width:100%;max-width:1500px;margin:0 auto;padding:12px 4px 34px;font-family:Inter,Arial,sans-serif}
+.nd-page *{box-sizing:border-box}.nd-breadcrumb{display:flex;align-items:center;gap:8px;margin:0 0 16px;color:var(--nd-muted);font-size:12px}.nd-breadcrumb a{color:#7cebd3;text-decoration:none}.nd-breadcrumb a:hover{color:#fff}.nd-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:20px;padding:16px;border:1px solid var(--nd-line);border-radius:18px;background:linear-gradient(135deg,#071a28,#0b2531);box-shadow:0 14px 35px rgba(0,0,0,.18)}
+.nd-gallery{min-width:0}.nd-main-image{position:relative;overflow:hidden;aspect-ratio:16/8.7;border:1px solid rgba(30,219,186,.42);border-radius:14px;background:#071521}.nd-main-image>img{display:block;width:100%;height:100%;object-fit:cover}.nd-no-image{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;height:100%;color:var(--nd-muted)}.nd-no-image i{font-size:38px}.nd-image-count{position:absolute;top:12px;right:12px;padding:6px 10px;border-radius:20px;background:rgba(2,14,24,.78);font-size:11px;font-weight:800}.nd-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(3,18,28,.72);color:#fff;font-size:22px;cursor:pointer}.nd-gallery-prev{left:12px}.nd-gallery-next{right:12px}.nd-thumbnails{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:9px}.nd-thumb{overflow:hidden;padding:0;aspect-ratio:16/9;border:1px solid rgba(130,166,185,.3);border-radius:8px;background:#102b38;cursor:pointer}.nd-thumb.is-active{border:2px solid var(--nd-green);box-shadow:0 0 0 2px rgba(0,214,160,.12)}.nd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.nd-purchase-panel{display:flex;flex-direction:column;min-width:0;padding:3px 4px}.nd-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.nd-title-row h1{margin:5px 0 7px;font-size:clamp(23px,2.4vw,32px);line-height:1.12;font-weight:850;letter-spacing:-.5px}.nd-featured-label{display:inline-flex;align-items:center;gap:5px;color:#62f2c6;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}.nd-icon-button{flex:0 0 auto;width:38px;height:38px;border:1px solid rgba(160,191,206,.32);border-radius:10px;background:#0b2030;color:#dffbf5;font-size:17px;cursor:pointer}.nd-short-description{margin:0;color:#bdccd6;font-size:13px;line-height:1.65}.nd-meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.nd-meta-item{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(91,145,161,.2);border-radius:10px;background:rgba(9,34,47,.78)}.nd-meta-item>i{color:var(--nd-green);font-size:20px}.nd-meta-item span{display:flex;flex-direction:column;min-width:0;gap:2px}.nd-meta-item small{color:var(--nd-muted);font-size:10px}.nd-meta-item strong{overflow:hidden;color:#f4fbff;font-size:12px;text-overflow:ellipsis;white-space:nowrap}.nd-price-block{padding:13px 14px;border:1px solid rgba(0,214,160,.28);border-radius:13px;background:linear-gradient(120deg,rgba(0,83,72,.22),rgba(8,30,45,.88))}.nd-price-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.nd-current-price{font-size:29px;font-weight:900;letter-spacing:-.5px}.nd-price-line del{color:#8296a5;font-size:14px}.nd-discount-badge{padding:5px 8px;border-radius:7px;background:#00d6a0;color:#03251e;font-size:11px;font-weight:900}.nd-offer-card{margin-top:11px;padding:10px;border:1px solid rgba(255,91,111,.38);border-radius:10px;background:rgba(76,16,34,.32)}.nd-offer-heading{display:flex;align-items:center;gap:7px;color:#ffb6c1;font-size:12px;font-weight:800}.nd-offer-heading i{color:#ff6680;font-size:17px}.nd-countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}.nd-countdown>div{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border:1px solid rgba(255,99,122,.22);border-radius:8px;background:rgba(16,20,34,.65)}.nd-countdown strong{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}.nd-countdown small{margin-top:4px;color:#ffc3cb;font-size:9px;font-weight:700}.nd-offer-expired{margin:8px 0 0;color:#ffc0c8;font-size:11px}.nd-permanent-discount{margin-top:8px;color:#69edbd;font-size:11px}.nd-action-stack{display:grid;gap:9px;margin-top:13px}.nd-buy-form{margin:0}.nd-buy-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:47px;border:0;border-radius:10px;background:linear-gradient(100deg,#00d6a0,#00bfae);color:#03251f;font-size:15px;font-weight:900;text-decoration:none;cursor:pointer}.nd-buy-button.is-disabled{background:#344b59;color:#a8bac7;cursor:not-allowed}.nd-secondary-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.nd-secondary-actions form{min-width:0;margin:0}.nd-outline-button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:40px;padding:7px 10px;border:1px solid rgba(139,185,197,.38);border-radius:9px;background:rgba(7,27,40,.78);color:#e5f5f4;font-size:11px;font-weight:750;cursor:pointer}.nd-outline-button:hover,.nd-outline-button.is-wishlisted{border-color:#00d6a0;color:#54f0c2}.nd-admission-note{margin:10px 0 0;color:#a8bac7;font-size:10px}
+.nd-tabs{display:flex;gap:5px;overflow-x:auto;margin:17px 0 12px;padding:5px;border:1px solid var(--nd-line);border-radius:12px;background:#081b29;scrollbar-width:none}.nd-tabs::-webkit-scrollbar{display:none}.nd-tab{display:flex;align-items:center;justify-content:center;gap:7px;flex:1 0 auto;min-width:110px;padding:11px 15px;border:0;border-radius:8px;background:transparent;color:#b9cbd5;font-size:12px;font-weight:800;cursor:pointer}.nd-tab.is-active{background:linear-gradient(100deg,rgba(0,214,160,.22),rgba(0,176,168,.12));color:#69f1cc;box-shadow:inset 0 -2px 0 var(--nd-green)}.nd-tab-panel{padding:3px 0 0}.nd-tab-panel[hidden]{display:none!important}.nd-overview-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:13px}.nd-content-card{min-width:0;padding:19px;border:1px solid var(--nd-line);border-radius:14px;background:linear-gradient(145deg,#0d2634,#091d2a)}.nd-content-card h2,.nd-section-heading h2{display:flex;align-items:center;gap:9px;margin:0;color:#f2fbfc;font-size:17px;font-weight:850}.nd-content-card h2 i,.nd-section-heading h2 i{color:var(--nd-green);font-size:21px}.nd-overview-text{margin:14px 0 0;color:#c3d1d9;font-size:13px;line-height:1.8}.nd-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}.nd-info-item{display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid rgba(112,157,173,.17);border-radius:9px;background:rgba(4,22,34,.56)}.nd-info-item span{color:#91a9b8;font-size:10px}.nd-info-item strong{color:#f1f8fa;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.nd-feature-list{display:grid;gap:11px;margin:15px 0 0;padding:0;list-style:none}.nd-feature-list li{display:flex;align-items:flex-start;gap:9px;color:#d0dce2;font-size:12px;line-height:1.5}.nd-feature-list i{flex:0 0 auto;color:#00dfa4;font-size:16px}.nd-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 14px}.nd-section-heading p{margin:5px 0 0;color:var(--nd-muted);font-size:11px}.nd-count-pill{flex:0 0 auto;padding:6px 10px;border:1px solid rgba(0,214,160,.38);border-radius:20px;color:#62edc6;font-size:10px;font-weight:800}.nd-subject-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}.nd-subject-card{overflow:hidden;border:1px solid var(--nd-line);border-radius:13px;background:#0b2230;transition:transform .2s,border-color .2s}.nd-subject-card:hover{transform:translateY(-3px);border-color:rgba(0,214,160,.7)}.nd-subject-card img,.nd-subject-placeholder{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#102e3c}.nd-subject-placeholder{display:grid;place-items:center;color:#00d6a0;font-size:34px}.nd-subject-card h3{margin:0;padding:11px 8px 12px;text-align:center;color:#f2fbfc;font-size:13px;font-weight:850}.nd-teacher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px}.nd-teacher-card{display:flex;align-items:center;flex-direction:column;min-width:0;padding:17px 13px;border:1px solid var(--nd-line);border-radius:13px;background:linear-gradient(145deg,#0d2937,#091d2b);text-align:center}.nd-teacher-photo{display:grid;place-items:center;overflow:hidden;width:82px;height:82px;border:2px solid rgba(0,214,160,.65);border-radius:50%;background:#173847;color:#68f0cc;font-size:28px;font-weight:900}.nd-teacher-photo img{width:100%;height:100%;object-fit:cover}.nd-teacher-card h3{margin:11px 0 8px;color:#f5fbfc;font-size:14px;font-weight:850}.nd-teacher-subjects{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-bottom:8px}.nd-teacher-subjects span{padding:4px 8px;border-radius:20px;background:rgba(0,214,160,.15);color:#70f2cf;font-size:10px;font-weight:800}.nd-teacher-qualification,.nd-teacher-experience{display:flex;align-items:center;justify-content:center;gap:6px;margin:5px 0 0;color:#b7c9d2;font-size:11px}.nd-teacher-qualification i,.nd-teacher-experience i{color:#55dfc0}.nd-demo-section{margin-bottom:22px}.nd-batch-demo-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:18px;padding:14px;border:1px solid var(--nd-line);border-radius:14px;background:linear-gradient(145deg,#0d2937,#091d2b)}.nd-demo-media,.nd-subject-demo-media{overflow:hidden;aspect-ratio:16/9;border-radius:10px;background:#06131e}.nd-demo-media video,.nd-subject-demo-media video{display:block;width:100%;height:100%;object-fit:contain;background:#020b12}.nd-demo-copy{display:flex;align-items:flex-start;flex-direction:column;justify-content:center}.nd-demo-type{color:#58eac5;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.7px}.nd-demo-copy h3{margin:8px 0;color:#f3fbfc;font-size:17px}.nd-demo-copy p,.nd-subject-demo-copy p{margin:0;color:#b5c7d1;font-size:12px;line-height:1.6}.nd-watch-button,.nd-watch-link{display:inline-flex;align-items:center;gap:7px;margin-top:13px;padding:9px 14px;border:1px solid #00d6a0;border-radius:8px;color:#6bf0ce;text-decoration:none;font-size:11px;font-weight:850}.nd-subject-demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:13px}.nd-subject-demo-card{overflow:hidden;border:1px solid var(--nd-line);border-radius:12px;background:#0b2230}.nd-subject-demo-copy{padding:12px}.nd-subject-demo-copy>span{color:#5debc7;font-size:10px;font-weight:850}.nd-subject-demo-copy h3{margin:5px 0 7px;color:#f3fbfc;font-size:13px}.nd-watch-link{margin-top:9px;padding:0;border:0}.nd-external-demo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;color:#64f1ce;text-decoration:none;font-size:16px}.nd-external-demo i{font-size:44px}.nd-empty-state,.nd-empty-inline{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;padding:35px 18px;border:1px dashed rgba(0,214,160,.3);border-radius:13px;background:rgba(8,30,43,.55);color:#a9bdc8;text-align:center}.nd-empty-state>i{color:#47dfbd;font-size:30px}.nd-empty-state h3{margin:0;color:#eef8fa;font-size:14px}.nd-empty-state p{margin:0;font-size:11px}.nd-empty-inline{flex-direction:row;justify-content:flex-start;padding:16px;font-size:12px}.nd-empty-inline i{color:#55e9c5;font-size:18px}
+@media(max-width:900px){.nd-hero{grid-template-columns:1fr}.nd-purchase-panel{padding:4px 2px}.nd-overview-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.nd-page{padding:8px 0 25px}.nd-hero{padding:10px;gap:13px;border-radius:13px}.nd-main-image{aspect-ratio:16/10}.nd-thumbnails{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.nd-thumb:nth-child(n+6){display:none}.nd-title-row h1{font-size:23px}.nd-short-description{font-size:12px}.nd-meta-grid{gap:7px;margin:12px 0}.nd-meta-item{padding:8px}.nd-current-price{font-size:26px}.nd-tab{min-width:100px;padding:10px 12px;font-size:11px}.nd-content-card{padding:14px}.nd-info-grid{grid-template-columns:1fr}.nd-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nd-teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nd-teacher-card{padding:13px 8px}.nd-teacher-photo{width:68px;height:68px}.nd-batch-demo-card{grid-template-columns:1fr;gap:12px}.nd-demo-copy{padding:3px}.nd-subject-demo-grid{grid-template-columns:1fr}.nd-section-heading h2{font-size:15px}}
+</style>
+
+<script>
+(function(){
+    const root=document.getElementById('neoBatchDetails');
+    if(!root) return;
+
+    // Tabs: one page, four panels. No reviews tab or review content.
+    const tabs=[...root.querySelectorAll('.nd-tab')];
+    const panels={overview:'ndPanelOverview',subjects:'ndPanelSubjects',teachers:'ndPanelTeachers',demos:'ndPanelDemos'};
+    tabs.forEach(tab=>tab.addEventListener('click',()=>{
+        const selected=tab.dataset.tab;
+        tabs.forEach(item=>{const active=item===tab;item.classList.toggle('is-active',active);item.setAttribute('aria-selected',active?'true':'false');});
+        Object.entries(panels).forEach(([key,id])=>{const panel=document.getElementById(id);if(panel){const active=key===selected;panel.hidden=!active;panel.classList.toggle('is-active',active);}});
+    }));
+
+    // Batch gallery.
+    const galleryImages=[{% for image in gallery_images %}{url:"{{ image.url|escapejs }}",alt:"{{ image.alt|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}];
+    let galleryIndex=0;
+    const mainImage=document.getElementById('ndMainImageElement');
+    const count=document.getElementById('ndImageCount');
+    const thumbs=[...root.querySelectorAll('.nd-thumb')];
+    function showGallery(index){
+        if(!galleryImages.length||!mainImage)return;
+        galleryIndex=(index+galleryImages.length)%galleryImages.length;
+        mainImage.src=galleryImages[galleryIndex].url;mainImage.alt=galleryImages[galleryIndex].alt;
+        if(count)count.textContent=(galleryIndex+1)+' / '+galleryImages.length;
+        thumbs.forEach((thumb,i)=>thumb.classList.toggle('is-active',i===galleryIndex));
+    }
+    document.getElementById('ndGalleryPrev')?.addEventListener('click',()=>showGallery(galleryIndex-1));
+    document.getElementById('ndGalleryNext')?.addEventListener('click',()=>showGallery(galleryIndex+1));
+    thumbs.forEach(thumb=>thumb.addEventListener('click',()=>showGallery(Number(thumb.dataset.index))));
+
+    // Real offer countdown: count to the start while upcoming, then to expiry.
+    const offer=document.getElementById('ndOfferCard');
+    if(offer){
+        const start=Number(offer.dataset.start)*1000;
+        const end=Number(offer.dataset.end)*1000;
+        const label=document.getElementById('ndOfferLabel');
+        const countdown=document.getElementById('ndCountdown');
+        const expired=document.getElementById('ndOfferExpired');
+        const nodes={days:document.getElementById('ndDays'),hours:document.getElementById('ndHours'),minutes:document.getElementById('ndMinutes'),seconds:document.getElementById('ndSeconds')};
+        function tick(){
+            const now=Date.now();
+            if(!start||!end||end<=start||now>=end){
+                if(label)label.textContent='Offer ended';
+                if(countdown)countdown.hidden=true;
+                if(expired)expired.hidden=false;
+                return;
+            }
+            const target=now<start?start:end;
+            if(label)label.textContent=now<start?'Offer starts in':'Offer ends in';
+            if(countdown)countdown.hidden=false;
+            if(expired)expired.hidden=true;
+            let seconds=Math.max(0,Math.floor((target-now)/1000));
+            const values={days:Math.floor(seconds/86400),hours:Math.floor((seconds%86400)/3600),minutes:Math.floor((seconds%3600)/60),seconds:seconds%60};
+            Object.entries(values).forEach(([key,value])=>{if(nodes[key])nodes[key].textContent=String(value).padStart(2,'0');});
+        }
+        tick();window.setInterval(tick,1000);
+    }
+
+    // Share without changing the existing Marketplace/cart/wishlist flows.
+    document.getElementById('ndShareButton')?.addEventListener('click',async()=>{
+        const batchName="{{ batch.batch_name|escapejs }}";
+        const shareData={title:document.title,text:'Explore '+batchName,url:window.location.href};
+        try{if(navigator.share){await navigator.share(shareData);}else if(navigator.clipboard){await navigator.clipboard.writeText(window.location.href);alert('Batch link copied.');}}
+        catch(error){if(error&&error.name!=='AbortError')console.warn('Share was not completed.',error);}
+    });
+})();
+</script>
+{% endblock %}
