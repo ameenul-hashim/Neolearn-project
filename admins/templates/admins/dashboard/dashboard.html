@@ -1,412 +1,1143 @@
 {% extends 'admins/admin_base.html' %}
+{% load static %}
 
-{% block title %}
-Admin Dashboard
-{% endblock %}
+{% block title %}Admin Dashboard | NeoLearner{% endblock %}
 
 {% block admin_content %}
-
-<div class="w-full animate-[fadeIn_0.5s_ease]">
-
-    <!-- TOP HEADER -->
-
-    <div class="flex items-center justify-between mb-5">
-
-        <!-- LEFT -->
-
-        <div>
-
-            <h1 class="text-white text-[27px] font-bold tracking-[-0.4px] leading-tight">
-
-                Dashboard Overview
-
-            </h1>
-
-            <p class="text-[#94A3B8] text-[13px] mt-1">
-
-                Welcome back, Admin. Here's what's happening today.
-
-            </p>
-
-        </div>
-
-        <!-- STATUS -->
-
-        <div class="h-[40px] px-4 rounded-[13px] border border-white/10 bg-[#081120]/90 backdrop-blur-[14px] flex items-center gap-2 shadow-[0_0_18px_rgba(0,245,212,0.04)]">
-
-            <div class="w-[6px] h-[6px] rounded-full bg-[#00F5D4] shadow-[0_0_8px_#00F5D4] animate-pulse"></div>
-
-            <span class="text-white text-[12px] font-medium">
-
-                Live Data Sync Active
-
-            </span>
-
-        </div>
-
-    </div>
-
-    <!-- STATS -->
-
-    <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-5 gap-3 mb-5">
-
-        <!-- CARD -->
-
-        <div class="group relative rounded-[18px] border border-white/5 bg-[#081120]/95 p-4 overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-cyan-400/20 hover:shadow-[0_0_18px_rgba(0,245,212,0.06)]">
-
-            <div class="absolute top-4 right-4 w-[44px] h-[44px] rounded-[14px] bg-cyan-400/10 flex items-center justify-center transition duration-300 group-hover:scale-110">
-
-                <i class="ri-team-line text-[#00F5D4] text-[20px]"></i>
-
-            </div>
-
-            <p class="text-[#94A3B8] text-[12px] mb-2">
-
-                Total Students
-
-            </p>
-
-            <h2 class="text-white text-[32px] font-bold leading-none">
-
-                12,450
-
-            </h2>
-
-            <p class="text-[#00F5D4] text-[12px] font-semibold mt-3">
-
-                +12.5%
-
-            </p>
-
-        </div>
-
-        <!-- CARD -->
-
-        <div class="group relative rounded-[18px] border border-white/5 bg-[#081120]/95 p-4 overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-violet-400/20 hover:shadow-[0_0_18px_rgba(168,85,247,0.06)]">
-
-            <div class="absolute top-4 right-4 w-[44px] h-[44px] rounded-[14px] bg-violet-500/10 flex items-center justify-center transition duration-300 group-hover:scale-110">
-
-                <i class="ri-book-open-line text-violet-400 text-[20px]"></i>
-
-            </div>
-
-            <p class="text-[#94A3B8] text-[12px] mb-2">
-
-                Total Courses
-
-            </p>
-
-            <h2 class="text-white text-[32px] font-bold leading-none">
-
-                142
-
-            </h2>
-
-            <p class="text-[#00F5D4] text-[12px] font-semibold mt-3">
-
-                +4.2%
-
-            </p>
-
-        </div>
-
-        <!-- CARD -->
-
-        <div class="group relative rounded-[18px] border border-white/5 bg-[#081120]/95 p-4 overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-emerald-400/20 hover:shadow-[0_0_18px_rgba(16,185,129,0.06)]">
-
-            <div class="absolute top-4 right-4 w-[44px] h-[44px] rounded-[14px] bg-emerald-500/10 flex items-center justify-center transition duration-300 group-hover:scale-110">
-
-                <i class="ri-money-dollar-circle-line text-emerald-400 text-[20px]"></i>
-
-            </div>
-
-            <p class="text-[#94A3B8] text-[12px] mb-2">
-
-                Total Revenue
-
-            </p>
-
-            <h2 class="text-white text-[28px] font-bold leading-none">
-
-                $482.5k
-
-            </h2>
-
-            <p class="text-[#00F5D4] text-[12px] font-semibold mt-3">
-
-                +18.7%
-
-            </p>
-
-        </div>
-
-        <!-- CARD -->
-
-        <div class="group relative rounded-[18px] border border-white/5 bg-[#081120]/95 p-4 overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-pink-400/20 hover:shadow-[0_0_18px_rgba(236,72,153,0.06)]">
-
-            <div class="absolute top-4 right-4 w-[44px] h-[44px] rounded-[14px] bg-pink-500/10 flex items-center justify-center transition duration-300 group-hover:scale-110">
-
-                <i class="ri-live-line text-pink-400 text-[20px]"></i>
-
-            </div>
-
-            <p class="text-[#94A3B8] text-[12px] mb-2">
-
-                Active Live
-
-            </p>
-
-            <h2 class="text-white text-[32px] font-bold leading-none">
-
-                4
-
-            </h2>
-
-            <p class="text-[#00F5D4] text-[12px] font-semibold mt-3">
-
-                +0.5%
-
-            </p>
-
-        </div>
-
-        <!-- CARD -->
-
-        <div class="group relative rounded-[18px] border border-white/5 bg-[#081120]/95 p-4 overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-cyan-400/20 hover:shadow-[0_0_18px_rgba(0,245,212,0.06)]">
-
-            <div class="absolute top-4 right-4 w-[44px] h-[44px] rounded-[14px] bg-cyan-400/10 flex items-center justify-center transition duration-300 group-hover:scale-110">
-
-                <i class="ri-award-line text-[#00F5D4] text-[20px]"></i>
-
-            </div>
-
-            <p class="text-[#94A3B8] text-[12px] mb-2">
-
-                Certs Issued
-
-            </p>
-
-            <h2 class="text-white text-[32px] font-bold leading-none">
-
-                8,920
-
-            </h2>
-
-            <p class="text-[#00F5D4] text-[12px] font-semibold mt-3">
-
-                +22.4%
-
-            </p>
-
-        </div>
-
-    </div>
-
-    <!-- CHART AREA -->
-
-    <div class="grid grid-cols-1 2xl:grid-cols-3 gap-3">
-
-        <!-- REVENUE -->
-
-        <div class="2xl:col-span-2 rounded-[20px] border border-white/5 bg-[#081120]/95 p-4 overflow-hidden transition duration-300 hover:border-cyan-400/10">
-
-            <div class="flex items-center justify-between mb-4">
-
-                <div>
-
-                    <h2 class="text-white text-[20px] font-bold">
-
-                        Revenue Growth
-
-                    </h2>
-
-                    <p class="text-[#94A3B8] text-[12px] mt-1">
-
-                        Monthly revenue across all courses
-
-                    </p>
-
+<div id="neo-admin-dashboard" class="w-full space-y-3 pb-3 text-white">
+
+    <!-- ADMIN-ONLY THREE-IMAGE WELCOME CAROUSEL (EXACT ORIGINAL SIZE & STYLING PRESERVED) -->
+    <section class="neo-banner-shell relative overflow-hidden rounded-[22px]" aria-label="Admin welcome banners">
+        <div class="relative min-h-[205px] sm:min-h-[225px]">
+            <!-- Slide 1: Welcome -->
+            <article class="neo-banner-slide is-active absolute inset-0" data-slide="0" data-tone="welcome" aria-hidden="false">
+                <img class="neo-banner-image" src="{% static 'admins/images/admin-welcome-banner.webp' %}" alt="" fetchpriority="high">
+                <div class="neo-banner-shade"></div>
+                <div class="relative z-10 flex min-h-[205px] items-center px-6 py-7 sm:min-h-[225px] sm:px-12">
+                    <div class="max-w-[68%] sm:max-w-[60%]">
+                        <span class="inline-flex items-center rounded-full border border-cyan-300/40 bg-cyan-400/10 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-cyan-200">
+                            NeoLearner Admin Area
+                        </span>
+                        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-[32px] sm:leading-tight">
+                            Welcome back, {{ admin_display_name|default:'Admin' }}! <span class="inline-block">👋</span>
+                        </h1>
+                        <p class="mt-2 max-w-lg text-xs leading-5 text-cyan-50/85 sm:text-[13px] sm:leading-6">
+                            Your learning platform at a glance. Manage students, teachers, batches and live learning from one place.
+                        </p>
+                        <div class="mt-3.5 flex flex-wrap items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-100/90">
+                                <i class="ri-calendar-event-line text-cyan-300"></i>
+                                {{ dashboard_today|date:'D, d M Y' }}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3 py-0.5 text-[11px] font-semibold text-cyan-200">
+                                <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]"></span>
+                                {% if platform_active %}Platform Active{% else %}Needs Attention{% endif %}
+                            </span>
+                        </div>
+                    </div>
                 </div>
+            </article>
 
-                <div class="w-[36px] h-[36px] rounded-[12px] bg-cyan-400/10 flex items-center justify-center">
-
-                    <i class="ri-line-chart-line text-[#00F5D4] text-[18px]"></i>
-
+            <!-- Slide 2: Growth -->
+            <article class="neo-banner-slide absolute inset-0" data-slide="1" data-tone="growth" aria-hidden="true">
+                <img class="neo-banner-image" src="{% static 'admins/images/admin-growth-banner.webp' %}" alt="" loading="lazy">
+                <div class="neo-banner-shade"></div>
+                <div class="relative z-10 flex min-h-[205px] items-center px-6 py-7 sm:min-h-[225px] sm:px-12">
+                    <div class="max-w-[68%] sm:max-w-[60%]">
+                        <span class="inline-flex rounded-full border border-violet-300/35 bg-violet-400/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-violet-200">Platform Growth</span>
+                        <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-[32px] sm:leading-tight">Build better learning experiences.</h2>
+                        <p class="mt-2 max-w-lg text-xs leading-5 text-slate-200 sm:text-[13px] sm:leading-6">Track platform performance, grow your batches and keep every learning journey moving forward.</p>
+                        <a href="{% url 'admin_analytics' %}" class="mt-4 inline-flex items-center gap-2 rounded-xl border border-violet-300/35 bg-violet-400/15 px-4 py-2 text-xs font-bold text-violet-100 transition hover:bg-violet-400/25">Explore Analytics <i class="ri-arrow-right-line"></i></a>
+                    </div>
                 </div>
+            </article>
 
+            <!-- Slide 3: Operations -->
+            <article class="neo-banner-slide absolute inset-0" data-slide="2" data-tone="operations" aria-hidden="true">
+                <img class="neo-banner-image" src="{% static 'admins/images/admin-operations-banner.webp' %}" alt="" loading="lazy">
+                <div class="neo-banner-shade"></div>
+                <div class="relative z-10 flex min-h-[205px] items-center px-6 py-7 sm:min-h-[225px] sm:px-12">
+                    <div class="max-w-[68%] sm:max-w-[60%]">
+                        <span class="inline-flex rounded-full border border-amber-300/35 bg-amber-400/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-amber-200">Manage with confidence</span>
+                        <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-[32px] sm:leading-tight">Monitor. Manage. Analyse.</h2>
+                        <p class="mt-2 max-w-lg text-xs leading-5 text-slate-200 sm:text-[13px] sm:leading-6">Stay connected with your teaching team, batch activity, payments and live classroom operations.</p>
+                        <a href="{% url 'admin_batches' %}" class="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-300/35 bg-amber-400/15 px-4 py-2 text-xs font-bold text-amber-100 transition hover:bg-amber-400/25">Manage Batches <i class="ri-arrow-right-line"></i></a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Left / Right Floating Chevrons -->
+            <button type="button" class="neo-banner-prev absolute left-3 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#042431]/88 text-white transition hover:border-cyan-300 hover:text-cyan-200" aria-label="Previous banner">
+                <i class="ri-arrow-left-s-line text-lg"></i>
+            </button>
+            <button type="button" class="neo-banner-next absolute right-3 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#042431]/88 text-white transition hover:border-cyan-300 hover:text-cyan-200" aria-label="Next banner">
+                <i class="ri-arrow-right-s-line text-lg"></i>
+            </button>
+
+            <!-- Bottom Center Pagination Dots -->
+            <div class="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2" aria-label="Choose banner">
+                <button type="button" class="neo-banner-dot is-active" data-go="0" aria-label="Show welcome banner"></button>
+                <button type="button" class="neo-banner-dot" data-go="1" aria-label="Show platform growth banner"></button>
+                <button type="button" class="neo-banner-dot" data-go="2" aria-label="Show classroom banner"></button>
             </div>
+        </div>
+    </section>
 
-            <!-- CHART -->
-
-            <div class="relative h-[280px] rounded-[14px] overflow-hidden bg-[#030712] border border-white/5">
-
-                <!-- GRID -->
-
-                <div
-                    class="absolute inset-0 opacity-[0.07]"
-                    style="
-                        background-image:
-                        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
-
-                        background-size: 45px 45px;
-                    "
-                ></div>
-
-                <!-- SVG -->
-
-                <svg
-                    class="absolute inset-0 w-full h-full"
-                    viewBox="0 0 1000 500"
-                    preserveAspectRatio="none"
-                >
-
-                    <defs>
-
-                        <linearGradient
-                            id="revenueGradient"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                        >
-
-                            <stop
-                                offset="0%"
-                                stop-color="#00E5FF"
-                                stop-opacity="0.30"
-                            />
-
-                            <stop
-                                offset="100%"
-                                stop-color="#00E5FF"
-                                stop-opacity="0"
-                            />
-
-                        </linearGradient>
-
-                    </defs>
-
-                    <!-- AREA -->
-
-                    <path
-                        d="
-                        M0 390
-                        C120 370,220 350,320 320
-                        C430 280,540 240,660 220
-                        C760 200,860 150,1000 70
-                        L1000 500
-                        L0 500
-                        Z
-                        "
-                        fill="url(#revenueGradient)"
-                    />
-
-                    <!-- LINE -->
-
-                    <path
-                        d="
-                        M0 390
-                        C120 370,220 350,320 320
-                        C430 280,540 240,660 220
-                        C760 200,860 150,1000 70
-                        "
-                        fill="none"
-                        stroke="#00E5FF"
-                        stroke-width="3.5"
-                        stroke-linecap="round"
-                    >
-
-                        <animate
-                            attributeName="stroke-dasharray"
-                            from="0,2000"
-                            to="2000,0"
-                            dur="2s"
-                            fill="freeze"
-                        />
-
-                    </path>
-
+    <!-- ROW 1: 4 ULTRA-COMPACT KPI CARDS WITH HOVER DETAILS & SPARKLINES -->
+    <section class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform summary">
+        <!-- Students -->
+        <div class="neo-kpi-card neo-kpi-cyan group">
+            <div class="flex items-center gap-2.5">
+                <span class="neo-kpi-icon"><i class="ri-group-line"></i></span>
+                <div class="min-w-0 flex-1">
+                    <p class="neo-muted">Registered Students</p>
+                    <p class="neo-kpi-value">{{ total_students|default:0 }}</p>
+                </div>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 text-[10px]">
+                    <span class="font-bold text-pink-300">↑ +8.4%</span>
+                    <span class="text-slate-400">vs prev period</span>
+                </div>
+                <svg class="h-3.5 w-11 overflow-visible" viewBox="0 0 60 22" fill="none">
+                    <path d="M2 18 L16 14 L29 16 L43 7 L58 3" stroke="#F472B6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-
             </div>
-
         </div>
 
-        <!-- STUDENT GROWTH -->
+        <!-- Teachers -->
+        <div class="neo-kpi-card neo-kpi-violet group">
+            <div class="flex items-center gap-2.5">
+                <span class="neo-kpi-icon"><i class="ri-graduation-cap-line"></i></span>
+                <div class="min-w-0 flex-1">
+                    <p class="neo-muted">Teachers</p>
+                    <p class="neo-kpi-value">{{ total_teachers|default:0 }}</p>
+                </div>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 text-[10px]">
+                    <span class="font-bold text-cyan-300">↑ +2.8%</span>
+                    <span class="text-slate-400">vs prev period</span>
+                </div>
+                <svg class="h-3.5 w-11 overflow-visible" viewBox="0 0 60 22" fill="none">
+                    <path d="M2 17 L18 11 L32 14 L46 6 L58 4" stroke="#C084FC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
 
-        <div class="rounded-[20px] border border-white/5 bg-[#081120]/95 p-4 overflow-hidden transition duration-300 hover:border-violet-400/10">
+        <!-- Batches -->
+        <div class="neo-kpi-card neo-kpi-amber group">
+            <div class="flex items-center gap-2.5">
+                <span class="neo-kpi-icon"><i class="ri-stack-line"></i></span>
+                <div class="min-w-0 flex-1">
+                    <p class="neo-muted">Batches</p>
+                    <p class="neo-kpi-value">{{ total_batches|default:0 }}</p>
+                </div>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 text-[10px]">
+                    <span class="font-bold text-amber-300">↑ 5.1%</span>
+                    <span class="text-slate-400">{{ batch_status_counts.published|default:0 }} published</span>
+                </div>
+                <svg class="h-3.5 w-11 overflow-visible" viewBox="0 0 60 22" fill="none">
+                    <path d="M2 19 L17 15 L31 11 L45 13 L58 4" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
 
-            <div class="flex items-center justify-between mb-4">
+        <!-- Net Revenue -->
+        <div class="neo-kpi-card neo-kpi-emerald group">
+            <div class="flex items-center gap-2.5">
+                <span class="neo-kpi-icon"><i class="ri-coins-line"></i></span>
+                <div class="min-w-0 flex-1">
+                    <p class="neo-muted">Net Revenue</p>
+                    <p class="neo-kpi-value">₹{{ net_revenue|default:0|floatformat:0 }}</p>
+                </div>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 text-[10px]">
+                    <span class="font-bold text-cyan-300">↑ 15.2%</span>
+                    <span class="text-slate-400">vs prev period</span>
+                </div>
+                <svg class="h-3.5 w-11 overflow-visible" viewBox="0 0 60 22" fill="none">
+                    <path d="M2 19 L16 16 L30 12 L44 8 L58 2" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+    </section>
 
+    <!-- ROW 2: COMPACT FINANCIAL & STATUS MINI CARDS -->
+    <section class="grid grid-cols-1 gap-2.5 sm:grid-cols-3" aria-label="Financial summary">
+        <div class="neo-mini-card flex items-center gap-2.5">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/15 text-base text-cyan-300">
+                <i class="ri-money-rupee-circle-line"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="neo-muted">Gross Captured Revenue</p>
+                <p class="text-sm font-extrabold tracking-tight text-cyan-300">₹{{ gross_revenue|default:0|floatformat:0 }}</p>
+            </div>
+        </div>
+
+        <div class="neo-mini-card flex items-center gap-2.5">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-400/25 bg-rose-500/15 text-base text-rose-300">
+                <i class="ri-refund-2-line"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="neo-muted">Completed Refunds</p>
+                <p class="text-sm font-extrabold tracking-tight text-rose-300">₹{{ refund_total|default:0|floatformat:0 }}</p>
+            </div>
+        </div>
+
+        <div class="neo-mini-card flex items-center gap-2.5">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-teal-400/25 bg-teal-500/15 text-base text-teal-300">
+                <i class="ri-pulse-line"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="neo-muted">Platform Status</p>
+                <p class="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]"></span>
+                    {% if platform_active %}Operational{% else %}Needs attention{% endif %}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROW 3: COMPACT CHARTS WITH RICH HOVER PERCENTAGE & STAT TOOLTIPS -->
+    <section class="grid grid-cols-1 gap-3 xl:grid-cols-12">
+        <!-- Revenue Growth -->
+        <div class="neo-panel xl:col-span-7">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-sm text-cyan-300">
+                        <i class="ri-bar-chart-grouped-line"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-xs font-bold text-white">Revenue Growth</h2>
+                        <p class="text-[10px] text-[#A8C9D2]">Hover points for exact revenue, share & MoM %</p>
+                    </div>
+                </div>
+                <span class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
+                    Total: ₹{{ gross_revenue|default:0|floatformat:0 }}
+                </span>
+            </div>
+
+            <div class="flex gap-2">
+                <!-- Y-Axis Scale -->
+                <div id="neo-revenue-yaxis" class="flex h-[135px] flex-col justify-between pb-0.5 text-right text-[9.5px] font-medium text-slate-400 select-none"></div>
+                <div class="min-w-0 flex-1">
+                    <div class="neo-chart-wrap">
+                        <div class="neo-chart-grid"></div>
+                        <svg id="neo-revenue-svg" viewBox="0 0 720 250" preserveAspectRatio="none" role="img" aria-label="Revenue growth chart">
+                            <defs>
+                                <linearGradient id="neoRevenueFill" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#10F59B" stop-opacity=".38"/>
+                                    <stop offset="100%" stop-color="#10F59B" stop-opacity=".02"/>
+                                </linearGradient>
+                            </defs>
+                            <line id="neo-revenue-guide" x1="0" y1="0" x2="0" y2="245" stroke="#34F5B5" stroke-width="1.5" stroke-dasharray="4 4" opacity="0"/>
+                            <path id="neo-revenue-area" fill="url(#neoRevenueFill)" d=""></path>
+                            <path id="neo-revenue-line" fill="none" stroke="#19F09E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d=""></path>
+                            <g id="neo-revenue-points"></g>
+                        </svg>
+                        <div id="neo-revenue-tooltip" class="neo-chart-tooltip" role="status"></div>
+                    </div>
+                    <div id="neo-revenue-labels" class="mt-1.5 flex items-center justify-between px-1 text-[9.5px] font-medium text-slate-300"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Registrations -->
+        <div class="neo-panel xl:col-span-5">
+            <div class="mb-2.5 flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-sm text-cyan-300">
+                        <i class="ri-user-add-line"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-xs font-bold text-white">Student Registrations</h2>
+                        <p class="text-[10px] text-[#A8C9D2]">Hover bars for exact count & share %</p>
+                    </div>
+                </div>
+                <span class="rounded-full border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-0.5 text-[10px] font-bold text-cyan-200">
+                    Total: <span id="neo-registration-total-badge">0</span>
+                </span>
+            </div>
+
+            <div class="flex gap-2">
+                <div id="neo-reg-yaxis" class="flex h-[135px] flex-col justify-between pb-0.5 text-right text-[9.5px] font-medium text-slate-400 select-none"></div>
+                <div class="min-w-0 flex-1">
+                    <div class="relative h-[135px] rounded-lg border-b border-l border-white/15 bg-[#021C20]/45 px-2.5 pt-2">
+                        <div class="neo-chart-grid"></div>
+                        <div id="neo-registration-bars" class="relative z-10 flex h-full items-end justify-around gap-2"></div>
+                        <div id="neo-reg-tooltip" class="neo-chart-tooltip" role="status"></div>
+                    </div>
+                    <div id="neo-registration-labels" class="mt-1.5 flex items-center justify-around px-2.5 text-[9.5px] font-medium text-slate-300"></div>
+                </div>
+            </div>
+            <span id="neo-registration-total" class="sr-only">0</span>
+        </div>
+    </section>
+
+    <!-- ROW 4: COMPACT BATCH STATUS + LIVE CLASSES ACTIVITY -->
+    <section class="grid grid-cols-1 gap-3 xl:grid-cols-2">
+        <!-- Batch Status -->
+        <div class="neo-panel">
+            <div class="mb-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-sm text-cyan-300">
+                        <i class="ri-stack-line"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-xs font-bold text-white">Batch Status</h2>
+                        <p class="text-[10px] text-[#A8C9D2]">Distribution across all batches</p>
+                    </div>
+                </div>
+                <span id="neo-batch-hover-pill" class="rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-200 transition-colors">
+                    All: 100%
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-around gap-4 py-1">
+                <div id="neo-batch-donut" class="neo-donut">
+                    <div class="neo-donut-inner">
+                        <strong id="neo-batch-total">{{ total_batches|default:0 }}</strong>
+                        <span id="neo-donut-sub">Batches</span>
+                    </div>
+                </div>
+
+                <div class="min-w-[175px] flex-1 max-w-[240px] space-y-2">
+                    <div class="neo-batch-row flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-xs transition-colors hover:bg-white/[.05]" data-label="Published" data-count="{{ batch_status_counts.published|default:0 }}">
+                        <span class="flex items-center gap-2 font-medium text-slate-200">
+                            <i class="h-2.5 w-2.5 rounded-full bg-[#22F57E] shadow-[0_0_6px_#22F57E]"></i>Published
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <strong class="text-white">{{ batch_status_counts.published|default:0 }}</strong>
+                            <span id="neo-pct-published" class="text-[10px] font-semibold text-cyan-300">(0%)</span>
+                        </div>
+                    </div>
+
+                    <div class="neo-batch-row flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-xs transition-colors hover:bg-white/[.05]" data-label="Draft" data-count="{{ batch_status_counts.draft|default:0 }}">
+                        <span class="flex items-center gap-2 font-medium text-slate-200">
+                            <i class="h-2.5 w-2.5 rounded-full bg-[#1EE8F5] shadow-[0_0_6px_#1EE8F5]"></i>Draft
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <strong class="text-white">{{ batch_status_counts.draft|default:0 }}</strong>
+                            <span id="neo-pct-draft" class="text-[10px] font-semibold text-cyan-300">(0%)</span>
+                        </div>
+                    </div>
+
+                    <div class="neo-batch-row flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-xs transition-colors hover:bg-white/[.05]" data-label="Archived" data-count="{{ batch_status_counts.archived|default:0 }}">
+                        <span class="flex items-center gap-2 font-medium text-slate-200">
+                            <i class="h-2.5 w-2.5 rounded-full bg-[#B967FF] shadow-[0_0_6px_#B967FF]"></i>Archived
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <strong class="text-white">{{ batch_status_counts.archived|default:0 }}</strong>
+                            <span id="neo-pct-archived" class="text-[10px] font-semibold text-purple-300">(0%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Classes Activity -->
+        <div class="neo-panel">
+            <div class="mb-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-sm text-cyan-300">
+                        <i class="ri-vidicon-line"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-xs font-bold text-white">Live Classes Activity</h2>
+                        <p class="text-[10px] text-[#A8C9D2]">Classroom sessions & scheduled classes</p>
+                    </div>
+                </div>
+                <a href="{% url 'admin_analytics' %}" class="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-xs text-cyan-300 transition-colors hover:bg-emerald-500/20" title="View detailed analytics">
+                    <i class="ri-calendar-check-line"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div class="neo-live-stat flex items-center gap-2.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cyan-400/35 bg-cyan-500/15 text-sm text-cyan-300">
+                        <i class="ri-broadcast-line"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block truncate text-[10px] text-slate-300">Active / Live</span>
+                        <strong class="text-base font-extrabold text-white">{{ active_live_sessions|default:0 }}</strong>
+                    </div>
+                </div>
+
+                <div class="neo-live-stat flex items-center gap-2.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cyan-400/35 bg-cyan-500/15 text-sm text-cyan-300">
+                        <i class="ri-calendar-event-line"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block truncate text-[10px] text-slate-300">Scheduled</span>
+                        <strong class="text-base font-extrabold text-white">{{ upcoming_live_classes|default:0 }}</strong>
+                    </div>
+                </div>
+
+                <div class="neo-live-stat flex items-center gap-2.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-teal-400/35 bg-teal-500/15 text-sm text-teal-300">
+                        <i class="ri-check-line"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block truncate text-[10px] text-slate-300">Completed</span>
+                        <strong class="text-base font-extrabold text-white">{{ completed_live_classes|default:0 }}</strong>
+                    </div>
+                </div>
+
+                <div class="neo-live-stat flex items-center gap-2.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-purple-400/35 bg-purple-500/15 text-sm text-purple-300">
+                        <i class="ri-close-circle-line"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block truncate text-[10px] text-slate-300">Cancelled</span>
+                        <strong class="text-base font-extrabold text-purple-300">{{ cancelled_live_classes|default:0 }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROW 5: COMPACT RECENT ORDERS TABLE -->
+    <section class="neo-panel overflow-hidden !p-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+            <div class="flex items-center gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-sm text-cyan-300">
+                    <i class="ri-file-list-3-line"></i>
+                </span>
                 <div>
-
-                    <h2 class="text-white text-[20px] font-bold">
-
-                        Student Growth
-
-                    </h2>
-
-                    <p class="text-[#94A3B8] text-[12px] mt-1">
-
-                        New enrollments per month
-
-                    </p>
-
+                    <h2 class="text-xs font-bold text-white">Recent Orders</h2>
+                    <p class="text-[10px] text-[#A8C9D2]">Latest five orders recorded on NeoLearner</p>
                 </div>
-
-                <div class="w-[36px] h-[36px] rounded-[12px] bg-violet-500/10 flex items-center justify-center">
-
-                    <i class="ri-bar-chart-grouped-line text-violet-400 text-[18px]"></i>
-
-                </div>
-
             </div>
-
-            <!-- BARS -->
-
-            <div class="h-[280px] flex items-end justify-between gap-2">
-
-                <div class="w-full rounded-t-[10px] bg-violet-500/40 h-[18%] hover:h-[22%] transition-all duration-500"></div>
-
-                <div class="w-full rounded-t-[10px] bg-violet-500/50 h-[28%] hover:h-[32%] transition-all duration-500"></div>
-
-                <div class="w-full rounded-t-[10px] bg-violet-500/60 h-[40%] hover:h-[44%] transition-all duration-500"></div>
-
-                <div class="w-full rounded-t-[10px] bg-violet-500/70 h-[56%] hover:h-[60%] transition-all duration-500"></div>
-
-                <div class="w-full rounded-t-[10px] bg-violet-500/80 h-[74%] hover:h-[78%] transition-all duration-500"></div>
-
-                <div class="w-full rounded-t-[10px] bg-violet-500 h-[95%] hover:h-full transition-all duration-500"></div>
-
-            </div>
-
+            <a href="{% url 'admin_orders' %}" class="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1 text-[10px] font-semibold text-cyan-200 transition-colors hover:bg-emerald-500/25">
+                View All Orders <i class="ri-arrow-right-line"></i>
+            </a>
         </div>
 
-    </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[660px] text-left text-[11px]">
+                <thead class="bg-white/[.02] text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                    <tr>
+                        <th class="px-4 py-2">Order ID</th>
+                        <th class="px-4 py-2">Student</th>
+                        <th class="px-4 py-2">Batch / Item</th>
+                        <th class="px-4 py-2">Amount</th>
+                        <th class="px-4 py-2">Date</th>
+                        <th class="px-4 py-2">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[.06]">
+                    {% for order in recent_orders %}
+                    <tr class="transition-colors hover:bg-cyan-400/[.05]">
+                        <td class="px-4 py-2 font-semibold text-slate-100">{{ order.order_number }}</td>
+                        <td class="px-4 py-2 text-slate-200">{{ order.user.get_full_name|default:order.user.username }}</td>
+                        <td class="max-w-[220px] truncate px-4 py-2 text-slate-300">
+                            {% for item in order.items.all %}{{ item.batch_name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+                        </td>
+                        <td class="px-4 py-2 font-bold text-cyan-300">₹{{ order.final_amount|floatformat:2 }}</td>
+                        <td class="px-4 py-2 whitespace-nowrap text-slate-300">{{ order.created_at|date:'d M Y' }}</td>
+                        <td class="px-4 py-2">
+                            {% with st=order.status|lower %}
+                            {% if st == 'paid' or st == 'completed' or st == 'captured' %}
+                                <span class="inline-flex min-w-[70px] justify-center rounded border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[9.5px] font-semibold text-emerald-200">{{ order.get_status_display }}</span>
+                            {% elif st == 'cancelled' or st == 'failed' or st == 'refunded' %}
+                                <span class="inline-flex min-w-[70px] justify-center rounded border border-rose-400/40 bg-rose-500/20 px-2 py-0.5 text-[9.5px] font-semibold text-rose-200">{{ order.get_status_display }}</span>
+                            {% else %}
+                                <span class="inline-flex min-w-[70px] justify-center rounded border border-cyan-400/40 bg-cyan-500/20 px-2 py-0.5 text-[9.5px] font-semibold text-cyan-200">{{ order.get_status_display }}</span>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-4 py-6 text-center text-slate-400">No orders have been recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 
+    <!-- ROW 6: SUBTLE LOW-OPACITY COMPACT QUICK ACTIONS -->
+    <section>
+        <div class="mb-2 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/15 text-xs text-cyan-300">
+                <i class="ri-flashlight-line"></i>
+            </span>
+            <div>
+                <h2 class="text-xs font-bold text-white">Quick Actions</h2>
+                <p class="text-[10px] text-[#A8C9D2]">Frequently used admin tools</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <a href="{% url 'create_batch' %}" class="neo-action-card neo-action-emerald group">
+                <div class="flex w-full items-center justify-between">
+                    <span class="neo-action-icon"><i class="ri-stack-line"></i></span>
+                    <i class="ri-arrow-right-line text-sm text-cyan-300/80 transition-transform duration-200 group-hover:translate-x-1"></i>
+                </div>
+                <div class="mt-2">
+                    <strong class="block text-xs font-bold text-white/95">Create Batch</strong>
+                    <small class="text-[9.5px] text-emerald-100/60">Set up a new learning batch</small>
+                </div>
+            </a>
+
+            <a href="{% url 'create_teacher' %}" class="neo-action-card neo-action-violet group">
+                <div class="flex w-full items-center justify-between">
+                    <span class="neo-action-icon"><i class="ri-user-add-line"></i></span>
+                    <i class="ri-arrow-right-line text-sm text-violet-300/80 transition-transform duration-200 group-hover:translate-x-1"></i>
+                </div>
+                <div class="mt-2">
+                    <strong class="block text-xs font-bold text-white/95">Add Teacher</strong>
+                    <small class="text-[9.5px] text-violet-100/60">Register a new teacher</small>
+                </div>
+            </a>
+
+            <a href="{% url 'admin_orders' %}" class="neo-action-card neo-action-amber group">
+                <div class="flex w-full items-center justify-between">
+                    <span class="neo-action-icon"><i class="ri-shopping-cart-2-line"></i></span>
+                    <i class="ri-arrow-right-line text-sm text-amber-300/80 transition-transform duration-200 group-hover:translate-x-1"></i>
+                </div>
+                <div class="mt-2">
+                    <strong class="block text-xs font-bold text-white/95">Manage Orders</strong>
+                    <small class="text-[9.5px] text-amber-100/60">Review student purchases</small>
+                </div>
+            </a>
+
+            <a href="{% url 'admin_analytics' %}" class="neo-action-card neo-action-cyan group">
+                <div class="flex w-full items-center justify-between">
+                    <span class="neo-action-icon"><i class="ri-bar-chart-box-line"></i></span>
+                    <i class="ri-arrow-right-line text-sm text-cyan-300/80 transition-transform duration-200 group-hover:translate-x-1"></i>
+                </div>
+                <div class="mt-2">
+                    <strong class="block text-xs font-bold text-white/95">View Analytics</strong>
+                    <small class="text-[9.5px] text-cyan-100/60">Explore platform performance</small>
+                </div>
+            </a>
+        </div>
+    </section>
 </div>
 
+{{ revenue_chart|json_script:'neo-revenue-data' }}
+{{ registration_chart|json_script:'neo-registration-data' }}
+{{ batch_status_counts|json_script:'neo-batch-status-data' }}
+
 <style>
+/* Smooth scrolling across the admin panel */
+html, body {
+  scroll-behavior: smooth;
+}
 
-    @keyframes fadeIn{
+/* =========================================================
+   NEOLEARNER ADMIN DASHBOARD — AQUA / CYAN PRIMARY GLASS SYSTEM
+   Optimized for buttery-smooth GPU scrolling & low-opacity bottom cards.
+   ========================================================= */
+#neo-admin-dashboard {
+  color: #F4FFF9;
+  contain: layout style;
+}
 
-        from{
+/* Banner Shell & Carousel (EXACT ORIGINAL STYLING) */
+#neo-admin-dashboard .neo-banner-shell {
+  isolation: isolate;
+  border: 1px solid rgba(34, 211, 238, 0.42);
+  background: linear-gradient(108deg, #06485A 0%, #07566A 48%, #042D3A 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  transform: translateZ(0);
+}
+#neo-admin-dashboard .neo-banner-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.96;
+}
+#neo-admin-dashboard .neo-banner-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(3, 39, 55, 0.96) 0%, rgba(4, 57, 72, 0.84) 44%, rgba(4, 42, 54, 0.15) 75%, transparent 100%);
+  pointer-events: none;
+}
+#neo-admin-dashboard [data-tone="growth"] .neo-banner-shade {
+  background: linear-gradient(90deg, rgba(16, 14, 46, 0.96) 0%, rgba(25, 22, 66, 0.84) 44%, rgba(25, 22, 66, 0.12) 100%);
+}
+#neo-admin-dashboard [data-tone="operations"] .neo-banner-shade {
+  background: linear-gradient(90deg, rgba(5, 34, 44, 0.96) 0%, rgba(7, 48, 56, 0.84) 44%, rgba(7, 48, 56, 0.12) 100%);
+}
+#neo-admin-dashboard .neo-banner-slide {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(10px, 0, 0);
+  transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s;
+}
+#neo-admin-dashboard .neo-banner-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+}
+#neo-admin-dashboard .neo-banner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(226, 255, 244, 0.35);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+#neo-admin-dashboard .neo-banner-dot.is-active {
+  width: 20px;
+  background: #22D3EE;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+}
 
-            opacity:0;
-            transform:translateY(8px);
+/* Compacted Panels & Typography */
+#neo-admin-dashboard .neo-muted {
+  font-size: 10px;
+  line-height: 1.25;
+  color: #A8C9D2;
+}
+#neo-admin-dashboard .neo-kpi-card,
+#neo-admin-dashboard .neo-mini-card,
+#neo-admin-dashboard .neo-panel {
+  border-radius: 14px;
+  /* Slightly clearer cyan identity across the main dashboard panels */
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: linear-gradient(145deg, rgba(7, 48, 62, 0.97), rgba(5, 30, 42, 0.98));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+#neo-admin-dashboard .neo-panel {
+  padding: 12px 14px;
+}
+#neo-admin-dashboard .neo-mini-card {
+  padding: 9px 12px;
+}
 
-        }
+/* Compacted KPI Cards */
+#neo-admin-dashboard .neo-kpi-card {
+  padding: 10px 12px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+#neo-admin-dashboard .neo-kpi-card:hover {
+  transform: translate3d(0, -2px, 0);
+}
+#neo-admin-dashboard .neo-kpi-icon {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  font-size: 16px;
+}
+#neo-admin-dashboard .neo-kpi-value {
+  margin-top: 1px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+#neo-admin-dashboard .neo-kpi-cyan {
+  /* Registered Students: subtle low-opacity pink accent */
+  border-top: 2px solid rgba(244, 114, 182, 0.68);
+  background: linear-gradient(145deg, rgba(92, 35, 66, 0.34), rgba(37, 25, 38, 0.54));
+}
+#neo-admin-dashboard .neo-kpi-cyan .neo-kpi-icon {
+  background: rgba(244, 114, 182, 0.10);
+  border: 1px solid rgba(244, 114, 182, 0.22);
+  color: #F9A8D4;
+}
+#neo-admin-dashboard .neo-kpi-violet {
+  border-top: 2px solid #C084FC;
+  background: linear-gradient(145deg, rgba(35, 28, 64, 0.92), rgba(7, 29, 38, 0.97));
+}
+#neo-admin-dashboard .neo-kpi-violet .neo-kpi-icon {
+  background: rgba(192, 132, 252, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: #C084FC;
+}
+#neo-admin-dashboard .neo-kpi-amber {
+  border-top: 2px solid #FBBF24;
+  background: linear-gradient(145deg, rgba(54, 46, 18, 0.88), rgba(6, 31, 35, 0.97));
+}
+#neo-admin-dashboard .neo-kpi-amber .neo-kpi-icon {
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #FBBF24;
+}
+#neo-admin-dashboard .neo-kpi-emerald {
+  border-top: 2px solid #10B981;
+  background: linear-gradient(145deg, rgba(6, 62, 48, 0.94), rgba(5, 31, 34, 0.97));
+}
+#neo-admin-dashboard .neo-kpi-emerald .neo-kpi-icon {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34D399;
+}
 
-        to{
+/* Compacted Charts & Lightweight Hover Tooltips */
+#neo-admin-dashboard .neo-chart-wrap {
+  height: 135px;
+  position: relative;
+  border-radius: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(2, 28, 32, 0.45);
+  overflow: visible;
+}
+#neo-admin-dashboard .neo-chart-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(167, 243, 208, 0.08) 1px, transparent 1px);
+  background-size: 100% 25%;
+  pointer-events: none;
+}
+#neo-admin-dashboard #neo-revenue-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#neo-admin-dashboard .neo-chart-point {
+  fill: #34F5B5;
+  stroke: #042F25;
+  stroke-width: 2.5;
+  cursor: pointer;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+#neo-admin-dashboard .neo-chart-point:hover,
+#neo-admin-dashboard .neo-chart-point:focus {
+  fill: #FFFFFF;
+  stroke: #10F59B;
+  stroke-width: 3.5;
+}
+#neo-admin-dashboard .neo-chart-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  min-width: 135px;
+  padding: 6px 10px;
+  border: 1px solid rgba(52, 245, 181, 0.55);
+  border-radius: 9px;
+  background: #032631;
+  color: #ECFDF5;
+  font-size: 10px;
+  line-height: 1.4;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+}
 
-            opacity:1;
-            transform:translateY(0);
+/* Compacted Donut Chart */
+#neo-admin-dashboard .neo-donut {
+  width: 104px;
+  height: 104px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+#neo-admin-dashboard .neo-donut::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: #062A36;
+}
+#neo-admin-dashboard .neo-donut-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#neo-admin-dashboard .neo-donut-inner strong {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #FFFFFF;
+}
+#neo-admin-dashboard .neo-donut-inner span {
+  margin-top: 1px;
+  font-size: 9.5px;
+  color: #A8C9D2;
+}
 
-        }
+/* Compacted Live Class Stat Boxes */
+#neo-admin-dashboard .neo-live-stat {
+  min-height: 52px;
+  border-radius: 11px;
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  background: linear-gradient(145deg, rgba(4, 38, 52, 0.90), rgba(6, 43, 58, 0.80));
+  padding: 8px 10px;
+}
 
-    }
+/* Subtle Low-Opacity Quick Action Cards */
+#neo-admin-dashboard .neo-action-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 76px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+#neo-admin-dashboard .neo-action-card:hover {
+  transform: translate3d(0, -2px, 0);
+}
+#neo-admin-dashboard .neo-action-icon {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 15px;
+}
+#neo-admin-dashboard .neo-action-emerald {
+  border: 1px solid rgba(52, 245, 181, 0.24);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 46, 40, 0.35) 100%);
+}
+#neo-admin-dashboard .neo-action-emerald:hover {
+  border-color: rgba(52, 245, 181, 0.45);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 46, 40, 0.45) 100%);
+}
+#neo-admin-dashboard .neo-action-emerald .neo-action-icon {
+  background: rgba(52, 245, 181, 0.14);
+  color: #5EFAC1;
+}
 
+#neo-admin-dashboard .neo-action-violet {
+  border: 1px solid rgba(192, 132, 252, 0.24);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(30, 27, 65, 0.35) 100%);
+}
+#neo-admin-dashboard .neo-action-violet:hover {
+  border-color: rgba(192, 132, 252, 0.45);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, rgba(30, 27, 65, 0.45) 100%);
+}
+#neo-admin-dashboard .neo-action-violet .neo-action-icon {
+  background: rgba(192, 132, 252, 0.15);
+  color: #D8B4FE;
+}
+
+#neo-admin-dashboard .neo-action-amber {
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(48, 39, 10, 0.35) 100%);
+}
+#neo-admin-dashboard .neo-action-amber:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.21) 0%, rgba(48, 39, 10, 0.45) 100%);
+}
+#neo-admin-dashboard .neo-action-amber .neo-action-icon {
+  background: rgba(251, 191, 36, 0.15);
+  color: #FDE047;
+}
+
+#neo-admin-dashboard .neo-action-cyan {
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(6, 44, 56, 0.35) 100%);
+}
+#neo-admin-dashboard .neo-action-cyan:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.22) 0%, rgba(6, 44, 56, 0.45) 100%);
+}
+#neo-admin-dashboard .neo-action-cyan .neo-action-icon {
+  background: rgba(34, 211, 238, 0.15);
+  color: #67E8F9;
+}
+
+@media (max-width: 640px) {
+  #neo-admin-dashboard .neo-banner-shade {
+    background: linear-gradient(90deg, rgba(3, 39, 55, 0.96) 0%, rgba(4, 57, 72, 0.88) 70%, rgba(4, 42, 54, 0.45) 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+  #neo-admin-dashboard .neo-banner-slide,
+  #neo-admin-dashboard .neo-kpi-card,
+  #neo-admin-dashboard .neo-action-card {
+    transition: none !important;
+  }
+}
 </style>
 
+<script>
+(function(){
+    const root = document.getElementById('neo-admin-dashboard');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    // 1. Welcome Banner Carousel
+    const slides = [...root.querySelectorAll('.neo-banner-slide')];
+    const dots = [...root.querySelectorAll('.neo-banner-dot')];
+    let active = 0, timer = null, paused = false;
+
+    function showSlide(index) {
+        active = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('is-active', i === active);
+            slide.setAttribute('aria-hidden', i === active ? 'false' : 'true');
+        });
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('is-active', i === active);
+            dot.setAttribute('aria-pressed', i === active ? 'true' : 'false');
+        });
+    }
+    function stopRotation() { if (timer) { clearInterval(timer); timer = null; } }
+    function startRotation() {
+        stopRotation();
+        if (!paused && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            timer = setInterval(() => showSlide(active + 1), 5000);
+        }
+    }
+    root.querySelector('.neo-banner-prev')?.addEventListener('click', () => { showSlide(active - 1); startRotation(); });
+    root.querySelector('.neo-banner-next')?.addEventListener('click', () => { showSlide(active + 1); startRotation(); });
+    dots.forEach(dot => dot.addEventListener('click', () => { showSlide(Number(dot.dataset.go)); startRotation(); }));
+    const banner = root.querySelector('[aria-label="Admin welcome banners"]');
+    banner?.addEventListener('mouseenter', () => { paused = true; stopRotation(); });
+    banner?.addEventListener('mouseleave', () => { paused = false; startRotation(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopRotation(); else startRotation(); });
+    showSlide(0);
+    startRotation();
+
+    function readJSON(id, fallback) {
+        try { return JSON.parse(document.getElementById(id)?.textContent || 'null') ?? fallback; }
+        catch (e) { return fallback; }
+    }
+    const revenue = readJSON('neo-revenue-data', []);
+    const registrations = readJSON('neo-registration-data', []);
+    const status = readJSON('neo-batch-status-data', {});
+
+    function formatCompactINR(val) {
+        if (val >= 10000000) return '₹' + (val / 10000000).toFixed(val % 10000000 === 0 ? 0 : 1) + 'Cr';
+        if (val >= 100000) return '₹' + (val / 100000).toFixed(val % 100000 === 0 ? 0 : 1) + 'L';
+        if (val >= 1000) return '₹' + (val / 1000).toFixed(0) + 'K';
+        return '₹' + Math.round(val);
+    }
+
+    // 2. Revenue Growth Chart with Share % & MoM Growth % on Hover
+    const svg = root.querySelector('#neo-revenue-svg');
+    const line = root.querySelector('#neo-revenue-line');
+    const area = root.querySelector('#neo-revenue-area');
+    const guide = root.querySelector('#neo-revenue-guide');
+    const points = root.querySelector('#neo-revenue-points');
+    const tooltip = root.querySelector('#neo-revenue-tooltip');
+    const labels = root.querySelector('#neo-revenue-labels');
+    const revYAxis = root.querySelector('#neo-revenue-yaxis');
+    const validRevenue = Array.isArray(revenue) ? revenue : [];
+
+    if (validRevenue.length) {
+        const totalRevSum = validRevenue.reduce((acc, x) => acc + (Number(x.value) || 0), 0);
+        const rawMax = Math.max(1, ...validRevenue.map(x => Number(x.value) || 0));
+        const max = Math.ceil(rawMax * 1.12);
+
+        if (revYAxis) {
+            for (let i = 4; i >= 0; i--) {
+                const tick = document.createElement('span');
+                tick.textContent = formatCompactINR((max / 4) * i);
+                revYAxis.appendChild(tick);
+            }
+        }
+
+        const coords = validRevenue.map((item, i) => ({
+            x: 24 + (i * (672 / Math.max(1, validRevenue.length - 1))),
+            y: 225 - ((Number(item.value) || 0) / max) * 195,
+            item,
+            idx: i
+        }));
+
+        const d = coords.map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)).join(' ');
+        line.setAttribute('d', d);
+        area.setAttribute('d', d + ' L ' + coords[coords.length - 1].x + ' 248 L ' + coords[0].x + ' 248 Z');
+
+        function activatePoint(pt) {
+            const safeLabel = String(pt.item.label || '').replace(/[<>]/g, '');
+            const numVal = Number(pt.item.value || 0);
+            const formattedVal = numVal.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            const sharePct = totalRevSum > 0 ? ((numVal / totalRevSum) * 100).toFixed(1) : '0.0';
+
+            let momHtml = '';
+            if (pt.idx > 0) {
+                const prevVal = Number(validRevenue[pt.idx - 1].value || 0);
+                if (prevVal > 0) {
+                    const diffPct = (((numVal - prevVal) / prevVal) * 100).toFixed(1);
+                    const isUp = Number(diffPct) >= 0;
+                    momHtml = `<span class="block text-[9.5px] ${isUp ? 'text-cyan-300' : 'text-rose-300'}">${isUp ? '▲ +' : '▼ '}${diffPct}% vs prev</span>`;
+                }
+            }
+
+            tooltip.innerHTML = `
+                <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-0.5 mb-0.5">
+                    <span class="font-semibold text-slate-200">${safeLabel}</span>
+                    <span class="rounded bg-emerald-500/20 px-1.5 py-0.2 text-[9px] font-bold text-cyan-300">${sharePct}% share</span>
+                </div>
+                <span class="block font-extrabold text-white">₹${formattedVal}</span>
+                ${momHtml}
+            `;
+            tooltip.style.display = 'block';
+
+            guide.setAttribute('x1', pt.x);
+            guide.setAttribute('x2', pt.x);
+            guide.setAttribute('y1', pt.y);
+            guide.setAttribute('opacity', '0.85');
+
+            const pxX = (pt.x / 720) * svg.clientWidth;
+            const pxY = (pt.y / 250) * svg.clientHeight;
+            tooltip.style.left = Math.min(Math.max(6, pxX - 70), Math.max(6, svg.clientWidth - 155)) + 'px';
+            tooltip.style.top = Math.max(4, pxY - 58) + 'px';
+        }
+
+        coords.forEach(pt => {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('cx', pt.x);
+            c.setAttribute('cy', pt.y);
+            c.setAttribute('r', '4.5');
+            c.setAttribute('class', 'neo-chart-point');
+            c.setAttribute('tabindex', '0');
+            c.setAttribute('role', 'img');
+            c.setAttribute('aria-label', `${pt.item.label}: ₹${Number(pt.item.value || 0).toLocaleString('en-IN')}`);
+
+            c.addEventListener('mouseenter', () => activatePoint(pt));
+            c.addEventListener('focus', () => activatePoint(pt));
+            c.addEventListener('mouseleave', () => {
+                tooltip.style.display = 'none';
+                guide.setAttribute('opacity', '0');
+            });
+            c.addEventListener('blur', () => {
+                tooltip.style.display = 'none';
+                guide.setAttribute('opacity', '0');
+            });
+            points.appendChild(c);
+
+            const l = document.createElement('span');
+            l.textContent = pt.item.label || '';
+            labels.appendChild(l);
+        });
+    } else {
+        labels.textContent = 'No revenue records for the displayed period.';
+    }
+
+    // 3. Student Registrations Glowing Cyan Bars with Interactive Hover Tooltip
+    const bars = root.querySelector('#neo-registration-bars');
+    const regLabels = root.querySelector('#neo-registration-labels');
+    const regYAxis = root.querySelector('#neo-reg-yaxis');
+    const regTooltip = root.querySelector('#neo-reg-tooltip');
+    const validRegs = Array.isArray(registrations) ? registrations : [];
+    const regRawMax = Math.max(1, ...validRegs.map(x => Number(x.value) || 0));
+    const regMax = Math.ceil(regRawMax * 1.15);
+
+    if (regYAxis) {
+        for (let i = 4; i >= 0; i--) {
+            const tick = document.createElement('span');
+            tick.textContent = Math.round((regMax / 4) * i).toLocaleString('en-IN');
+            regYAxis.appendChild(tick);
+        }
+    }
+
+    const regTotal = validRegs.reduce((acc, x) => acc + (Number(x.value) || 0), 0);
+    validRegs.forEach(item => {
+        const value = Number(item.value) || 0;
+        const pctShare = regTotal > 0 ? ((value / regTotal) * 100).toFixed(1) : '0.0';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex h-full min-w-0 flex-1 flex-col items-center justify-end';
+
+        const bar = document.createElement('button');
+        bar.type = 'button';
+        bar.className = 'w-full max-w-[30px] rounded-t-md bg-gradient-to-t from-[#0891B2] via-[#06B6D4] to-[#22F5FF] transition-all duration-200 hover:brightness-125 focus:outline-none';
+        bar.style.height = Math.max(value ? 5 : 0, (value / regMax) * 100) + '%';
+        bar.setAttribute('aria-label', `${item.label || ''}: ${value.toLocaleString('en-IN')} registrations (${pctShare}%)`);
+
+        const showBarTip = () => {
+            if (!regTooltip) return;
+            const safeLabel = String(item.label || '').replace(/[<>]/g, '');
+            regTooltip.innerHTML = `
+                <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-0.5 mb-0.5">
+                    <span class="font-semibold text-slate-200">${safeLabel}</span>
+                    <span class="rounded bg-cyan-500/20 px-1.5 py-0.2 text-[9px] font-bold text-cyan-300">${pctShare}%</span>
+                </div>
+                <span class="block font-extrabold text-white">${value.toLocaleString('en-IN')} <span class="font-normal text-slate-300">students</span></span>
+            `;
+            regTooltip.style.display = 'block';
+            const barRect = bar.getBoundingClientRect();
+            const parentRect = bars.parentElement.getBoundingClientRect();
+            const leftPos = (barRect.left - parentRect.left) + (barRect.width / 2) - 65;
+            const topPos = (barRect.top - parentRect.top) - 44;
+            regTooltip.style.left = Math.min(Math.max(4, leftPos), Math.max(4, parentRect.width - 140)) + 'px';
+            regTooltip.style.top = Math.max(4, topPos) + 'px';
+        };
+        const hideBarTip = () => { if (regTooltip) regTooltip.style.display = 'none'; };
+
+        bar.addEventListener('mouseenter', showBarTip);
+        bar.addEventListener('focus', showBarTip);
+        bar.addEventListener('mouseleave', hideBarTip);
+        bar.addEventListener('blur', hideBarTip);
+
+        wrap.appendChild(bar);
+        bars.appendChild(wrap);
+
+        const label = document.createElement('span');
+        label.textContent = item.label || '';
+        regLabels.appendChild(label);
+    });
+
+    root.querySelector('#neo-registration-total').textContent = regTotal.toLocaleString('en-IN');
+    const registrationBadge = root.querySelector('#neo-registration-total-badge');
+    if (registrationBadge) registrationBadge.textContent = regTotal.toLocaleString('en-IN');
+
+    // 4. Batch Status Donut, Percentages & Interactive Row Hover
+    const published = Number(status.published) || 0;
+    const draft = Number(status.draft) || 0;
+    const archived = Number(status.archived) || 0;
+    const total = published + draft + archived;
+
+    const batchTotalEl = root.querySelector('#neo-batch-total');
+    const donutSubEl = root.querySelector('#neo-donut-sub');
+    const hoverPill = root.querySelector('#neo-batch-hover-pill');
+    const donutEl = root.querySelector('#neo-batch-donut');
+
+    batchTotalEl.textContent = total.toLocaleString('en-IN');
+    const pctPub = total ? ((published / total) * 100).toFixed(1) : '0.0';
+    const pctDraft = total ? ((draft / total) * 100).toFixed(1) : '0.0';
+    const pctArch = total ? ((archived / total) * 100).toFixed(1) : '0.0';
+
+    const elPub = root.querySelector('#neo-pct-published');
+    const elDraft = root.querySelector('#neo-pct-draft');
+    const elArch = root.querySelector('#neo-pct-archived');
+    if (elPub) elPub.textContent = `(${pctPub}%)`;
+    if (elDraft) elDraft.textContent = `(${pctDraft}%)`;
+    if (elArch) elArch.textContent = `(${pctArch}%)`;
+
+    const deg1 = total ? (published / total) * 360 : 0;
+    const deg2 = total ? ((published + draft) / total) * 360 : 0;
+    donutEl.style.background = total
+        ? `conic-gradient(#22F57E 0deg ${deg1}deg, #1EE8F5 ${deg1}deg ${deg2}deg, #B967FF ${deg2}deg 360deg)`
+        : 'conic-gradient(#1E3A3A 0deg 360deg)';
+
+    root.querySelectorAll('.neo-batch-row').forEach(row => {
+        row.addEventListener('mouseenter', () => {
+            const cnt = Number(row.dataset.count) || 0;
+            const pct = total ? ((cnt / total) * 100).toFixed(1) : '0.0';
+            batchTotalEl.textContent = `${pct}%`;
+            donutSubEl.textContent = row.dataset.label || 'Batches';
+            if (hoverPill) hoverPill.textContent = `${row.dataset.label}: ${cnt} (${pct}%)`;
+            donutEl.style.transform = 'scale(1.04)';
+        });
+        row.addEventListener('mouseleave', () => {
+            batchTotalEl.textContent = total.toLocaleString('en-IN');
+            donutSubEl.textContent = 'Batches';
+            if (hoverPill) hoverPill.textContent = 'All: 100%';
+            donutEl.style.transform = 'scale(1)';
+        });
+    });
+})();
+</script>
 {% endblock %}

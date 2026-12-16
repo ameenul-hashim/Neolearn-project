@@ -6,6 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}NeoLearn Admin{% endblock %}</title>
 
+    <!-- Apply the saved desktop sidebar state before the browser paints the page. -->
+    <script>
+        (function () {
+            try {
+                if (window.innerWidth >= 1024 && window.localStorage.getItem('neolearner_admin_sidebar_collapsed') === '1') {
+                    document.documentElement.classList.add('admin-sidebar-pre-collapsed');
+                }
+            } catch (error) { /* The default expanded layout remains usable. */ }
+        })();
+    </script>
+
     <!-- Same base libraries and typography as the Student shell -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css">
@@ -59,26 +70,111 @@
             text-decoration: none;
             transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
         }
-        .admin-nav-link:hover { background: rgba(255,255,255,.05); color: #fff; }
+        .admin-nav-link { color: #B7C8D3; }
+        /* Navigation icons keep one consistent aqua colour in every state. */
+        .admin-nav-link .nav-icon {
+            color: #45DCCB !important;
+            transition: transform 180ms ease;
+        }
+        .admin-nav-link:hover {
+            background: rgba(0,214,160,.12);
+            border-color: rgba(0,214,160,.22);
+            color: #F4FFFB;
+        }
+        .admin-nav-link:hover .nav-icon { color: #45DCCB !important; transform: translateX(1px); }
         .admin-nav-link.active {
-            border-color: rgba(0,245,212,.08);
-            background: linear-gradient(90deg, rgba(0,255,224,.14), rgba(0,255,224,.03));
-            color: #00F5D4;
+            border-color: rgba(0,214,160,.30);
+            background: linear-gradient(100deg, rgba(0,214,160,.25), rgba(0,214,160,.12) 72%, rgba(0,214,160,.06));
+            color: #EFFFF8;
+            box-shadow: inset 3px 0 0 #00D6A0, 0 5px 18px rgba(0,214,160,.09);
         }
-        .admin-nav-link.active::before {
+        .admin-nav-link.active::before { display: none; }
+        .admin-nav-link.active .nav-icon { color: #45DCCB !important; }
+        /* Custom tooltip for navigation items while the desktop sidebar is collapsed.
+           Its aqua accent matches the existing navigation icon colour. */
+        .admin-sidebar-tooltip {
+            position: fixed;
+            z-index: 99999;
+            max-width: 220px;
+            padding: 9px 13px;
+            border: 1px solid rgba(69,220,203,.38);
+            border-radius: 10px;
+            background: #071522;
+            color: #F4F8FA;
+            box-shadow: 0 10px 28px rgba(0,0,0,.38), 0 0 14px rgba(69,220,203,.08);
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.35;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(4px);
+            transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+        }
+        .admin-sidebar-tooltip.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .admin-sidebar-tooltip::before {
+            content: "";
             position: absolute;
-            top: 9px;
-            bottom: 9px;
-            left: 0;
-            width: 3px;
-            border-radius: 0 999px 999px 0;
-            background: #00F5D4;
-            content: '';
+            top: 50%;
+            left: -6px;
+            width: 10px;
+            height: 10px;
+            border-left: 1px solid rgba(69,220,203,.38);
+            border-bottom: 1px solid rgba(69,220,203,.38);
+            background: #071522;
+            transform: translateY(-50%) rotate(45deg);
         }
-        .admin-nav-link.active .nav-icon { color: #00F5D4; }
+        .admin-sidebar-tooltip.is-left::before {
+            left: auto;
+            right: -6px;
+            border: 0;
+            border-top: 1px solid rgba(69,220,203,.38);
+            border-right: 1px solid rgba(69,220,203,.38);
+        }
         #adminSidebarScroll { overscroll-behavior: contain; scroll-behavior: auto; }
         .sidebar-backdrop.backdrop-open { display: block; }
-        .admin-sidebar { width: 270px; }
+        .admin-sidebar { width: 270px; transition: width .22s ease, transform .25s ease; }
+        .admin-navbar { transition: left .22s ease; }
+        .admin-main { transition: margin-left .22s ease; }
+        .admin-collapse-button { color:#9FB5C2; border:1px solid rgba(148,163,184,.16); background:rgba(255,255,255,.035); }
+        .admin-collapse-button:hover { color:#67E8F9; border-color:rgba(0,214,160,.35); background:rgba(0,214,160,.10); }
+        @media (min-width:1024px) {
+            html.admin-sidebar-pre-collapsed .admin-sidebar,
+            body.admin-sidebar-collapsed .admin-sidebar { width:78px; }
+            html.admin-sidebar-pre-collapsed .admin-app-column,
+            body.admin-sidebar-collapsed .admin-app-column { margin-left:78px !important; }
+            html.admin-sidebar-pre-collapsed .admin-navbar,
+            body.admin-sidebar-collapsed .admin-navbar { left:78px !important; }
+            html.admin-sidebar-pre-collapsed .admin-brand-text,
+            html.admin-sidebar-pre-collapsed .admin-nav-link span,
+            html.admin-sidebar-pre-collapsed .nav-label,
+            html.admin-sidebar-pre-collapsed .admin-logout-label { display:none !important; }
+            html.admin-sidebar-pre-collapsed .admin-sidebar .logo-row,
+            body.admin-sidebar-collapsed .admin-sidebar .logo-row { justify-content:center; padding-left:0; padding-right:0; }
+            html.admin-sidebar-pre-collapsed .admin-sidebar .admin-nav-link,
+            body.admin-sidebar-collapsed .admin-sidebar .admin-nav-link { justify-content:center; padding-left:0; padding-right:0; }
+            html.admin-sidebar-pre-collapsed .admin-sidebar .admin-nav-link .nav-icon { font-size:20px; }
+            html.admin-sidebar-pre-collapsed .admin-sidebar .logout-link,
+            body.admin-sidebar-collapsed .admin-sidebar .logout-link { justify-content:center; padding-left:0; padding-right:0; }
+            html.admin-sidebar-pre-collapsed .admin-sidebar .logout-link i { margin:0; }
+            body.admin-sidebar-collapsed .admin-sidebar { width:78px; }
+            body.admin-sidebar-collapsed .admin-app-column { margin-left:78px !important; }
+            body.admin-sidebar-collapsed .admin-navbar { left:78px !important; }
+            body.admin-sidebar-collapsed .admin-brand-text,
+            body.admin-sidebar-collapsed .admin-nav-link span,
+            body.admin-sidebar-collapsed .nav-label,
+            body.admin-sidebar-collapsed .admin-logout-label { display:none !important; }
+            body.admin-sidebar-collapsed .admin-sidebar .logo-row { justify-content:center; padding-left:0; padding-right:0; }
+            body.admin-sidebar-collapsed .admin-sidebar .admin-nav-link { justify-content:center; padding-left:0; padding-right:0; }
+            body.admin-sidebar-collapsed .admin-sidebar .admin-nav-link .nav-icon { font-size:20px; }
+            body.admin-sidebar-collapsed .admin-sidebar .logout-link { justify-content:center; padding-left:0; padding-right:0; }
+            body.admin-sidebar-collapsed .admin-sidebar .logout-link i { margin:0; }
+        }
 
         /* Keep sidebar navigation clean while clicking or dragging through it.
            This prevents accidental blue browser text-selection highlights. */
@@ -164,7 +260,7 @@
         }
         .admin-dropdown-row:hover, .admin-dropdown-row:focus-visible {
             outline: none;
-            background: rgba(34,211,238,.08);
+            background: rgba(0,214,160,.10);
             color: #fff;
         }
         .admin-dropdown-icon {
@@ -193,8 +289,8 @@
             transition: border-color .18s ease, box-shadow .18s ease;
         }
         .quick-access-field:focus-within {
-            border-color: rgba(34,211,238,.55);
-            box-shadow: 0 0 0 3px rgba(34,211,238,.07);
+            border-color: rgba(0,214,160,.55);
+            box-shadow: 0 0 0 3px rgba(0,214,160,.07);
         }
         .quick-access-field input {
             width: 100%;
@@ -232,7 +328,7 @@
         }
         .quick-access-link:hover, .quick-access-link:focus-visible {
             outline: none;
-            background: rgba(34,211,238,.08);
+            background: rgba(0,214,160,.10);
             color: #fff;
         }
         .quick-access-link[hidden] { display: none !important; }
@@ -292,13 +388,13 @@
         <!-- SIDEBAR -->
         <aside id="adminSidebar" class="admin-sidebar sidebar-bg fixed left-0 top-0 z-50 flex h-screen w-[270px] flex-col border-r border-white/5" aria-label="Admin navigation">
             <!-- Logo -->
-            <div class="flex h-[80px] shrink-0 items-center justify-between border-b border-white/5 px-5 sm:px-7">
+            <div class="logo-row flex h-[80px] shrink-0 items-center justify-between border-b border-white/5 px-5 sm:px-7">
                 <a href="{% url 'admin_dashboard' %}" class="flex min-w-0 items-center gap-3 no-underline" aria-label="NeoLearn Admin Dashboard">
                     <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] border border-cyan-400/20 bg-[#071224]">
                         <span class="absolute inset-0 rounded-[15px] bg-cyan-400/15 blur-lg"></span>
                         <span class="relative h-[21px] w-[21px] rotate-45 rounded-[5px] border-[3px] border-cyan-400"></span>
                     </span>
-                    <span class="truncate text-[22px] font-extrabold tracking-[-1px] text-white">Neo<span class="text-cyan-400">Learn</span></span>
+                    <span class="admin-brand-text truncate text-[22px] font-extrabold tracking-[-1px] text-white">Neo<span class="text-cyan-400">Learn</span></span>
                 </a>
                 <button id="closeSidebarButton" type="button" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/5 hover:text-white lg:hidden" aria-label="Close navigation">
                     <i class="ri-close-line text-[22px]"></i>
@@ -389,19 +485,23 @@
 
             <!-- Logout stays available at the bottom, like the Student sidebar -->
             <div class="shrink-0 border-t border-white/5 p-4">
-                <a href="{% url 'admin_logout' %}" class="flex h-[50px] items-center justify-center gap-3 rounded-[16px] border border-red-500/10 bg-red-500/10 font-semibold text-red-400 transition hover:bg-red-500/20">
-                    <i class="ri-logout-box-r-line text-[18px]"></i><span>Logout</span>
+                <a href="{% url 'admin_logout' %}" class="logout-link flex h-[50px] items-center justify-center gap-3 rounded-[16px] border border-red-500/10 bg-red-500/10 font-semibold text-red-400 transition hover:bg-red-500/20">
+                    <i class="ri-logout-box-r-line text-[18px]"></i><span class="admin-logout-label">Logout</span>
                 </a>
             </div>
         </aside>
 
         <!-- Main application column -->
-        <div class="flex min-w-0 flex-1 flex-col lg:ml-[270px]">
+        <div id="adminAppColumn" class="admin-app-column flex min-w-0 flex-1 flex-col lg:ml-[270px]">
             <!-- TOP BAR -->
             <header class="admin-navbar navbar-bg fixed left-0 right-0 top-0 z-30 flex h-[80px] min-w-0 items-center justify-between gap-3 border-b border-white/5 px-3 sm:px-4 lg:left-[270px] lg:px-7">
                 <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                    <button id="openSidebarButton" type="button" class="mobile-menu-button flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/10 text-slate-300 transition hover:border-cyan-400/30 hover:text-white lg:hidden" aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false">
+                    <button id="openSidebarButton" type="button" class="mobile-menu-button flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-white/10 text-slate-300 transition hover:border-emerald-400/30 hover:text-white lg:hidden" aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false">
                         <i class="ri-menu-3-line text-[21px]"></i>
+                    </button>
+
+                    <button id="desktopSidebarToggle" type="button" class="admin-collapse-button hidden h-10 w-10 shrink-0 items-center justify-center rounded-[13px] transition lg:inline-flex" aria-label="Collapse navigation" aria-controls="adminSidebar" aria-expanded="true" title="Collapse sidebar">
+                        <i class="ri-layout-left-line text-[19px]"></i>
                     </button>
 
                     <!-- Local quick access to existing Admin pages; no backend search endpoint required -->
@@ -531,67 +631,161 @@
             const closeButton = document.getElementById('closeSidebarButton');
             const sidebarScroll = document.getElementById('adminSidebarScroll');
 
-            // Keep the active navigation item at a consistent vertical anchor.
-            // This is intentionally different from merely keeping it barely visible:
-            // after every page navigation, the selected link moves to the same
-            // position in the sidebar so the user does not have to scroll manually.
-            function alignSidebarToActivePage() {
+            // Preserve the sidebar's own scroll position while moving between Admin pages.
+            // This is separate from the main page scroll and does not auto-jump to the active link.
+            const SIDEBAR_SCROLL_KEY = 'neolearner_admin_sidebar_scroll_top';
+            function saveSidebarScroll() {
                 if (!sidebarScroll) return;
+                try { sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(sidebarScroll.scrollTop)); }
+                catch (error) { /* Sidebar navigation remains usable without session storage. */ }
+            }
+            function restoreSidebarScroll() {
+                if (!sidebarScroll) return;
+                let savedTop = 0;
+                try { savedTop = Number(sessionStorage.getItem(SIDEBAR_SCROLL_KEY) || 0); }
+                catch (error) { savedTop = 0; }
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        sidebarScroll.scrollTop = Number.isFinite(savedTop) ? savedTop : 0;
+                    });
+                });
+            }
+            if (sidebarScroll) sidebarScroll.addEventListener('scroll', saveSidebarScroll, { passive: true });
+            if (sidebar) sidebar.querySelectorAll('nav a[href]').forEach(link => {
+                link.addEventListener('click', saveSidebarScroll);
+            });
+            window.addEventListener('pagehide', saveSidebarScroll);
+            window.addEventListener('pageshow', restoreSidebarScroll);
+            restoreSidebarScroll();
 
-                // Prefer the exact current page link. This also handles submenu
-                // pages such as Live Schedule before considering an active parent.
-                const activeNavItem =
-                    sidebarScroll.querySelector('.admin-nav-link[aria-current="page"]') ||
-                    sidebarScroll.querySelector('.admin-nav-link.active');
+            // Desktop sidebar state persists when navigating between Admin pages.
+            // It changes only when the user presses the collapse/expand button.
+            // Clicking Dashboard, Analytics, Orders, etc. never collapses it.
+            const desktopToggle = document.getElementById('desktopSidebarToggle');
+            const SIDEBAR_STATE_KEY = 'neolearner_admin_sidebar_collapsed';
 
-                if (!activeNavItem) {
-                    sidebarScroll.scrollTop = 0;
-                    return;
+            function readDesktopCollapsedPreference() {
+                try { return window.localStorage.getItem(SIDEBAR_STATE_KEY) === '1'; }
+                catch (error) { return false; }
+            }
+
+            // Use a styled tooltip instead of the browser's default title tooltip.
+            // The tooltip is fixed to the viewport so the sidebar scroll container
+            // cannot clip it.
+            const sidebarTooltip = document.createElement('div');
+            sidebarTooltip.className = 'admin-sidebar-tooltip';
+            sidebarTooltip.setAttribute('role', 'tooltip');
+            sidebarTooltip.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(sidebarTooltip);
+
+            let tooltipTarget = null;
+
+            function hideSidebarTooltip() {
+                tooltipTarget = null;
+                sidebarTooltip.classList.remove('is-visible', 'is-left');
+                sidebarTooltip.setAttribute('aria-hidden', 'true');
+            }
+
+            function showSidebarTooltip(target) {
+                if (!target || window.innerWidth < 1024 ||
+                    !document.body.classList.contains('admin-sidebar-collapsed')) return;
+
+                const label = target.getAttribute('data-admin-tooltip');
+                if (!label) return;
+
+                tooltipTarget = target;
+                sidebarTooltip.textContent = label;
+                sidebarTooltip.classList.remove('is-left');
+                sidebarTooltip.style.left = '0px';
+                sidebarTooltip.style.top = '0px';
+                sidebarTooltip.classList.add('is-visible');
+                sidebarTooltip.setAttribute('aria-hidden', 'false');
+
+                const targetRect = target.getBoundingClientRect();
+                const tooltipRect = sidebarTooltip.getBoundingClientRect();
+                const gap = 12;
+                let left = targetRect.right + gap;
+                let top = targetRect.top + (targetRect.height - tooltipRect.height) / 2;
+
+                if (left + tooltipRect.width > window.innerWidth - 8) {
+                    left = targetRect.left - tooltipRect.width - gap;
+                    sidebarTooltip.classList.add('is-left');
                 }
 
-                const containerRect = sidebarScroll.getBoundingClientRect();
-                const itemRect = activeNavItem.getBoundingClientRect();
-                const visibleHeight = sidebarScroll.clientHeight;
+                left = Math.max(8, Math.min(left, window.innerWidth - tooltipRect.width - 8));
+                top = Math.max(8, Math.min(top, window.innerHeight - tooltipRect.height - 8));
 
-                if (!visibleHeight) return;
+                sidebarTooltip.style.left = `${left}px`;
+                sidebarTooltip.style.top = `${top}px`;
+            }
 
-                // Place the selected link at about 70% of the visible sidebar height.
-                // The section heading and nearby links remain visible above it.
-                const fixedAnchor = visibleHeight * 0.70;
-                const itemTop = itemRect.top - containerRect.top + sidebarScroll.scrollTop;
-                const itemCenter = itemTop + (activeNavItem.offsetHeight / 2);
+            function updateCollapsedNavigationTooltips(collapsed) {
+                if (!sidebar) return;
+                hideSidebarTooltip();
 
-                const maxScroll = Math.max(
-                    0,
-                    sidebarScroll.scrollHeight - visibleHeight
+                const tooltipItems = sidebar.querySelectorAll(
+                    'a.admin-nav-link, .admin-nav-link.live-sub-disabled, a.logout-link'
                 );
 
-                const targetScroll = itemCenter - fixedAnchor;
-                const clampedScroll = Math.max(0, Math.min(maxScroll, targetScroll));
+                tooltipItems.forEach(item => {
+                    const label = item.matches('.logout-link')
+                        ? 'Logout'
+                        : (item.querySelector('span')?.textContent || '').trim();
 
-                // Use an immediate scroll on page load so the sidebar does not
-                // visibly animate from the previous page's old position.
-                sidebarScroll.scrollTo({
-                    top: clampedScroll,
-                    behavior: 'auto'
+                    item.removeAttribute('title');
+                    if (collapsed && label) {
+                        item.setAttribute('data-admin-tooltip', label);
+                        item.setAttribute('aria-label', label);
+                    } else {
+                        item.removeAttribute('data-admin-tooltip');
+                        if (item.matches('.admin-nav-link, .logout-link')) {
+                            item.removeAttribute('aria-label');
+                        }
+                    }
                 });
             }
 
-            function scheduleSidebarAlignment() {
-                // Wait for the sidebar, fonts and responsive layout to settle.
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(alignSidebarToActivePage);
+            if (sidebar) {
+                sidebar.querySelectorAll(
+                    'a.admin-nav-link, .admin-nav-link.live-sub-disabled, a.logout-link'
+                ).forEach(item => {
+                    item.addEventListener('pointerenter', () => showSidebarTooltip(item));
+                    item.addEventListener('pointerleave', hideSidebarTooltip);
+                    item.addEventListener('focus', () => showSidebarTooltip(item));
+                    item.addEventListener('blur', hideSidebarTooltip);
                 });
-
-                // Repeat after browser restoration has completed.
-                window.setTimeout(alignSidebarToActivePage, 120);
-                window.setTimeout(alignSidebarToActivePage, 320);
             }
 
-            scheduleSidebarAlignment();
-            window.addEventListener('load', scheduleSidebarAlignment);
-            window.addEventListener('pageshow', scheduleSidebarAlignment);
-            window.addEventListener('resize', scheduleSidebarAlignment);
+            window.addEventListener('scroll', () => {
+                if (tooltipTarget) showSidebarTooltip(tooltipTarget);
+            }, true);
+            window.addEventListener('resize', hideSidebarTooltip);
+
+            function setDesktopCollapsed(collapsed, persist = true) {
+                if (window.innerWidth < 1024) return;
+                document.body.classList.toggle('admin-sidebar-collapsed', collapsed);
+                updateCollapsedNavigationTooltips(collapsed);
+                if (persist) {
+                    try { window.localStorage.setItem(SIDEBAR_STATE_KEY, collapsed ? '1' : '0'); }
+                    catch (error) { /* Sidebar still works if browser storage is unavailable. */ }
+                }
+                if (desktopToggle) {
+                    desktopToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                    desktopToggle.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
+                    desktopToggle.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+                    const icon = desktopToggle.querySelector('i');
+                    if (icon) icon.className = collapsed ? 'ri-layout-right-line text-[19px]' : 'ri-layout-left-line text-[19px]';
+                }
+            }
+
+            // Restore the user's last explicit desktop choice. The head bootstrap prevents
+            // a brief expanded flash while the page is loading.
+            if (!isMobile()) setDesktopCollapsed(readDesktopCollapsedPreference(), false);
+            document.documentElement.classList.remove('admin-sidebar-pre-collapsed');
+
+            if (desktopToggle) desktopToggle.addEventListener('click', () => {
+                setDesktopCollapsed(!document.body.classList.contains('admin-sidebar-collapsed'));
+            });
 
             function isMobile() { return window.innerWidth < 1024; }
             function closeSidebar() {
@@ -613,8 +807,19 @@
             if (openButton) openButton.addEventListener('click', openSidebar);
             if (closeButton) closeButton.addEventListener('click', closeSidebar);
             if (backdrop) backdrop.addEventListener('click', closeSidebar);
-            if (sidebar) sidebar.querySelectorAll('nav a[href]').forEach(link => link.addEventListener('click', () => { if (isMobile()) closeSidebar(); }));
-            window.addEventListener('resize', () => { if (!isMobile()) closeSidebar(); });
+            if (sidebar) sidebar.querySelectorAll('nav a[href]').forEach(link => link.addEventListener('click', () => {
+                saveSidebarScroll();
+                if (isMobile()) closeSidebar();
+            }));
+            window.addEventListener('resize', () => {
+                if (!isMobile()) {
+                    closeSidebar();
+                    setDesktopCollapsed(readDesktopCollapsedPreference(), false);
+                } else {
+                    document.body.classList.remove('admin-sidebar-collapsed');
+                    updateCollapsedNavigationTooltips(false);
+                }
+            });
 
             // Profile dropdown: click, outside click and Escape support.
             const profileRoot = document.getElementById('adminProfileRoot');

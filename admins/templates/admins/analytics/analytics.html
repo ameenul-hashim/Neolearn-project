@@ -1,233 +1,158 @@
 {% extends "admins/admin_base.html" %}
+{% load static %}
 
-{% block title %}Analytics | NeoLearn Admin{% endblock %}
+{% block title %}Admin Analytics | NeoLearner{% endblock %}
 
 {% block extra_head %}
 <style>
-    .an-page{color:#e2e8f0;min-width:0}
-    .an-muted{color:#94a3b8}
-    .an-card{background:linear-gradient(145deg,#111c30 0%,#0b1324 100%);border:1px solid rgba(148,163,184,.15);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.13);min-width:0}
-    .an-kpi{position:relative;overflow:hidden;min-width:0}
-    .an-kpi:after{content:"";position:absolute;right:-30px;top:-38px;width:100px;height:100px;border-radius:50%;background:var(--glow,rgba(34,211,238,.08));pointer-events:none}
-    .an-icon{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0;background:var(--ibg,rgba(34,211,238,.12));color:var(--ic,#22d3ee);font-size:19px}
-    .an-input{width:100%;min-width:0;background:#080f1e;border:1px solid rgba(148,163,184,.22);border-radius:9px;padding:9px 10px;color:#e2e8f0;font-size:12px;outline:none}
-    .an-input:focus{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.1)}
-    .an-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 11px;border-radius:9px;border:1px solid rgba(148,163,184,.2);background:#111c30;color:#cbd5e1;font-size:11px;font-weight:800;white-space:nowrap;transition:background .15s,border-color .15s}
-    .an-btn:hover,.an-btn.is-active{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.45);color:#67e8f9}
-    .an-scroll{max-width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#334155 #0b1324}
-    .an-scroll::-webkit-scrollbar{width:6px;height:6px}
-    .an-scroll::-webkit-scrollbar-thumb{background:#334155;border-radius:20px}
-    .an-table{width:100%;border-collapse:collapse;min-width:440px}
-    .an-table th{padding:10px 12px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;background:rgba(2,6,23,.35);white-space:nowrap}
-    .an-table td{padding:11px 12px;border-top:1px solid rgba(148,163,184,.1);font-size:11px;color:#dbe4f0;vertical-align:middle}
-    .an-table tbody tr:hover{background:rgba(148,163,184,.04)}
-    .an-pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 7px;font-size:9px;font-weight:800;text-transform:capitalize;white-space:nowrap}
-    .an-chart{height:174px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:stretch}
-    .an-chart-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
-    .an-bars{height:143px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid rgba(148,163,184,.2);background:repeating-linear-gradient(to top,transparent 0,transparent 34px,rgba(148,163,184,.07) 35px)}
-    .an-bar{width:min(36%,19px);min-height:2px;border-radius:5px 5px 0 0}
-    .an-chart-label{font-size:9px;color:#94a3b8;white-space:nowrap}
-    .an-track{height:7px;width:100%;background:#1e293b;border-radius:99px;overflow:hidden}
-    .an-track>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0891b2,#2dd4bf)}
-    .an-section-title{font-size:13px;font-weight:800;color:#f8fafc}
-    .an-subtitle{font-size:10px;color:#94a3b8;margin-top:3px}
-    @media(max-width:640px){
-        .an-card{border-radius:13px}
-        .an-chart{gap:3px}
-        .an-chart-label{font-size:8px}
-        .an-table th,.an-table td{padding:9px}
-    }
+:root{color-scheme:dark}
+.nl-analytics{--bg:#061321;--panel:#0b1d2c;--panel2:#102638;--line:rgba(130,170,190,.16);--muted:#9db2c0;--white:#f4f8fb;--emerald:#19d99b;--cyan:#35c9ef;--purple:#ad91ff;--amber:#f4bd4f;--pink:#f18ca8;--orange:#ff9d5c;color:var(--white);padding:4px 0 34px;min-width:0}
+.nl-analytics *{box-sizing:border-box}
+.nl-panel{background:linear-gradient(145deg,#10283a 0%,#0b1c2b 100%);border:1px solid var(--line);border-radius:17px;min-width:0;box-shadow:0 12px 30px rgba(0,0,0,.18);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.nl-panel:hover{border-color:rgba(100,180,170,.25);box-shadow:0 15px 34px rgba(0,0,0,.23)}
+.nl-head{padding:16px 18px;border-bottom:1px solid var(--line)}
+.nl-title{font-size:14px;font-weight:850;color:#f5f9fc;letter-spacing:-.02em}
+.nl-sub{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.55}
+.nl-label{font-size:9px;letter-spacing:.105em;text-transform:uppercase;font-weight:850;color:#9ab0bf}
+.nl-kpi{padding:16px;min-height:124px;position:relative;overflow:hidden;border-top:2px solid var(--accent,var(--emerald))}
+.nl-kpi:after{content:"";position:absolute;width:112px;height:112px;right:-45px;top:-48px;border-radius:50%;background:var(--glow,rgba(25,217,155,.12));pointer-events:none}
+.nl-kpi-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--icon-bg,rgba(25,217,155,.13));color:var(--accent,var(--emerald));font-size:18px;flex:none;border:1px solid color-mix(in srgb,var(--accent,var(--emerald)) 22%,transparent)}
+.nl-kpi-value{font-size:clamp(21px,2.1vw,29px);font-weight:900;letter-spacing:-.045em;margin-top:12px;line-height:1.12;overflow-wrap:anywhere;color:var(--accent,var(--white))}
+.nl-kpi-foot{font-size:9px;color:var(--muted);margin-top:6px;line-height:1.45}
+.nl-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(145,180,198,.2);border-radius:10px;padding:10px 14px;background:#132b3d;color:#dce9f0;font-size:10px;font-weight:850;text-decoration:none;cursor:pointer;white-space:nowrap;transition:all .18s ease}
+.nl-btn:hover{border-color:rgba(25,217,155,.55);background:rgba(25,217,155,.09);color:#74f0c1;transform:translateY(-1px)}
+.nl-btn.active,.nl-btn.is-active{background:linear-gradient(135deg,#0d624d,#087653);border-color:#19d99b;color:#eafff6;box-shadow:0 5px 18px rgba(25,217,155,.13)}
+.nl-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0}
+.nl-tabs .nl-btn{min-height:40px;padding-inline:17px}
+.nl-filter{background:#071725;border:1px solid rgba(145,180,198,.22);border-radius:10px;color:#f0f7fa;padding:11px 12px;width:100%;font-size:11px;min-width:0;outline:none}
+.nl-filter:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(25,217,155,.11)}
+.nl-chart{height:245px;position:relative;padding:10px 12px 14px;min-width:0}
+.nl-chart svg{width:100%;height:100%;display:block;overflow:visible}
+.nl-gridline{stroke:rgba(170,195,210,.15);stroke-dasharray:3 5}
+.nl-axis{fill:#9aafbd;font-size:9px}
+.nl-tip{position:fixed;z-index:99999;display:none;pointer-events:none;padding:10px 12px;border:1px solid rgba(25,217,155,.55);border-radius:11px;background:#061522;color:#f5fbff;box-shadow:0 12px 30px #0009;font-size:10px;min-width:110px}
+.nl-tip strong{display:block;color:#62eeb9;font-size:13px;margin-top:4px}
+.nl-donut{width:142px;height:142px;border-radius:50%;position:relative;flex:none;background:#294356;box-shadow:0 0 0 7px rgba(255,255,255,.015)}
+.nl-donut:after{content:"";position:absolute;inset:23px;background:#10283a;border:1px solid rgba(150,185,200,.12);border-radius:50%}
+.nl-donut-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:1}
+.nl-donut-center strong{font-size:23px;font-weight:900;color:#f4fbff}
+.nl-donut-center span{font-size:9px;color:var(--muted)}
+.nl-legend{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(148,183,202,.1);font-size:10px;color:#dce8ef}
+.nl-legend:last-child{border:0}
+.nl-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px;box-shadow:0 0 9px currentColor}
+.nl-ring{width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--ring) calc(clamp(0,var(--value),100)*1%),#294356 0);display:grid;place-items:center;position:relative;flex:none;box-shadow:0 0 0 5px rgba(255,255,255,.018)}
+.nl-ring:before{content:"";position:absolute;inset:9px;background:#10283a;border-radius:50%;border:1px solid rgba(150,185,200,.12)}
+.nl-ring strong{position:relative;font-size:14px;font-weight:900;color:#f5fbff}
+.nl-track{height:8px;border-radius:99px;background:#294356;overflow:hidden}
+.nl-track span{display:block;height:100%;border-radius:99px;transition:width .5s ease}
+.nl-table-wrap{overflow:auto;max-width:100%}
+.nl-table{width:100%;border-collapse:collapse;min-width:620px}
+.nl-table th{background:#081a29;color:#9bb2c1;text-align:left;font-size:9px;letter-spacing:.085em;text-transform:uppercase;padding:12px;white-space:nowrap}
+.nl-table td{padding:12px;border-top:1px solid rgba(148,183,202,.1);font-size:10px;vertical-align:middle;color:#dce8ef}
+.nl-table tbody tr:hover{background:rgba(25,217,155,.035)}
+.nl-pill{display:inline-flex;border-radius:99px;padding:4px 9px;font-size:9px;font-weight:850;background:rgba(25,217,155,.12);color:#72edbd}
+.nl-empty{padding:24px;text-align:center;color:var(--muted);font-size:11px}
+.nl-section-kicker{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nl-section-kicker:before{content:"";width:4px;height:17px;border-radius:5px;background:var(--emerald)}
+.nl-filter-panel{background:linear-gradient(145deg,#10283a,#0a1b2a);border:1px solid rgba(25,217,155,.18)}
+.nl-mini-card{background:#081a29;border:1px solid rgba(148,183,202,.11);border-radius:12px}
+@media(max-width:760px){.nl-chart{height:205px}.nl-kpi{padding:13px;min-height:112px}.nl-panel{border-radius:14px}.nl-tabs .nl-btn{flex:1 1 auto}}
 </style>
 {% endblock %}
 
 {% block admin_content %}
-<div class="an-page space-y-4 pb-4">
-    <!-- Page heading -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-            <span class="an-icon" style="--ibg:rgba(34,211,238,.12);--ic:#22d3ee"><i class="ri-line-chart-line"></i></span>
-            <div class="min-w-0">
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Analytics</h1>
-                <p class="text-xs an-muted mt-1">Platform performance, payment collections and refunds.</p>
-            </div>
-        </div>
-        <span class="text-[10px] an-muted">Updated {{ today|date:"d M Y" }}</span>
-    </div>
+<div class="nl-analytics space-y-4">
+  <header class="flex flex-wrap justify-between items-center gap-3">
+    <div class="flex items-center gap-3"><span class="nl-kpi-icon" style="width:42px;height:42px;font-size:20px"><i class="ri-bar-chart-grouped-line"></i></span><div><h1 class="text-2xl sm:text-3xl font-extrabold">Admin Analytics</h1><p class="nl-sub">Platform performance, financial health, enrolments and learning engagement.</p></div></div>
+    <div class="text-right"><div class="nl-label">Reporting period</div><div class="text-xs font-bold mt-1">{{ start_date|date:"d M Y" }} – {{ end_date|date:"d M Y" }}</div></div>
+  </header>
 
-    <!-- Filters -->
-    <section class="an-card p-3 sm:p-4">
-        <form method="get" id="analyticsFilterForm" class="space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider an-muted mr-1">Quick range</span>
-                <button name="range" value="7d" type="submit" class="an-btn {% if range_key == '7d' %}is-active{% endif %}">7 Days</button>
-                <button name="range" value="30d" type="submit" class="an-btn {% if range_key == '30d' %}is-active{% endif %}">30 Days</button>
-                <button name="range" value="month" type="submit" class="an-btn {% if range_key == 'month' %}is-active{% endif %}">This Month</button>
-                <button name="range" value="3m" type="submit" class="an-btn {% if range_key == '3m' %}is-active{% endif %}">3 Months</button>
-                <button name="range" value="year" type="submit" class="an-btn {% if range_key == 'year' %}is-active{% endif %}">This Year</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1.35fr_auto] gap-3 items-end">
-                <label class="block text-[10px] font-semibold an-muted">From date
-                    <input class="an-input mt-1" type="date" name="start" value="{{ start_date|date:'Y-m-d' }}">
-                </label>
-                <label class="block text-[10px] font-semibold an-muted">To date
-                    <input class="an-input mt-1" type="date" name="end" value="{{ end_date|date:'Y-m-d' }}">
-                </label>
-                <label class="block text-[10px] font-semibold an-muted">Batch
-                    <select name="batch" class="an-input mt-1">
-                        <option value="">All Batches</option>
-                        {% for batch in batches %}
-                        <option value="{{ batch.id }}" {% if batch_id == batch.id|stringformat:"s" %}selected{% endif %}>{{ batch.batch_name }}</option>
-                        {% endfor %}
-                    </select>
-                </label>
-                <div class="flex gap-2">
-                    <input type="hidden" name="range" value="custom">
-                    <button class="an-btn is-active flex-1" type="submit"><i class="ri-filter-3-line"></i> Apply</button>
-                    <a class="an-btn" href="{% url 'admin_analytics' %}"><i class="ri-refresh-line"></i> Reset</a>
-                </div>
-            </div>
-            <div class="border-t border-white/5 pt-2 flex flex-wrap items-center justify-between gap-2">
-                <p class="text-[10px] an-muted"><i class="ri-calendar-line mr-1"></i>{{ start_date|date:"d M Y" }} – {{ end_date|date:"d M Y" }}{% if selected_batch %} <span class="mx-1">·</span>{{ selected_batch.batch_name }}{% endif %}</p>
-                <p class="text-[10px] an-muted">Amounts in INR (₹)</p>
-            </div>
-        </form>
-    </section>
+  <nav class="nl-tabs" aria-label="Analytics views">
+    <a class="nl-btn {% if view_mode == 'overall' or not view_mode %}active{% endif %}" href="?view=overall&range={{ range_key }}&batch={{ batch_id }}">Overall Analytics</a>
+    <a class="nl-btn {% if view_mode == 'batch' %}active{% endif %}" href="?view=batch&range={{ range_key }}&batch={{ batch_id }}">Batch-wise Analytics</a>
+    <a class="nl-btn {% if view_mode == 'compare' %}active{% endif %}" href="?view=compare&range={{ range_key }}&batch={{ batch_id }}">Batch Comparison</a>
+  </nav>
 
-    <!-- KPI cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-3">
-        <article class="an-card an-kpi p-4" style="--glow:rgba(56,189,248,.12)">
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold an-muted">Students</span><span class="an-icon" style="--ibg:rgba(56,189,248,.13);--ic:#38bdf8"><i class="ri-group-line"></i></span></div>
-            <p class="text-2xl font-extrabold text-white mt-3">{{ total_students }}</p>
-            <p class="text-[10px] an-muted mt-1">{{ active_students }} active accounts</p>
-            <p class="text-[10px] text-cyan-300 mt-3">{{ registrations_period }} registrations in range</p>
-        </article>
-        <article class="an-card an-kpi p-4" style="--glow:rgba(52,211,153,.12)">
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold an-muted">Teachers</span><span class="an-icon" style="--ibg:rgba(52,211,153,.13);--ic:#34d399"><i class="ri-user-star-line"></i></span></div>
-            <p class="text-2xl font-extrabold text-white mt-3">{{ total_teachers }}</p>
-            <p class="text-[10px] an-muted mt-1">{{ active_teachers }} not blocked</p>
-            <p class="text-[10px] text-emerald-300 mt-3">{{ active_assignments }} active assignments</p>
-        </article>
-        <article class="an-card an-kpi p-4" style="--glow:rgba(167,139,250,.12)">
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold an-muted">Batches</span><span class="an-icon" style="--ibg:rgba(167,139,250,.13);--ic:#a78bfa"><i class="ri-book-open-line"></i></span></div>
-            <p class="text-2xl font-extrabold text-white mt-3">{{ total_batches }}</p>
-            <p class="text-[10px] an-muted mt-1">{{ published_batches }} published</p>
-            <p class="text-[10px] text-violet-300 mt-3">{{ enrollment_count }} purchases in range</p>
-        </article>
-        <article class="an-card an-kpi p-4" style="--glow:rgba(251,191,36,.12)">
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold an-muted">Captured Revenue</span><span class="an-icon" style="--ibg:rgba(251,191,36,.13);--ic:#fbbf24"><i class="ri-wallet-3-line"></i></span></div>
-            <p class="text-xl font-extrabold text-white mt-3">₹{{ revenue_total|floatformat:2 }}</p>
-            <p class="text-[10px] an-muted mt-1">Successful captured payments</p>
-            {% if revenue_change != None %}<p class="text-[10px] mt-3 {% if revenue_change >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">{{ revenue_change }}% vs previous period</p>{% else %}<p class="text-[10px] an-muted mt-3">No previous-period baseline</p>{% endif %}
-        </article>
-        <article class="an-card an-kpi p-4" style="--glow:rgba(251,113,133,.12)">
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold an-muted">Completed Refunds</span><span class="an-icon" style="--ibg:rgba(251,113,133,.13);--ic:#fb7185"><i class="ri-refund-2-line"></i></span></div>
-            <p class="text-xl font-extrabold text-white mt-3">₹{{ refund_total|floatformat:2 }}</p>
-            <p class="text-[10px] an-muted mt-1">Refunds completed in range</p>
-            <p class="text-[10px] text-rose-300 mt-3">Deducted from captured revenue</p>
-        </article>
-        <article class="an-card an-kpi p-4" style="--glow:rgba(45,212,191,.12)">
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold an-muted">Net Revenue</span><span class="an-icon" style="--ibg:rgba(45,212,191,.13);--ic:#2dd4bf"><i class="ri-scales-3-line"></i></span></div>
-            <p class="text-xl font-extrabold {% if net_revenue < 0 %}text-rose-300{% else %}text-emerald-300{% endif %} mt-3">₹{{ net_revenue|floatformat:2 }}</p>
-            <p class="text-[10px] an-muted mt-1">Revenue − completed refunds</p>
-            <p class="text-[10px] text-teal-300 mt-3">Before operating costs and fees</p>
-        </article>
-    </section>
+  <section class="nl-panel p-3 sm:p-4">
+    <form method="get" id="nlAnalyticsFilter" class="space-y-3">
+      <input type="hidden" name="view" value="{{ view_mode }}">
+      <div class="flex flex-wrap gap-2 items-center"><span class="nl-label mr-1">Reporting period</span>
+        {% for key,label in range_options %}<button class="nl-btn {% if range_key == key %}active{% endif %}" type="submit" name="range" value="{{ key }}">{{ label }}</button>{% endfor %}
+        <button class="nl-btn {% if range_key == 'custom' %}active{% endif %}" type="button" id="nlCustomToggle">Custom dates</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
+        <label class="nl-label">From date<input class="nl-filter mt-2" type="date" name="start" value="{{ start_date|date:'Y-m-d' }}"></label>
+        <label class="nl-label">To date<input class="nl-filter mt-2" type="date" name="end" value="{{ end_date|date:'Y-m-d' }}"></label>
+        <label class="nl-label">Batch filter<select class="nl-filter mt-2" name="batch"><option value="">All Batches</option>{% for batch in batches %}<option value="{{ batch.pk }}" {% if batch_id == batch.pk|stringformat:'s' %}selected{% endif %}>{{ batch.batch_name }}</option>{% endfor %}</select></label>
+        <div class="flex gap-2"><input type="hidden" name="range" value="custom" id="nlCustomRange"><button class="nl-btn active flex-1" type="submit">Apply filters</button><a class="nl-btn" href="{% url 'admin_analytics' %}">Reset</a></div>
+      </div>
+      {% if selected_batch %}<p class="nl-sub">Batch report: <strong class="text-emerald-300">{{ selected_batch.batch_name }}</strong>. Registered-student total remains platform-wide; enrolment and learning metrics are batch-scoped.</p>{% else %}<p class="nl-sub">All Batches selected. Batch status and batch activity include every batch in the database.</p>{% endif %}
+    </form>
+  </section>
 
-    <!-- Charts -->
-    <section class="grid grid-cols-1 2xl:grid-cols-2 gap-4">
-        <article class="an-card p-4 sm:p-5 min-w-0">
-            <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
-                <div><h2 class="an-section-title">Revenue & Refunds</h2><p class="an-subtitle">Daily captured payments compared with completed refunds</p></div>
-                <div class="flex flex-wrap gap-3 text-[10px] an-muted"><span><i class="inline-block w-2 h-2 rounded-sm bg-cyan-400 mr-1"></i>Revenue</span><span><i class="inline-block w-2 h-2 rounded-sm bg-rose-400 mr-1"></i>Refunds</span></div>
-            </div>
-            <div class="an-chart">
-                {% for row in chart_rows %}
-                <div class="an-chart-col" title="{{ row.label }} · Revenue ₹{{ row.sales|floatformat:2 }} · Refunds ₹{{ row.refunds|floatformat:2 }}">
-                    <div class="an-bars">
-                        <div class="an-bar" style="height:{{ row.sales_height }}%;background:linear-gradient(to top,#0891b2,#67e8f9)"></div>
-                        <div class="an-bar" style="height:{{ row.refund_height }}%;background:linear-gradient(to top,#e11d48,#fda4af)"></div>
-                    </div>
-                    <span class="an-chart-label">{% if forloop.first or forloop.last or forloop.counter0|divisibleby:5 %}{{ row.label }}{% else %}&nbsp;{% endif %}</span>
-                </div>
-                {% empty %}
-                <p class="text-xs an-muted">No transaction data is available for this period.</p>
-                {% endfor %}
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-5">
-                <div class="rounded-xl bg-white/[.03] border border-white/5 p-3"><p class="text-[10px] an-muted">Captured</p><p class="text-sm font-extrabold text-cyan-300 mt-1">₹{{ revenue_total|floatformat:2 }}</p></div>
-                <div class="rounded-xl bg-white/[.03] border border-white/5 p-3"><p class="text-[10px] an-muted">Refunded</p><p class="text-sm font-extrabold text-rose-300 mt-1">₹{{ refund_total|floatformat:2 }}</p></div>
-                <div class="rounded-xl bg-white/[.03] border border-white/5 p-3"><p class="text-[10px] an-muted">After refunds</p><p class="text-sm font-extrabold text-emerald-300 mt-1">₹{{ net_revenue|floatformat:2 }}</p></div>
-            </div>
-        </article>
+  <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
+    <article class="nl-panel nl-kpi" style="--accent:#35c9ef;--icon-bg:rgba(53,201,239,.14);--glow:rgba(53,201,239,.12)"><div class="flex justify-between"><span class="nl-label">Registered students</span><span class="nl-kpi-icon"><i class="ri-group-line"></i></span></div><div class="nl-kpi-value">{{ total_students|default:0 }}</div><div class="nl-kpi-foot">{{ active_students|default:0 }} active accounts · {{ registrations_period|default:0 }} new in period</div></article>
+    <article class="nl-panel nl-kpi" style="--accent:#ad91ff;--icon-bg:rgba(173,145,255,.14);--glow:rgba(173,145,255,.12)"><div class="flex justify-between"><span class="nl-label">Teachers</span><span class="nl-kpi-icon"><i class="ri-user-star-line"></i></span></div><div class="nl-kpi-value">{{ total_teachers|default:0 }}</div><div class="nl-kpi-foot">{{ active_teachers|default:0 }} active · {{ active_assignments|default:0 }} assignments</div></article>
+    <article class="nl-panel nl-kpi" style="--accent:#f4bd4f;--icon-bg:rgba(244,189,79,.14);--glow:rgba(244,189,79,.12)"><div class="flex justify-between"><span class="nl-label">Batches</span><span class="nl-kpi-icon"><i class="ri-stack-line"></i></span></div><div class="nl-kpi-value">{{ total_batches|default:0 }}</div><div class="nl-kpi-foot">{{ published_batches|default:0 }} published</div></article>
+    <article class="nl-panel nl-kpi" style="--accent:#19d99b;--icon-bg:rgba(25,217,155,.14);--glow:rgba(25,217,155,.12)"><div class="flex justify-between"><span class="nl-label">Net revenue</span><span class="nl-kpi-icon"><i class="ri-wallet-3-line"></i></span></div><div class="nl-kpi-value">₹{{ net_revenue|floatformat:2 }}</div><div class="nl-kpi-foot">Captured ₹{{ revenue_total|floatformat:2 }} less refunds ₹{{ refund_total|floatformat:2 }}</div></article>
+  </section>
 
-        <article class="an-card p-4 sm:p-5 min-w-0">
-            <div class="mb-4"><h2 class="an-section-title">Student Growth</h2><p class="an-subtitle">New registrations by day</p></div>
-            <div class="an-scroll max-h-[220px] pr-1">
-                <div class="space-y-3">
-                    {% for row in chart_rows %}
-                    <div class="grid grid-cols-[42px_minmax(0,1fr)_30px] items-center gap-3">
-                        <span class="text-[10px] an-muted">{{ row.label }}</span>
-                        <div class="an-track"><span style="width:{{ row.student_height }}%"></span></div>
-                        <span class="text-[11px] text-right text-white font-bold">{{ row.registrations }}</span>
-                    </div>
-                    {% empty %}
-                    <p class="text-xs an-muted">No registration data is available for this period.</p>
-                    {% endfor %}
-                </div>
-            </div>
-            <div class="mt-4 rounded-xl bg-white/[.03] border border-white/5 p-3 flex items-center justify-between gap-3">
-                <div><p class="text-[10px] an-muted">Registrations in selected range</p><p class="text-xl font-extrabold text-white mt-1">{{ registrations_period }}</p></div>
-                <span class="an-icon" style="--ibg:rgba(45,212,191,.13);--ic:#2dd4bf"><i class="ri-user-add-line"></i></span>
-            </div>
-        </article>
-    </section>
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+    <article class="nl-panel p-4"><div class="nl-label">Gross captured revenue</div><div class="text-xl font-extrabold mt-2" style="color:#19d99b">₹{{ revenue_total|floatformat:2 }}</div><p class="nl-sub">Successful captured payment amount</p></article>
+    <article class="nl-panel p-4"><div class="nl-label">Successful payments</div><div class="text-xl font-extrabold mt-2" style="color:#35c9ef">{{ successful_payments|default:0 }}</div><p class="nl-sub">Captured payments in this period</p></article>
+    <article class="nl-panel p-4"><div class="nl-label">Completed refunds</div><div class="text-xl font-extrabold" style="color:#f18ca8">₹{{ refund_total|floatformat:2 }}</div><p class="nl-sub">Refunds successfully processed</p></article>
+    <article class="nl-panel p-4"><div class="nl-label">Orders</div><div class="text-xl font-extrabold mt-2" style="color:#f4bd4f">{{ order_count|default:0 }}</div><p class="nl-sub">Orders associated with selected scope</p></article>
+  </section>
 
-    <!-- Rankings -->
-    <section class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-        <article class="an-card overflow-hidden min-w-0">
-            <div class="p-4 border-b border-white/5 flex items-center justify-between gap-2"><div><h2 class="an-section-title">Top Batches</h2><p class="an-subtitle">Purchases during selected range</p></div><i class="ri-trophy-line text-amber-300 text-xl"></i></div>
-            <div class="an-scroll max-h-[245px]"><table class="an-table"><thead><tr><th>Batch</th><th>Students</th><th>Status</th></tr></thead><tbody>
-                {% for item in top_batches %}<tr><td><span class="font-semibold">{{ forloop.counter }}. {{ item.name }}</span></td><td>{{ item.students }}</td><td><span class="an-pill {% if item.status == 'published' %}bg-emerald-400/10 text-emerald-300{% else %}bg-slate-400/10 text-slate-300{% endif %}">{{ item.status }}</span></td></tr>{% empty %}<tr><td colspan="3" class="an-muted">No purchases found.</td></tr>{% endfor %}
-            </tbody></table></div>
-        </article>
-        <article class="an-card overflow-hidden min-w-0">
-            <div class="p-4 border-b border-white/5 flex items-center justify-between gap-2"><div><h2 class="an-section-title">Top Subjects</h2><p class="an-subtitle">Active teacher assignments</p></div><i class="ri-book-2-line text-violet-300 text-xl"></i></div>
-            <div class="an-scroll max-h-[245px]"><table class="an-table"><thead><tr><th>Subject</th><th>Batch</th><th>Teachers</th></tr></thead><tbody>
-                {% for item in top_subjects %}<tr><td class="font-semibold">{{ item.subject_name }}</td><td>{{ item.batch.batch_name }}</td><td>{{ item.teacher_count }}</td></tr>{% empty %}<tr><td colspan="3" class="an-muted">No subject data found.</td></tr>{% endfor %}
-            </tbody></table></div>
-        </article>
-        <article class="an-card overflow-hidden min-w-0">
-            <div class="p-4 border-b border-white/5 flex items-center justify-between gap-2"><div><h2 class="an-section-title">Teacher Assignments</h2><p class="an-subtitle">Current active allocation</p></div><i class="ri-user-star-line text-emerald-300 text-xl"></i></div>
-            <div class="an-scroll max-h-[245px]"><table class="an-table"><thead><tr><th>Teacher</th><th>Subjects</th><th>Batches</th></tr></thead><tbody>
-                {% for item in top_teachers %}<tr><td><div class="font-semibold">{{ item.name }}</div>{% if item.blocked %}<span class="text-[9px] text-rose-300">Blocked</span>{% endif %}</td><td>{{ item.subjects }}</td><td>{{ item.batches }}</td></tr>{% empty %}<tr><td colspan="3" class="an-muted">No teacher data found.</td></tr>{% endfor %}
-            </tbody></table></div>
-        </article>
-    </section>
+  <section class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+    <article class="nl-panel"><div class="nl-head"><h2 class="nl-title">Revenue trend</h2><p class="nl-sub">Daily captured revenue · hover or focus a point to inspect its value</p></div><div class="nl-chart" id="nlRevenueChart"></div></article>
+    <article class="nl-panel"><div class="nl-head"><h2 class="nl-title">Student registrations</h2><p class="nl-sub">New student accounts by registration date</p></div><div class="nl-chart" id="nlRegistrationChart"></div></article>
+    <article class="nl-panel"><div class="nl-head"><h2 class="nl-title">Refund trend</h2><p class="nl-sub">Completed refund amounts by processing date</p></div><div class="nl-chart" id="nlRefundChart"></div></article>
+    <article class="nl-panel"><div class="nl-head"><h2 class="nl-title">Batch enrolment trend</h2><p class="nl-sub">Student batch purchases by purchase date</p></div><div class="nl-chart" id="nlEnrollmentChart"></div></article>
+  </section>
 
-    <!-- Orders and refunds -->
-    <section class="grid grid-cols-1 2xl:grid-cols-3 gap-4">
-        <article class="an-card overflow-hidden min-w-0 2xl:col-span-2">
-            <div class="p-4 border-b border-white/5 flex items-center justify-between gap-3"><div><h2 class="an-section-title">Recent Orders</h2><p class="an-subtitle">{{ order_count }} orders in selected range</p></div><i class="ri-shopping-bag-3-line text-cyan-300 text-xl"></i></div>
-            <div class="an-scroll max-h-[300px]"><table class="an-table"><thead><tr><th>Order</th><th>Student</th><th>Batch</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>
-                {% for item in recent_orders %}<tr><td class="font-semibold">{{ item.number }}</td><td>{{ item.student }}</td><td>{{ item.batch }}</td><td class="font-semibold">₹{{ item.amount|floatformat:2 }}</td><td>{{ item.date|date:"d M Y" }}</td><td><span class="an-pill bg-cyan-400/10 text-cyan-200">{{ item.status|cut:"_" }}</span></td></tr>{% empty %}<tr><td colspan="6" class="an-muted">No orders found for this period.</td></tr>{% endfor %}
-            </tbody></table></div>
-        </article>
-        <article class="an-card overflow-hidden min-w-0">
-            <div class="p-4 border-b border-white/5 flex items-center justify-between gap-3"><div><h2 class="an-section-title">Recent Refunds</h2><p class="an-subtitle">Latest refund requests</p></div><i class="ri-refund-2-line text-rose-300 text-xl"></i></div>
-            <div class="an-scroll max-h-[300px]"><table class="an-table"><thead><tr><th>Student / ID</th><th>Amount</th><th>Status</th></tr></thead><tbody>
-                {% for item in recent_refunds %}<tr><td><div class="font-semibold">{{ item.student }}</div><div class="text-[9px] an-muted">{{ item.number }}</div><div class="text-[9px] an-muted">{{ item.date|date:"d M Y" }}</div></td><td>₹{{ item.amount|floatformat:2 }}</td><td><span class="an-pill {% if item.status == 'completed' %}bg-emerald-400/10 text-emerald-300{% elif item.status == 'failed' or item.status == 'rejected' %}bg-rose-400/10 text-rose-300{% else %}bg-amber-400/10 text-amber-200{% endif %}">{{ item.status }}</span></td></tr>{% empty %}<tr><td colspan="3" class="an-muted">No refunds found.</td></tr>{% endfor %}
-            </tbody></table></div>
-        </article>
-    </section>
+  <section class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+    <article class="nl-panel p-4"><h2 class="nl-title">Student purchase split</h2><p class="nl-sub">Unique students with at least one purchase vs without a purchase</p><div class="flex items-center gap-4 mt-4"><div class="nl-donut" data-donut="students" data-values="{{ students_with_purchases|default:0 }},{{ students_without_purchases|default:0 }}" data-colors="#39c9ee,#294356"><div class="nl-donut-center"><strong>{{ total_students|default:0 }}</strong><span>students</span></div></div><div class="flex-1"><div class="nl-legend"><span><i class="nl-dot" style="background:#39c9ee"></i>With purchases</span><strong>{{ students_with_purchases|default:0 }}</strong></div><div class="nl-legend"><span><i class="nl-dot" style="background:#294356"></i>Without purchases</span><strong>{{ students_without_purchases|default:0 }}</strong></div></div></div></article>
+    <article class="nl-panel p-4"><h2 class="nl-title">Batch status distribution</h2><p class="nl-sub">Every batch in the selected scope — totals must add up to the batch count</p><div class="flex items-center gap-4 mt-4"><div class="nl-donut" data-donut="batches" data-values="{{ batch_status_counts.published|default:0 }},{{ batch_status_counts.draft|default:0 }},{{ batch_status_counts.archived|default:0 }}" data-colors="#19dca0,#f4bd4f,#ad91ff"><div class="nl-donut-center"><strong>{{ total_batches|default:0 }}</strong><span>batches</span></div></div><div class="flex-1"><div class="nl-legend"><span><i class="nl-dot" style="background:#19dca0"></i>Published</span><strong>{{ batch_status_counts.published|default:0 }}</strong></div><div class="nl-legend"><span><i class="nl-dot" style="background:#f4bd4f"></i>Draft</span><strong>{{ batch_status_counts.draft|default:0 }}</strong></div><div class="nl-legend"><span><i class="nl-dot" style="background:#ad91ff"></i>Archived</span><strong>{{ batch_status_counts.archived|default:0 }}</strong></div></div></div></article>
+    <article class="nl-panel p-4"><h2 class="nl-title">Payment status</h2><p class="nl-sub">Payment records in the selected date and batch scope</p><div class="space-y-3 mt-4">{% for key,value in payment_status_counts.items %}<div><div class="flex justify-between text-[10px] mb-1"><span class="capitalize">{{ key|cut:'_' }}</span><strong>{{ value }}</strong></div><div class="nl-track"><span data-payment-bar="{{ value }}" style="width:0%;background:linear-gradient(90deg,#39c9ee,#ad91ff)"></span></div></div>{% endfor %}</div></article>
+  </section>
 
-    <!-- Coupon performance -->
-    <section class="an-card overflow-hidden">
-        <div class="p-4 border-b border-white/5 flex items-center justify-between gap-3"><div><h2 class="an-section-title">Coupon Performance</h2><p class="an-subtitle">Historical coupon applications and recorded discounts</p></div><i class="ri-coupon-3-line text-teal-300 text-xl"></i></div>
-        <div class="an-scroll max-h-[250px]"><table class="an-table"><thead><tr><th>#</th><th>Coupon Code</th><th>Uses</th><th>Discount Granted</th></tr></thead><tbody>
-            {% for item in top_coupons %}<tr><td>{{ forloop.counter }}</td><td class="font-semibold">{{ item.coupon_code }}</td><td>{{ item.uses }}</td><td>₹{{ item.discount|default:0|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4" class="an-muted">No coupon applications found for this period.</td></tr>{% endfor %}
-        </tbody></table></div>
-    </section>
+  <section class="nl-panel p-4"><div class="flex flex-wrap justify-between gap-2"><div><h2 class="nl-title">Batch lifecycle</h2><p class="nl-sub">Publishing state and course dates; lifecycle figures are separate from draft/published/archived status.</p></div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">{% for label,value,color in lifecycle_rows %}<div class="rounded-xl p-4" style="background:#081a2a;border:1px solid var(--line)"><div class="nl-label">{{ label }}</div><div class="text-2xl font-extrabold mt-2" style="color:{{ color }}">{{ value }}</div></div>{% endfor %}</div></section>
 
-    <p class="px-1 text-[9px] an-muted">Net revenue is captured payments minus completed refunds. It is not accounting profit: operating expenses, payment gateway fees, taxes and other costs are not deducted here. Rankings use the current assignment records.</p>
+  <section class="nl-panel p-4"><h2 class="nl-title">Learning engagement</h2><p class="nl-sub">Required published learning content · video completion requires completed status; PDF completion requires at least 80% read; quiz counts are unique student/quiz pairs.</p><div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
+    <div class="flex items-center gap-3"><div class="nl-ring" style="--ring:#39c9ee;--value:{{ learning.video_completion_rate|default:0 }}"><strong>{{ learning.video_completion_rate|default:0 }}%</strong></div><div><div class="font-bold text-sm">Videos</div><div class="nl-sub">{{ learning.video_completed|default:0 }} completed records</div><div class="nl-sub">{{ learning.video_total|default:0 }} required videos</div></div></div>
+    <div class="flex items-center gap-3"><div class="nl-ring" style="--ring:#19dca0;--value:{{ learning.pdf_completion_rate|default:0 }}"><strong>{{ learning.pdf_completion_rate|default:0 }}%</strong></div><div><div class="font-bold text-sm">PDFs</div><div class="nl-sub">{{ learning.pdf_completed|default:0 }} completed records</div><div class="nl-sub">{{ learning.pdf_total|default:0 }} required PDFs</div></div></div>
+    <div class="flex items-center gap-3"><div class="nl-ring" style="--ring:#ad91ff;--value:{{ learning.quiz_participation_rate|default:0 }}"><strong>{{ learning.quiz_participation_rate|default:0 }}%</strong></div><div><div class="font-bold text-sm">Quizzes</div><div class="nl-sub">{{ learning.quiz_attempted|default:0 }} unique student/quiz pairs</div><div class="nl-sub">{{ learning.quiz_total|default:0 }} required quizzes</div></div></div>
+  </div></section>
+
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+    <article class="nl-panel p-4"><h2 class="nl-title">Live class activity</h2><p class="nl-sub">Scheduled live sessions in the selected reporting period</p><div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">{% for label,value,color in live_rows %}<div class="rounded-xl p-3" style="background:#081a2a"><div class="nl-label">{{ label }}</div><div class="text-xl font-extrabold mt-2" style="color:{{ color }}">{{ value }}</div></div>{% endfor %}</div><p class="nl-sub mt-3">Attendance records: <strong>{{ attendance_count|default:0 }}</strong> · Unique attendees: <strong>{{ unique_attendees|default:0 }}</strong></p></article>
+    <article class="nl-panel p-4"><h2 class="nl-title">Top performing batches</h2><p class="nl-sub">Ranked by enrolments created in the selected period</p><div class="space-y-3 mt-4">{% for item in top_batches %}<div><div class="flex justify-between gap-3 text-[10px]"><span class="truncate">{{ forloop.counter }}. {{ item.batch__batch_name }}</span><strong>{{ item.enrollments }} enrolments</strong></div><div class="nl-track mt-1"><span data-batch-bar="{{ item.enrollments }}" style="width:0%;background:linear-gradient(90deg,#19dca0,#39c9ee)"></span></div></div>{% empty %}<p class="nl-empty">No enrolments in this period.</p>{% endfor %}</div></article>
+  </section>
+
+  {% if view_mode == 'compare' %}<section class="nl-panel overflow-hidden"><div class="nl-head"><h2 class="nl-title">Batch comparison</h2><p class="nl-sub">Compare enrolments, unique students, captured revenue, refunds and net revenue.</p></div><div class="nl-table-wrap"><table class="nl-table"><thead><tr><th>Batch</th><th>Students</th><th>Enrolments</th><th>Revenue</th><th>Refunds</th><th>Net revenue</th></tr></thead><tbody>{% for row in comparison_rows %}<tr><td class="font-bold">{{ row.batch.batch_name }}</td><td>{{ row.students }}</td><td>{{ row.enrollments }}</td><td>₹{{ row.revenue|floatformat:2 }}</td><td>₹{{ row.refunds|floatformat:2 }}</td><td class="font-bold text-emerald-300">₹{{ row.net_revenue|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="6" class="nl-empty">No batch comparison data for this period.</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+
+  <section class="nl-panel overflow-hidden"><div class="nl-head"><h2 class="nl-title">Recent orders</h2><p class="nl-sub">Orders associated with the selected batch scope and reporting period</p></div><div class="nl-table-wrap"><table class="nl-table"><thead><tr><th>Order ID</th><th>Student</th><th>Batch items</th><th>Order amount</th><th>Date</th><th>Status</th></tr></thead><tbody>{% for item in recent_orders %}<tr><td class="font-bold text-cyan-200">{{ item.order_number }}</td><td>{{ item.full_name|default:item.user.username }}</td><td>{% for oi in item.items.all %}<span class="block">{{ oi.batch_name }}</span>{% endfor %}</td><td>₹{{ item.final_amount|floatformat:2 }}</td><td>{{ item.created_at|date:'d M Y' }}</td><td><span class="nl-pill">{{ item.status|cut:'_' }}</span></td></tr>{% empty %}<tr><td colspan="6" class="nl-empty">No orders found.</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="nl-panel overflow-hidden"><div class="nl-head"><h2 class="nl-title">Recent completed refunds</h2><p class="nl-sub">Completed refunds included in this reporting period</p></div><div class="nl-table-wrap"><table class="nl-table"><thead><tr><th>Refund ID</th><th>Student</th><th>Order</th><th>Refunded amount</th><th>Processed</th><th>Status</th></tr></thead><tbody>{% for item in recent_refunds %}<tr><td class="font-bold" style="color:#f58ba5">{{ item.refund_request_id|default:item.pk }}</td><td>{{ item.student.username }}</td><td>{{ item.order.order_number }}</td><td>₹{{ item.refunded_amount|floatformat:2 }}</td><td>{{ item.processed_at|date:'d M Y' }}</td><td><span class="nl-pill">{{ item.status }}</span></td></tr>{% empty %}<tr><td colspan="6" class="nl-empty">No completed refunds found.</td></tr>{% endfor %}</tbody></table></div></section>
+  <p class="nl-sub px-1">Reporting note: net revenue is captured payments minus completed refunds. It is not accounting profit and excludes gateway fees, taxes and operating expenses. Learning metrics use required published content and the students enrolled in the selected batch scope. Platform registered-student totals remain platform-wide.</p>
 </div>
+<div id="nlChartTip" class="nl-tip" role="status" aria-live="polite"></div>
+{{ revenue_chart|json_script:"nlRevenueData" }}{{ registration_chart|json_script:"nlRegistrationData" }}{{ refund_chart|json_script:"nlRefundData" }}{{ enrollment_chart|json_script:"nlEnrollmentData" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){'use strict';
+ const tip=document.getElementById('nlChartTip');const money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});const number=new Intl.NumberFormat('en-IN');
+ function data(id){const el=document.getElementById(id);if(!el)return[];try{return JSON.parse(el.textContent)||[]}catch(e){return[]}}
+ function chart(id,dataId,color,kind){const host=document.getElementById(id);if(!host)return;const rows=data(dataId);if(!rows.length){host.textContent='No data for this reporting period.';return}const W=640,H=215,L=48,R=12,T=12,B=30,pw=W-L-R,ph=H-T-B,max=Math.max(1,...rows.map(x=>Number(x.value)||0))*1.15;const x=i=>L+(rows.length===1?pw/2:i*pw/(rows.length-1));const y=v=>T+ph-(Number(v)||0)*ph/max;const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','none');
+ for(let i=0;i<4;i++){let yy=T+ph*i/3;let ln=document.createElementNS(ns,'line');ln.setAttribute('x1',L);ln.setAttribute('x2',W-R);ln.setAttribute('y1',yy);ln.setAttribute('y2',yy);ln.setAttribute('class','nl-gridline');svg.appendChild(ln);let tx=document.createElementNS(ns,'text');tx.setAttribute('x',L-7);tx.setAttribute('y',yy+3);tx.setAttribute('text-anchor','end');tx.setAttribute('class','nl-axis');let v=max*(1-i/3);tx.textContent=kind==='money'?(v>=1000?'₹'+(v/1000).toFixed(1)+'k':'₹'+Math.round(v)):number.format(Math.round(v));svg.appendChild(tx)}
+ const pts=rows.map((r,i)=>[x(i),y(r.value)]);const d=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');let area=document.createElementNS(ns,'path');area.setAttribute('d',d+` L ${pts[pts.length-1][0]} ${T+ph} L ${pts[0][0]} ${T+ph} Z`);area.setAttribute('fill',color);area.setAttribute('opacity','.15');svg.appendChild(area);let path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','3');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.appendChild(path);
+ const every=Math.max(1,Math.ceil(rows.length/7));rows.forEach((r,i)=>{let c=document.createElementNS(ns,'circle');c.setAttribute('cx',pts[i][0]);c.setAttribute('cy',pts[i][1]);c.setAttribute('r','4');c.setAttribute('fill',color);c.setAttribute('stroke','#eafff8');c.setAttribute('stroke-width','1.4');c.setAttribute('tabindex','0');c.setAttribute('role','img');c.setAttribute('aria-label',r.label+': '+(kind==='money'?money.format(r.value):number.format(r.value)));function show(e){tip.innerHTML='';let a=document.createElement('span');a.textContent=r.label;let b=document.createElement('strong');b.textContent=kind==='money'?money.format(r.value):number.format(r.value);tip.append(a,b);tip.style.display='block';let rect=c.getBoundingClientRect(),cx=e&&Number.isFinite(e.clientX)?e.clientX:rect.left,cy=e&&Number.isFinite(e.clientY)?e.clientY:rect.top;tip.style.left=Math.min(innerWidth-175,Math.max(8,cx+12))+'px';tip.style.top=Math.max(8,cy-55)+'px'}c.addEventListener('pointerenter',show);c.addEventListener('pointermove',show);c.addEventListener('pointerleave',()=>tip.style.display='none');c.addEventListener('focus',()=>show());c.addEventListener('blur',()=>tip.style.display='none');svg.appendChild(c);if(i===0||i===rows.length-1||i%every===0){let tx=document.createElementNS(ns,'text');tx.setAttribute('x',pts[i][0]);tx.setAttribute('y',H-7);tx.setAttribute('text-anchor','middle');tx.setAttribute('class','nl-axis');tx.textContent=r.label;svg.appendChild(tx)}});host.replaceChildren(svg)}
+ chart('nlRevenueChart','nlRevenueData','#19d99b','money');chart('nlRegistrationChart','nlRegistrationData','#35c9ef','count');chart('nlRefundChart','nlRefundData','#f18ca8','money');chart('nlEnrollmentChart','nlEnrollmentData','#ad91ff','count');
+ document.querySelectorAll('[data-donut]').forEach(el=>{const vals=(el.dataset.values||'').split(',').map(v=>Math.max(0,Number(v)||0));const colors=(el.dataset.colors||'#19dca0,#39c9ee').split(',');const sum=vals.reduce((a,b)=>a+b,0);let cursor=0;const stops=vals.map((v,i)=>{const start=cursor;cursor+=sum?v/sum*100:0;return `${colors[i%colors.length]} ${start}% ${cursor}%`});el.style.background=sum?`conic-gradient(${stops.join(',')})`:'conic-gradient(#294356 0 100%)'});
+ function bars(selector,attr){const els=[...document.querySelectorAll(selector)],max=Math.max(1,...els.map(e=>Number(e.getAttribute(attr))||0));els.forEach(e=>e.style.width=((Number(e.getAttribute(attr))||0)/max*100)+'%')}bars('[data-payment-bar]','data-payment-bar');bars('[data-batch-bar]','data-batch-bar');
+ const custom=document.getElementById('nlCustomToggle'),form=document.getElementById('nlAnalyticsFilter'),hidden=document.getElementById('nlCustomRange');if(custom&&form){custom.addEventListener('click',()=>{if(hidden)hidden.value='custom';form.requestSubmit()})}if(form){form.addEventListener('submit',e=>{if(e.submitter&&e.submitter.name==='range'&&hidden)hidden.disabled=true})}window.addEventListener('scroll',()=>{if(tip)tip.style.display='none'},{passive:true});window.addEventListener('resize',()=>{if(tip)tip.style.display='none'});
+})();
+</script>
 {% endblock %}
